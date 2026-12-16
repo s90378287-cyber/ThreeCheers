@@ -2,8 +2,9 @@ import SwiftUI
 
 /// 결산 분기·연간 맨 위의 「나에게 주는 꽃다발」.
 ///
-/// 그 기간에 기록이 있던 달의 꽃을 모아 꽃다발로 묶는다. 많이 남긴 달의 꽃은 크게·여러 송이,
-/// 적은 달은 작게·한 송이, 0개인 달은 잎·새싹. 기록이 하나도 없으면 빈 상태 문구를 보여 준다.
+/// 그 기간에 기록이 있던 달의 꽃을 모아 꽃다발로 묶는다. 많이 남길수록 송이가 늘고,
+/// 하루 1개 남긴 날은 봉오리 · 2개는 반쯤 핀 꽃 · 3개 이상은 활짝 핀 큰 꽃.
+/// 기록이 없는 날·달은 초록 풀이 채운다. 기록이 하나도 없으면 빈 상태 문구를 보여 준다.
 struct BouquetCard: View {
     let bouquet: PraiseBouquet
     let title: String
@@ -17,8 +18,8 @@ struct BouquetCard: View {
     private var artDescription: String {
         let flowers = recordedBunches.map { "\($0.month)월 \($0.flower.label) \($0.blooms)송이" }
         let leaves = bouquet.bunches.count - recordedBunches.count
-        var text = "꽃다발 그림. " + flowers.joined(separator: ", ")
-        if leaves > 0 { text += ". 기록이 없던 \(leaves)달은 잎으로 채웠어요" }
+        var text = "꽃다발 그림. " + flowers.joined(separator: ", ") + ". " + PraiseBouquetText.stages(bouquet)
+        if leaves > 0 { text += ". 기록이 없던 \(leaves)달은 초록 풀잎으로 채웠어요" }
         return text
     }
 
@@ -44,7 +45,7 @@ struct BouquetCard: View {
 
                     legend
 
-                    Text("모두 \(bouquet.total)개의 뿌듯이 \(bouquet.bloomCount)송이 꽃이 되었어요.")
+                    Text("모두 \(bouquet.total)개의 뿌듯이 \(bouquet.bloomCount)송이 꽃이 되었어요. \(PraiseBouquetText.stages(bouquet))")
                         .font(TCFont.caption)
                         .foregroundStyle(TCColor.ink)
                         .accessibilityIdentifier("summary.bouquet.footer")
@@ -153,21 +154,27 @@ private struct BouquetLegendItem: View {
             }
             .frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 0) {
-                Text("\(bunch.month)월 \(bunch.flower.label)")
+                Text(bunch.isFuture ? "\(bunch.month)월 · 꽃씨 전" : "\(bunch.month)월 \(bunch.flower.label)")
                     .font(TCFont.micro)
                     .foregroundStyle(TCColor.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                Text(bunch.count > 0 ? "\(bunch.count)개" : "잎")
+                Text(bunch.count > 0 ? "\(bunch.count)개" : (bunch.isFuture ? "다가올 달" : "풀잎"))
                     .font(TCFont.micro)
                     .foregroundStyle(TCColor.inkSecondary)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(bunch.count > 0
-            ? "\(bunch.month)월 \(bunch.flower.label), 뿌듯 \(bunch.count)개, 꽃 \(bunch.blooms)송이"
-            : "\(bunch.month)월 \(bunch.flower.label), 기록이 없어 잎으로 채웠어요")
+        .accessibilityLabel(legendLabel)
         .accessibilityIdentifier("summary.bouquet.month")
+    }
+
+    private var legendLabel: String {
+        if bunch.count > 0 {
+            return "\(bunch.month)월 \(bunch.flower.label), 뿌듯 \(bunch.count)개, 꽃 \(bunch.blooms)송이"
+        }
+        if bunch.isFuture { return "\(bunch.month)월, 아직 꽃씨를 받기 전이에요. 초록 풀잎으로 채웠어요" }
+        return "\(bunch.month)월 \(bunch.flower.label), 기록이 없어 초록 풀잎으로 채웠어요"
     }
 }
 
@@ -197,11 +204,15 @@ struct BouquetShareCard: View {
                 .foregroundStyle(TCColor.inkSecondary)
 
             TCBouquetView(bouquet: bouquet)
-                .frame(height: 290)
+                .frame(height: 276)
 
             Text("\(bouquet.total)개의 뿌듯 · \(bouquet.bloomCount)송이")
                 .font(TCFont.headline)
                 .foregroundStyle(TCColor.accent)
+            Text(PraiseBouquetText.stages(bouquet))
+                .font(TCFont.micro)
+                .foregroundStyle(TCColor.inkSecondary)
+
             if !months.isEmpty {
                 Text(months)
                     .font(TCFont.micro)
@@ -218,5 +229,16 @@ struct BouquetShareCard: View {
             LinearGradient(colors: [TCColor.accentSoft, garden.paper, garden.paper],
                            startPoint: .top, endPoint: .bottom)
         )
+    }
+}
+
+/// 꽃다발 단계 설명: "큰 꽃 4 · 중간 꽃 3 · 봉오리 5"
+enum PraiseBouquetText {
+    static func stages(_ bouquet: PraiseBouquet) -> String {
+        var parts: [String] = []
+        if bouquet.fullCount > 0 { parts.append("큰 꽃 \(bouquet.fullCount)") }
+        if bouquet.halfCount > 0 { parts.append("중간 꽃 \(bouquet.halfCount)") }
+        if bouquet.budCount > 0 { parts.append("봉오리 \(bouquet.budCount)") }
+        return parts.joined(separator: " · ")
     }
 }

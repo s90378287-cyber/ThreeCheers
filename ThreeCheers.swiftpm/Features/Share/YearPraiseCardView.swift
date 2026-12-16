@@ -122,9 +122,16 @@ struct YearPraiseCardView: View {
     private var decoration: some View {
         HStack(spacing: 2) {
             ForEach(bouquet.bunches) { bunch in
-                FlowerHeadView(flower: bunch.flower, openness: bunch.count > 0 ? 1 : 0.4)
-                    .frame(width: 22, height: 22)
-                    .opacity(bunch.count > 0 ? 1 : 0.45)
+                Group {
+                    if bunch.isFuture {
+                        // 아직 꽃씨를 받기 전인 달은 새싹
+                        GardenPlotView(flower: bunch.flower, count: 0, seed: bunch.month)
+                    } else {
+                        FlowerHeadView(flower: bunch.flower, openness: bunch.count > 0 ? 1 : 0.4)
+                            .opacity(bunch.count > 0 ? 1 : 0.45)
+                    }
+                }
+                .frame(width: 22, height: 22)
             }
         }
     }

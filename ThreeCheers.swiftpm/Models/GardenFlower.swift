@@ -1,25 +1,32 @@
 import CoreGraphics
 import Foundation
 
-/// 한 달 뿌듯 정원·꽃다발에 피는 꽃 (12종).
-/// 순서는 달별 꽃 계산 `GardenFlower.of(year:month:)` 에 쓰이므로 바꾸지 않는다.
-/// (지침 순서: 벚꽃·튤립·해바라기·데이지·라벤더·코스모스·수국·백일홍·장미·민들레·카네이션·동백)
+/// 한 달 뿌듯 정원·꽃다발에 피는 꽃 (24종).
+/// 앞 12종의 순서는 예전 달별 꽃 계산 `GardenFlower.legacy(year:month:)` 에 쓰이므로 바꾸지 않는다.
+/// (벚꽃·튤립·해바라기·데이지·라벤더·코스모스·수국·백일홍·장미·민들레·카네이션·동백 + 새 12종)
+/// 지금은 달마다 꽃씨를 무작위로 받아 저장한다 (`MonthFlowerSeedStore`).
 enum GardenFlower: String, CaseIterable, Identifiable {
     case cherry, tulip, sunflower, daisy, lavender, cosmos
     case hydrangea, zinnia, rose, dandelion, carnation, camellia
+    case freesia, forgetMeNot, lilyOfTheValley, magnolia, babysBreath, forsythia
+    case anemone, peony, lotus, morningGlory, plumBlossom, canola
 
     var id: String { rawValue }
 
-    /// 그 달에 피는 꽃. (연, 월)로만 정해진다: (연 × 7 + 월 - 1) mod 12.
-    /// - 달이 하나 늘면 꽃 순서도 하나씩 움직여 1월~12월 12달이 모두 다른 꽃이다.
-    /// - 해가 바뀌면 시작 꽃이 7칸 밀려 같은 1월이라도 다른 꽃이다.
-    /// - 실행마다 값이 달라지는 `Hasher` 는 쓰지 않는다 (앱을 다시 켜도, 기기·위젯에서도 같은 꽃).
-    static func of(year: Int, month: Int) -> GardenFlower {
-        let count = allCases.count
+    /// 처음 12종 (예전 공식이 돌던 꽃)
+    static let classic: [GardenFlower] = Array(allCases.prefix(12))
+
+    /// 예전 달별 꽃 공식: (연 × 7 + 월 - 1) mod 12, 처음 12종 안에서.
+    /// 꽃씨가 생기기 전의 지난달은 이 꽃으로 굳혀 저장한다 (이미 보던 꽃이 바뀌지 않게).
+    static func legacy(year: Int, month: Int) -> GardenFlower {
+        let count = classic.count
         let seed = (year * 7 + (month - 1)) % count
         let index = seed >= 0 ? seed : seed + count
-        return allCases[index]
+        return classic[index]
     }
+
+    /// 예전 이름 (자체 테스트·고정 값 확인용). 앱 화면은 `MonthFlowerSeedStore` 를 쓴다.
+    static func of(year: Int, month: Int) -> GardenFlower { legacy(year: year, month: month) }
 
     var label: String {
         switch self {
@@ -35,11 +42,23 @@ enum GardenFlower: String, CaseIterable, Identifiable {
         case .dandelion: return "민들레"
         case .carnation: return "카네이션"
         case .camellia: return "동백"
+        case .freesia: return "프리지아"
+        case .forgetMeNot: return "물망초"
+        case .lilyOfTheValley: return "은방울꽃"
+        case .magnolia: return "목련"
+        case .babysBreath: return "안개꽃"
+        case .forsythia: return "개나리"
+        case .anemone: return "아네모네"
+        case .peony: return "작약"
+        case .lotus: return "연꽃"
+        case .morningGlory: return "나팔꽃"
+        case .plumBlossom: return "매화"
+        case .canola: return "유채꽃"
         }
     }
 
     /// 꽃머리 모양이 위로 긴 꽃 (옆에서 본 컵·이삭). 정원 칸에서 줄기를 조금 짧게 그린다.
-    var isTall: Bool { self == .tulip || self == .lavender }
+    var isTall: Bool { [.tulip, .lavender, .magnolia, .lilyOfTheValley, .freesia].contains(self) }
 }
 
 /// 그날 남긴 개수에 따른 꽃의 정도 (캘린더 배지 `DayBadgeLevel` 과 같은 0/1/2/3+ 단계)

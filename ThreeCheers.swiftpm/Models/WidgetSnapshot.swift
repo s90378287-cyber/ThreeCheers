@@ -25,6 +25,8 @@ struct WidgetSnapshot: Codable, Equatable {
     var themeRaw: String
     /// 오늘 남긴 뿌듯 문장 (최근 것부터 최대 3개, '오늘의 기록 3줄' 위젯용). 기기 안 App Group 폴더에만 남는다.
     var todayTexts: [String] = []
+    /// 이번 달에 받은 꽃씨 (`GardenFlower.rawValue`). 없으면 예전 공식 꽃.
+    var flowerRaw: String? = nil
 
     /// '오늘의 기록 3줄'에 보여 줄 문장 수
     static let todayTextLimit = 3
@@ -35,11 +37,13 @@ struct WidgetSnapshot: Codable, Equatable {
     func month(calendar: Calendar = .praise) -> Int { calendar.component(.month, from: monthStart) }
 
     func flower(calendar: Calendar = .praise) -> GardenFlower {
-        GardenFlower.of(year: calendar.component(.year, from: monthStart), month: calendar.component(.month, from: monthStart))
+        if let raw = flowerRaw, let seeded = GardenFlower(rawValue: raw) { return seeded }
+        return GardenFlower.legacy(year: calendar.component(.year, from: monthStart), month: calendar.component(.month, from: monthStart))
     }
 
     /// 기록 목록으로 요약을 만든다
-    static func make(entries: [PraiseEntry], themeRaw: String, now: Date = .now, calendar: Calendar = .praise) -> WidgetSnapshot {
+    static func make(entries: [PraiseEntry], themeRaw: String, flower: GardenFlower? = nil, now: Date = .now,
+                     calendar: Calendar = .praise) -> WidgetSnapshot {
         let dayStart = calendar.startOfDay(for: now)
         let month = calendar.dateInterval(of: .month, for: now) ?? DateInterval(start: dayStart, duration: 86_400)
         let dayCount = calendar.range(of: .day, in: .month, for: now)?.count ?? 30
@@ -62,7 +66,7 @@ struct WidgetSnapshot: Codable, Equatable {
         let blanks = (weekday - calendar.firstWeekday + 7) % 7
         return WidgetSnapshot(generatedAt: now, dayStart: dayStart, todayCount: today, monthStart: month.start,
                               monthDayCounts: counts, leadingBlanks: blanks, themeRaw: themeRaw,
-                              todayTexts: Array(texts))
+                              todayTexts: Array(texts), flowerRaw: flower?.rawValue)
     }
 
     /// 아무 기록이 없는 요약 (요약 파일이 아직 없을 때)
@@ -137,7 +141,7 @@ struct WidgetSnapshot: Codable, Equatable {
 
 extension WidgetSnapshot {
     private enum CodingKeys: String, CodingKey {
-        case generatedAt, dayStart, todayCount, monthStart, monthDayCounts, leadingBlanks, themeRaw, todayTexts
+        case generatedAt, dayStart, todayCount, monthStart, monthDayCounts, leadingBlanks, themeRaw, todayTexts, flowerRaw
     }
 
     /// 예전 앱이 남긴 요약(todayTexts 없음)도 읽는다
@@ -151,5 +155,6 @@ extension WidgetSnapshot {
         leadingBlanks = try container.decode(Int.self, forKey: .leadingBlanks)
         themeRaw = try container.decode(String.self, forKey: .themeRaw)
         todayTexts = try container.decodeIfPresent([String].self, forKey: .todayTexts) ?? []
+        flowerRaw = try container.decodeIfPresent(String.self, forKey: .flowerRaw)
     }
 }

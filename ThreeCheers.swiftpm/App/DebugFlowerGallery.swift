@@ -4,7 +4,7 @@ import SwiftUI
 /// DEBUG 전용 꽃 그림 모음 (`-renderFlowerGallery YES`).
 ///
 /// 자동 사용 테스트가 실행 환경 변수 `PPUDUT_EXPORT_DIR` 로 폴더를 주면, 라일락·연핑크·연두 테마마다
-/// 12종 꽃의 단계(0·1·2·3·5개), 꽃머리 확대, 한 달 정원, 분기·연간 꽃다발, 꽃다발 카드, 올해의 뿌듯 카드를 PNG 로 남긴다.
+/// 24종 꽃의 단계(0·1·2·3·5개), 꽃머리 확대, 한 달 정원, 분기·연간 꽃다발, 꽃다발 카드, 올해의 뿌듯 카드를 PNG 로 남긴다.
 /// 그림용 예시 개수(`GalleryFixtures`)는 메모리에서만 쓰고 저장하지 않으며, 앱의 기록 화면에는 절대 나오지 않는다.
 /// 테마는 저장하지 않고 이번 실행에서만 바꾼다 (사용자 선택·다른 테스트에 영향 없음).
 struct DebugFlowerGallery: View {
@@ -67,6 +67,7 @@ struct DebugFlowerGallery: View {
                    name: "g8-year-card-\(name)", scale: 3)
             render(YearPraiseCardView(card: GalleryFixtures.emptyYearCard, bouquet: GalleryFixtures.emptyYearBouquet),
                    name: "g9-year-card-empty-\(name)", scale: 3)
+            render(BouquetRichnessSheet(), name: "g10-bouquet-richness-\(name)")
             await Task.yield()
         }
         ThemeManager.shared.apply(original)
@@ -100,7 +101,7 @@ private struct GalleryCardFrame<Content: View>: View {
     }
 }
 
-/// 12종 × (0 · 1 · 2 · 3 · 5개) 정원 칸
+/// 24종 × (0 · 1 · 2 · 3 · 5개) 정원 칸
 private struct FlowerStagesSheet: View {
     private let counts = [0, 1, 2, 3, 5]
 
@@ -135,7 +136,7 @@ private struct FlowerHeadsSheet: View {
     var body: some View {
         let flowers = GardenFlower.allCases
         VStack(spacing: TCSpacing.sm) {
-            ForEach(0..<3, id: \.self) { row in
+            ForEach(0..<(flowers.count / 4), id: \.self) { row in
                 HStack(spacing: TCSpacing.sm) {
                     ForEach(flowers[(row * 4)..<(row * 4 + 4)]) { flower in
                         VStack(spacing: 4) {
@@ -149,6 +150,34 @@ private struct FlowerHeadsSheet: View {
         }
         .padding(TCSpacing.md)
         .background(TCFlowerPalette.garden().paper)
+    }
+}
+
+/// 꽃다발 풍성함 비교: 분기 · 연간 각각 뿌듯 4 · 17 · 50 · 100개
+private struct BouquetRichnessSheet: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: TCSpacing.sm) {
+            row(title: "분기", bouquets: GalleryFixtures.richQuarter)
+            row(title: "연간", bouquets: GalleryFixtures.richYear)
+        }
+        .padding(TCSpacing.md)
+        .background(TCFlowerPalette.garden().paper)
+    }
+
+    private func row(title: String, bouquets: [PraiseBouquet]) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("\(title) 꽃다발").font(TCFont.headline).foregroundStyle(TCColor.ink)
+            HStack(alignment: .top, spacing: TCSpacing.sm) {
+                ForEach(Array(bouquets.enumerated()), id: \.offset) { _, bouquet in
+                    VStack(spacing: 2) {
+                        TCBouquetView(bouquet: bouquet)
+                            .frame(width: 220)
+                        Text("뿌듯 \(bouquet.total)개 · \(bouquet.bloomCount)송이").font(TCFont.caption).foregroundStyle(TCColor.ink)
+                        Text(PraiseBouquetText.stages(bouquet)).font(TCFont.micro).foregroundStyle(TCColor.inkSecondary)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -181,17 +210,21 @@ private enum GalleryFixtures {
     static let quarterBouquet = PraiseBouquet(
         interval: quarter,
         entries: entries([(10, 3, 5), (10, 12, 4), (10, 20, 5), (11, 7, 2), (11, 21, 1)]),
-        calendar: calendar
+        calendar: calendar,
+        now: now,
+        flowerFor: PraiseBouquet.legacyFlowers(calendar)
     )
 
     /// 2026년: 달마다 다른 개수, 0개인 달 3번
     static let yearBouquet = PraiseBouquet(
         interval: year,
         entries: yearEntries,
-        calendar: calendar
+        calendar: calendar,
+        now: now,
+        flowerFor: PraiseBouquet.legacyFlowers(calendar)
     )
 
-    static let emptyBouquet = PraiseBouquet(interval: emptyQuarter, entries: [], calendar: calendar)
+    static let emptyBouquet = PraiseBouquet(interval: emptyQuarter, entries: [], calendar: calendar, now: now, flowerFor: PraiseBouquet.legacyFlowers(calendar))
 
     static let yearEntries = entries([(1, 5, 5), (3, 2, 8), (4, 9, 2), (5, 1, 12), (7, 7, 3), (8, 8, 1), (9, 9, 6),
                                       (11, 11, 9), (12, 12, 4)])
@@ -200,8 +233,32 @@ private enum GalleryFixtures {
         entries: yearEntries, interval: year, granularity: .month, calendar: calendar, now: now
     ))
 
+    /// 하루 개수를 섞어(1 · 3 · 2 · 1 · 4 · 1 · 2 · 3 · 1 · 5 · 2 · 1) 여러 달·날에 total 개를 나눈다
+    static func spread(_ total: Int, months: [Int]) -> [PraiseEntry] {
+        let pattern = [1, 3, 2, 1, 4, 1, 2, 3, 1, 5, 2, 1]
+        var items: [(Int, Int, Int)] = []
+        var left = total
+        var index = 0
+        while left > 0 {
+            let count = min(pattern[index % pattern.count], left)
+            let month = months[index % months.count]
+            items.append((month, 1 + (index / months.count) % 28, count))
+            left -= count
+            index += 1
+        }
+        return entries(items)
+    }
+
+    static let richQuarter = [4, 17, 50, 100].map {
+        PraiseBouquet(interval: quarter, entries: spread($0, months: $0 < 10 ? [10] : [10, 11, 12]), calendar: calendar, now: now, flowerFor: PraiseBouquet.legacyFlowers(calendar))
+    }
+    static let richYear = [4, 17, 50, 100].map {
+        PraiseBouquet(interval: year, entries: spread($0, months: $0 < 10 ? [3, 7] : [1, 2, 3, 5, 6, 8, 9, 10, 11, 12]),
+                      calendar: calendar, now: now, flowerFor: PraiseBouquet.legacyFlowers(calendar))
+    }
+
     static let lastYear = SummaryPeriod.year.interval(offset: -1, calendar: calendar, now: now)!
-    static let emptyYearBouquet = PraiseBouquet(interval: lastYear, entries: [], calendar: calendar)
+    static let emptyYearBouquet = PraiseBouquet(interval: lastYear, entries: [], calendar: calendar, now: now, flowerFor: PraiseBouquet.legacyFlowers(calendar))
     static let emptyYearCard = YearPraiseCard(statistics: PraiseStatistics(
         entries: [], interval: lastYear, granularity: .month, calendar: calendar, now: now
     ))

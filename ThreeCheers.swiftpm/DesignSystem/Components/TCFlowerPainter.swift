@@ -481,6 +481,11 @@ enum TCFlowerPainter {
                       index: i + 10, base: p.petalAlt)
             }
             drawCenter(context, at: center, radius: r * 0.24, paint: p, dots: detailed ? 16 : 6, seed: seed)
+
+        case .freesia, .forgetMeNot, .lilyOfTheValley, .magnolia, .babysBreath, .forsythia,
+             .anemone, .peony, .lotus, .morningGlory, .plumBlossom, .canola:
+            drawMoreHead(context, flower: flower, center: center, radius: r, openness: openness, paint: p,
+                         garden: garden, seed: seed)
         }
     }
 

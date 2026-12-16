@@ -42,7 +42,10 @@ enum TCFlowerPalette {
             wrap: TCRGB(hex: 0xFFFFFF).mixed(with: tint, by: 0.28).color,
             wrapShade: TCRGB(hex: 0xFFFFFF).mixed(with: tint, by: 0.5).color,
             ribbon: tint.mixed(with: TCRGB(hex: 0x3D3A4B), by: 0.12).color,
-            ribbonLight: tint.mixed(with: TCRGB(hex: 0xFFFFFF), by: 0.25).color
+            ribbonLight: tint.mixed(with: TCRGB(hex: 0xFFFFFF), by: 0.25).color,
+            sage: TCRGB(hex: 0x9DB8AE).mixed(with: tint, by: 0.18).color,
+            sageLight: TCRGB(hex: 0xCFE0D8).mixed(with: tint, by: 0.14).color,
+            wrapInner: TCRGB(hex: 0x6E6A7C).mixed(with: tint, by: 0.45).color
         )
     }
 
@@ -104,6 +107,30 @@ enum TCFlowerPalette {
             return Base(petal: 0xF6ABC0, shade: 0xDE7495, alt: 0xFAC9D6, center: 0xE98FAA, dot: 0xC75A7D, bud: 0xF09AB2)
         case .camellia:
             return Base(petal: 0xEA6B75, shade: 0xC5434F, alt: 0xF28C93, center: 0xF5CF58, dot: 0xD49A2A, bud: 0xE05C68)
+        case .freesia:
+            return Base(petal: 0xF9DC72, shade: 0xE0AE3A, alt: 0xFBEAA6, center: 0xF0BE48, dot: 0xC48A28, bud: 0xEFCB5A)
+        case .forgetMeNot:
+            return Base(petal: 0xA6CDF2, shade: 0x6E9FD8, alt: 0xC4DEF7, center: 0xF6D35A, dot: 0xDDA437, bud: 0xD3B8E6)
+        case .lilyOfTheValley:
+            return Base(petal: 0xFFFFFF, shade: 0xCFD8CB, alt: 0xF4F7EF, center: 0xC9D8B8, dot: 0x93AD80, bud: 0xEDF2E4)
+        case .magnolia:
+            return Base(petal: 0xFAEAE4, shade: 0xE2A9B6, alt: 0xFFF7EE, center: 0xE6C37C, dot: 0xB08652, bud: 0xEEC7CE)
+        case .babysBreath:
+            return Base(petal: 0xFFFFFF, shade: 0xD8D3E2, alt: 0xF7F5FB, center: 0xEDE8F3, dot: 0xB7AEC9, bud: 0xF1EEF6)
+        case .forsythia:
+            return Base(petal: 0xF7CE36, shade: 0xD89E1C, alt: 0xFADE72, center: 0xE8AF2A, dot: 0x8C6B45, bud: 0xF0C23B)
+        case .anemone:
+            return Base(petal: 0xB79DE6, shade: 0x8A69CE, alt: 0xF4EEFF, center: 0x2F3062, dot: 0x1D1E46, bud: 0xA389DA)
+        case .peony:
+            return Base(petal: 0xF6B6C7, shade: 0xDD86A0, alt: 0xFAD2DC, center: 0xF2D27A, dot: 0xD49E48, bud: 0xEFA1B6)
+        case .lotus:
+            return Base(petal: 0xF8CEDB, shade: 0xE08EAA, alt: 0xFFF3F6, center: 0xEFD36C, dot: 0xB59F45, bud: 0xF1B5C8)
+        case .morningGlory:
+            return Base(petal: 0x7D8EE0, shade: 0x5162C2, alt: 0xA7B4F0, center: 0xF7F4FF, dot: 0xE6D06A, bud: 0x8A8BD6)
+        case .plumBlossom:
+            return Base(petal: 0xE9769A, shade: 0xC74A71, alt: 0xF19BB4, center: 0xF4CF5E, dot: 0x6E4A3E, bud: 0xD96288)
+        case .canola:
+            return Base(petal: 0xF8E04A, shade: 0xDBB628, alt: 0xFBEC8A, center: 0xE6BD2E, dot: 0xB38E1C, bud: 0xC6D46A)
         }
     }
 }
@@ -145,6 +172,11 @@ struct TCGardenPaint {
     let wrapShade: Color
     let ribbon: Color
     let ribbonLight: Color
+    /// 유칼립투스처럼 푸른 회녹색 잎 (꽃다발 풀)
+    let sage: Color
+    let sageLight: Color
+    /// 포장지 안쪽 그림자
+    let wrapInner: Color
 }
 
 /// 색 섞기용 sRGB 값 (iOS 17 에는 `Color.mix` 가 없어 직접 계산한다)

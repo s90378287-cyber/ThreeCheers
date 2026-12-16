@@ -97,6 +97,7 @@ targets:
       - path: ../ThreeCheers.swiftpm/DesignSystem/TCLayout.swift
       - path: ../ThreeCheers.swiftpm/DesignSystem/TCFlowerPalette.swift
       - path: ../ThreeCheers.swiftpm/DesignSystem/Components/TCFlowerPainter.swift
+      - path: ../ThreeCheers.swiftpm/DesignSystem/Components/TCFlowerPainterMore.swift
       - path: ../ThreeCheers.swiftpm/DesignSystem/Components/TCGardenFlower.swift
       - path: ../ThreeCheers.swiftpm/Features/Widget/PpudutWidgetViews.swift
       - path: ../ThreeCheers.swiftpm/Resources

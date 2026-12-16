@@ -12,6 +12,9 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: TCSpacing.lg) {
                     HomeHeaderSection(date: .now)
 
+                    // 새 달의 꽃씨를 받았을 때 한 번 (확인하면 닫힘)
+                    FlowerSeedArrivalCard()
+
                     // 기록이 30개 이상 쌓이면 앱을 열 때 예전 기록 하나를 무작위로 보여 준다.
                     if let pastPraise = store.pastPraise {
                         PastPraiseCard(entry: pastPraise, calendar: store.calendar)
@@ -60,4 +63,5 @@ struct HomeView: View {
 #Preview("홈 - 빈 상태") {
     HomeView()
         .environment(PraiseStore(repository: InMemoryPraiseRepository()))
+        .environment(MonthFlowerSeedStore.shared)
 }

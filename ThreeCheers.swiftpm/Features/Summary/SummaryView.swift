@@ -110,7 +110,7 @@ struct SummaryView: View {
                             let month = gardenMonth(for: interval)
                             PraiseGardenCard(
                                 month: month,
-                                flower: PraiseGarden.flower(for: month, calendar: store.calendar),
+                                flower: PraiseGarden.seededFlower(for: month),
                                 spots: PraiseGarden.spots(for: month, entries: store.entries, calendar: store.calendar),
                                 calendar: store.calendar
                             )

@@ -7,7 +7,8 @@ struct WidgetPreviewScreen: View {
 
     var body: some View {
         let theme = ThemeManager.shared.selected
-        let snapshot = WidgetSnapshot.make(entries: store.entries, themeRaw: theme.rawValue, calendar: store.calendar)
+        let snapshot = WidgetSnapshot.make(entries: store.entries, themeRaw: theme.rawValue,
+                                           flower: PraiseGarden.seededFlower(for: .now), calendar: store.calendar)
         let embedded = WidgetSnapshotPublisher.isWidgetEmbedded
         ScrollView {
             VStack(alignment: .leading, spacing: TCSpacing.lg) {

@@ -20,6 +20,38 @@ final class PraiseFlowUITests: XCTestCase {
         }
     }
 
+    // MARK: - 달마다 꽃씨
+
+    /// 이번 달 꽃씨: 홈에 '꽃씨 도착' 안내가 한 번 나오고, 확인하면 닫히고, 다시 켜도 같은 꽃이 결산 정원에 핀다.
+    /// (이름이 testA… 라 다른 테스트보다 먼저 돌아 안내를 닫아 둔다. 이미 닫혀 있으면 정원 꽃 유지만 확인한다.)
+    func testAFlowerSeedArrivesOnceAndStays() throws {
+        app.launch()
+        let dismiss = element("home.seed.dismiss")
+        if dismiss.waitForExistence(timeout: 5) {
+            let message = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "월의 꽃씨 '")).firstMatch
+            XCTAssertTrue(message.exists, "꽃씨 도착 문구가 없어요")
+            XCTAssertTrue(message.label.hasSuffix("받았어요! 오늘부터 하나씩 틔워 볼까요?"), "꽃씨 도착 문구가 달라요: \(message.label)")
+            shot("home-seed-arrival")
+            dismiss.tap()
+            XCTAssertTrue(waitForDisappearance(of: dismiss, timeout: 5), "확인을 눌러도 꽃씨 안내가 닫히지 않았어요")
+        } else {
+            print("[UI test] 이번 달 꽃씨 안내는 이미 닫혀 있어요")
+        }
+        tapTab("결산")
+        let title = element("summary.garden.title")
+        XCTAssertTrue(title.waitForExistence(timeout: 5), "결산에 정원이 없어요")
+        let firstTitle = title.label
+
+        app.terminate()
+        app.launch()
+        XCTAssertFalse(element("home.seed.dismiss").waitForExistence(timeout: 3), "닫은 꽃씨 안내가 다시 나왔어요")
+        tapTab("결산")
+        XCTAssertTrue(element("summary.garden.title").waitForExistence(timeout: 5))
+        XCTAssertEqual(element("summary.garden.title").label, firstTitle, "다시 켜니 이번 달 꽃씨가 바뀌었어요")
+        shot("summary-garden-seed")
+    }
+
+
     /// 꽃 그림 모음: 라일락·연핑크·연두 테마마다 12종 꽃 단계(0·1·2·3·5개), 꽃머리, 정원,
     /// 분기(많은 달·적은 달·0개)·연간·빈 꽃다발, 꽃다발 카드(1080×1350)를 그림 파일로 남긴다.
     func testFlowerGalleryRendersAllThemes() throws {
@@ -27,7 +59,7 @@ final class PraiseFlowUITests: XCTestCase {
         app.launch()
         let status = element("gallery.status")
         XCTAssertTrue(status.waitForExistence(timeout: 10), "꽃 그림 모음 화면이 없어요")
-        XCTAssertTrue(waitForLabel(status, "그림 27장을 남겼어요", timeout: 180), "꽃 그림을 모두 그리지 못했어요: \(status.label)")
+        XCTAssertTrue(waitForLabel(status, "그림 30장을 남겼어요", timeout: 180), "꽃 그림을 모두 그리지 못했어요: \(status.label)")
         let failed = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "그리지 못했어요")).firstMatch
         XCTAssertFalse(failed.exists, "그리지 못한 그림이 있어요: \(failed.label)")
         if ProcessInfo.processInfo.environment["UITEST_SCREENSHOT_DIR"] != nil {

@@ -18,7 +18,12 @@ struct PraiseGardenSpot: Identifiable, Equatable {
 
 /// 한 달 뿌듯 정원 계산 (순수 로직, 화면 없음). `DebugSelfTest` 에서 그대로 검사한다.
 enum PraiseGarden {
-    /// 그 달에 피는 꽃. (연, 월)로만 정해진다 — 계산은 `GardenFlower.of(year:month:)`.
+    /// 앱 화면이 쓰는 그 달의 꽃: 달마다 받은 꽃씨 (`MonthFlowerSeedStore`, 24종 중 무작위 · 한 번 정하면 그대로)
+    static func seededFlower(for date: Date) -> GardenFlower {
+        MonthFlowerSeedStore.shared.flower(for: date)
+    }
+
+    /// 예전 공식의 그 달 꽃 ((연, 월)로만 정해지는 처음 12종 순환). 꽃씨가 생기기 전 지난달에 쓰고, 자체 테스트가 확인한다.
     static func flower(for date: Date, calendar: Calendar = .praise) -> GardenFlower {
         GardenFlower.of(
             year: calendar.component(.year, from: date),

@@ -11,7 +11,9 @@ enum WidgetSnapshotPublisher {
     private(set) static var lastResult: String = "아직 위젯 요약을 남기지 않았어요"
 
     static func publish(entries: [PraiseEntry], theme: AppTheme, now: Date = .now, calendar: Calendar = .praise) {
-        let snapshot = WidgetSnapshot.make(entries: entries, themeRaw: theme.rawValue, now: now, calendar: calendar)
+        let snapshot = WidgetSnapshot.make(entries: entries, themeRaw: theme.rawValue,
+                                           flower: MonthFlowerSeedStore.shared.flower(for: now, now: now),
+                                           now: now, calendar: calendar)
         var comparable = snapshot
         comparable.generatedAt = lastPublished?.generatedAt ?? snapshot.generatedAt
         if comparable == lastPublished { return }
