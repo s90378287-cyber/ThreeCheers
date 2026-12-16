@@ -80,8 +80,9 @@ enum TCBouquetPainter {
                                      bend: (at.x - tie.x) * -0.12, width: max(0.8, w * 0.009), color: garden.stem)
         }
         // 묶은 아래 줄기 다발
-        for offset in [-0.035, -0.012, 0.012, 0.035] {
-            TCFlowerPainter.drawStem(context, from: tie, to: CGPoint(x: bottom.x + w * CGFloat(offset), y: h * 0.95),
+        // (앞 포장지 고깔 안에 다 숨도록 고깔 끝보다 위에서 끝낸다)
+        for offset in [-0.028, -0.009, 0.009, 0.028] {
+            TCFlowerPainter.drawStem(context, from: tie, to: CGPoint(x: bottom.x + w * CGFloat(offset), y: h * 0.9),
                                      bend: 0, width: max(0.8, w * 0.01), color: garden.stem)
         }
 

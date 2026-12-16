@@ -167,11 +167,12 @@ final class PraiseFlowUITests: XCTestCase {
         XCTAssertTrue(status.label.contains("위젯을 추가할 수 있어요"), "CI 빌드 앱에 위젯 확장이 들어 있지 않아요: \(status.label)")
         shot("settings-widget-preview")
 
-        openDeepLink("ppudut://summary")
-        XCTAssertTrue(waitForSelectedTab("결산", timeout: 10), "위젯 주소로 결산이 열리지 않았어요")
+        let openNote = openDeepLink("ppudut://summary")
+        shot("deeplink-after-open")
+        XCTAssertTrue(waitForSelectedTab("결산", timeout: 10), "위젯 주소로 결산이 열리지 않았어요 [\(openNote)] [\(tabDiagnostics())]")
         shot("deeplink-summary")
-        openDeepLink("ppudut://home")
-        XCTAssertTrue(waitForSelectedTab("홈", timeout: 10), "위젯 주소로 홈이 열리지 않았어요")
+        let homeNote = openDeepLink("ppudut://home")
+        XCTAssertTrue(waitForSelectedTab("홈", timeout: 10), "위젯 주소로 홈이 열리지 않았어요 [\(homeNote)] [\(tabDiagnostics())]")
         XCTAssertTrue(element("home.todayCount").waitForExistence(timeout: 5), "위젯 주소로 연 홈에 오늘 개수가 없어요")
     }
 
@@ -560,21 +561,39 @@ final class PraiseFlowUITests: XCTestCase {
     }
 
     /// 위젯이 여는 주소를 연다. 시스템이 "'뿌듯'에서 열까요?" 를 물으면 '열기' 를 누른다.
-    private func openDeepLink(_ address: String) {
+    /// 돌려주는 글은 실패했을 때 원인을 알 수 있도록 무엇을 보았는지 적은 것 (CI 로그에는 실패 문구만 남는다).
+    @discardableResult
+    private func openDeepLink(_ address: String) -> String {
         app.open(URL(string: address)!)
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let deadline = Date().addingTimeInterval(3)
+        var seen: [String] = []
+        let deadline = Date().addingTimeInterval(4)
         while Date() < deadline {
+            let alert = springboard.alerts.firstMatch
+            if alert.exists {
+                let labels = alert.buttons.allElementsBoundByIndex.map(\.label)
+                let note = "알림 '\(alert.label)' 버튼 \(labels)"
+                if !seen.contains(note) { seen.append(note) }
+            }
             for title in ["열기", "Open"] {
                 let button = springboard.buttons[title]
                 if button.exists && button.isHittable {
                     button.tap()
-                    print("[UI test] 주소 열기 알림에서 '\(title)' 을 눌렀어요")
-                    return
+                    seen.append("'\(title)' 누름")
+                    return seen.joined(separator: "; ")
                 }
             }
             usleep(300_000)
         }
+        seen.append("앱 상태 \(app.state.rawValue)")
+        return seen.joined(separator: "; ")
+    }
+
+    /// 지금 선택된 탭과 화면 제목 (실패 문구용)
+    private func tabDiagnostics() -> String {
+        let tabs = app.tabBars.buttons.allElementsBoundByIndex.map { "\($0.label)\($0.isSelected ? "*" : "")" }
+        let titles = app.navigationBars.allElementsBoundByIndex.map(\.identifier)
+        return "탭 \(tabs) 제목 \(titles) 앱 상태 \(app.state.rawValue)"
     }
 
     /// 아래 탭 막대에서 그 탭이 선택될 때까지 기다린다.
@@ -586,7 +605,6 @@ final class PraiseFlowUITests: XCTestCase {
             if tab.exists && tab.isSelected { return true }
             usleep(300_000)
         }
-        print("[UI test] 탭 상태: \(app.buttons.allElementsBoundByIndex.filter { $0.isSelected }.map(\.label)), 앱 상태 \(app.state.rawValue)")
         return false
     }
 
