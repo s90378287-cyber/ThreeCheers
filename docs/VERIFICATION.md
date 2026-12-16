@@ -1,39 +1,48 @@
 # 검증 체크리스트
 
-> 규칙: Mac + Xcode에서 실제로 확인하기 전에는 "완료"로 표시하지 않는다.
-> 상태 표기: ⬜ 미확인 · ✅ 확인됨(날짜·환경 기록) · ❌ 문제 있음(이슈 기록)
+> 규칙: 근거 없이 "완료"로 표시하지 않는다.
+> 상태 표기: ⬜ 미확인 · ✅ 확인됨(날짜·환경·근거 기록) · ❌ 문제 있음(이슈 기록)
 
 ## 현재 상태 요약 (2026-12-16)
-- 코드 작성: Linux 클라우드 환경. **Swift 컴파일러·Xcode 없음 → 컴파일 미확인, 빌드 미확인.**
-- 실행 확인: 없음.
+- 개발 환경: Mac 없음. Windows·클라우드(Claude Code) → GitHub → iPad Swift Playgrounds → TestFlight → iPhone
+- 컴파일: GitHub Actions `iOS build check` 결과로 확인 (아래 2번)
+- 실행 확인: 없음
 
-## 1. Windows / 클라우드에서 가능한 검증
+## 1. Windows / 클라우드
 | 항목 | 상태 | 비고 |
 |---|---|---|
 | 폴더 구조가 CLAUDE.md 와 일치 | ⬜ | |
 | 가짜 사용자 기록이 앱 실행 경로에 없음 | ⬜ | `#Preview` 도 빈 저장소만 사용 |
 | 미구현 기능이 FeatureFlags + "준비 중" 배지로 표시 | ⬜ | |
-| 웹 미리보기(WebPreview/index.html)로 디자인 확인 | ⬜ | 실제 SwiftUI 아님 |
+| 웹 미리보기(WebPreview/index.html)로 디자인 확인 | ✅ | 2026-12-16 헤드리스 브라우저에서 5개 탭·칭찬 저장 동작 확인 (실제 SwiftUI 아님) |
 
-## 2. iPad Swift Playgrounds (선택)
+## 2. GitHub Actions (macOS 서버 컴파일)
 | 항목 | 상태 | 비고 |
 |---|---|---|
-| `ThreeCheers/` 의 .swift 파일을 App 프로젝트에 복사 후 실행 | ⬜ | `Resources/` 제외. 앱 파일의 `@main` 은 하나만 남긴다 |
+| `ThreeCheers.swiftpm` 시뮬레이터용 빌드 (서명 없음) | ⬜ | Actions 탭의 실행 결과 링크를 적는다 |
+
+## 3. iPad Swift Playgrounds
+| 항목 | 상태 | 비고 |
+|---|---|---|
+| ZIP 다운로드 → ThreeCheers.swiftpm 열기 | ⬜ | |
+| 실행 (▶︎) | ⬜ | |
 | 5개 탭 이동 | ⬜ | |
 | 텍스트 기록 → 홈 목록·개수 반영 | ⬜ | |
 | 캘린더 점 표시, 결산 집계 | ⬜ | |
+| 큰 글자(손쉬운 사용 > 더 큰 텍스트) 레이아웃 | ⬜ | |
+| SwiftData 영구 저장 (앱 재실행 후 기록 유지) | ⬜ | 미구현 |
+| 마이크 녹음 · 한국어 음성 인식 | ⬜ | 미구현 |
 
-## 3. Mac + Xcode (필수)
+## 4. iPhone (TestFlight)
 | 항목 | 상태 | 비고 |
 |---|---|---|
-| `xcodegen generate` 로 프로젝트 생성 | ⬜ | `brew install xcodegen` |
-| 번들 ID·서명 팀 설정 | ⬜ | project.yml TODO |
-| 컴파일 경고·오류 없음 | ⬜ | |
-| 시뮬레이터 실행 (iPhone SE / 15 / 16 Pro Max) | ⬜ | 작은 화면 레이아웃 확인 |
-| Dynamic Type 큰 글자 레이아웃 | ⬜ | |
+| Apple 개발자 프로그램 가입, 번들 ID·팀 설정 | ⬜ | Package.swift TODO |
+| Playgrounds 에서 App Store Connect 업로드 | ⬜ | |
+| TestFlight 로 iPhone 설치·실행 | ⬜ | |
 | VoiceOver 읽기 순서 | ⬜ | |
-| SwiftData 영구 저장 (앱 재실행 후 기록 유지) | ⬜ | 미구현 |
-| 마이크 녹음 · 한국어 음성 인식 (실기기) | ⬜ | 미구현 |
-| iCloud 동기화 (CloudKit, 두 기기) | ⬜ | 미구현, 개발자 계정 필요 |
-| 위젯 (실기기 홈 화면) | ⬜ | 미구현 |
-| App Store 배포 | ⬜ | 미구현 |
+
+## 5. Mac 필요 (클라우드 Mac 대여 가능)
+| 항목 | 상태 | 비고 |
+|---|---|---|
+| 위젯 (WidgetKit 확장) | ⬜ | Playgrounds 불가 |
+| iCloud 동기화 (CloudKit) | ⬜ | Playgrounds 에서는 제한 가능성 큼 |

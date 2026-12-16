@@ -6,10 +6,11 @@
 - 프로젝트명: **ThreeCheers** / 앱 표시 이름: **칭찬셋**
 - 하루의 나를 칭찬하는 기록을 남기는 iOS 네이티브 앱 (SwiftUI)
 - 최소 지원: iOS 17 (SwiftData, Observation 사용 예정)
-- 개발 환경: Windows에서 코드 작성 → 호환되는 Mac + Xcode에서 최종 빌드·검증
+- 개발 환경: **Mac 없음.** Windows·클라우드에서 Claude Code로 코드 작성 → GitHub → iPad Swift Playgrounds에서 실행·App Store Connect 제출 → TestFlight로 iPhone 설치
+- 컴파일 검사: `main` push 시 GitHub Actions macOS 서버가 iOS 시뮬레이터용으로 빌드 (`.github/workflows/ios-build.yml`)
 
 ## 절대 규칙
-1. **Mac/Xcode에서 실제로 빌드하기 전에는 "빌드 성공", "동작 확인" 같은 표현을 쓰지 않는다.**
+1. **실제 근거 없이 "빌드 성공", "동작 확인" 같은 표현을 쓰지 않는다.** 컴파일은 GitHub Actions 결과, 동작은 iPad/iPhone에서 사용자가 확인한 결과만 근거로 인정한다.
    검증 결과는 `docs/VERIFICATION.md`의 표에 근거와 함께 기록한다.
 2. **가짜 사용자 기록을 실제 데이터처럼 화면에 넣지 않는다.** 데이터가 없으면 빈 상태 화면을 보여 준다.
    `#Preview` 에서 예시 데이터가 필요하면 `PreviewSamples` 처럼 이름으로 예시임을 드러내고, 앱 실행 경로에서는 절대 쓰지 않는다.
@@ -18,18 +19,18 @@
 
 ## 구조
 ```
-ThreeCheers/
+ThreeCheers.swiftpm/  Swift Playgrounds 앱 패키지 (iPad Playgrounds·Mac Xcode 둘 다 이 폴더를 연다)
+  Package.swift   앱 이름·번들 ID·아이콘·권한 (Playgrounds 앱 설정이 다시 쓸 수 있음)
   App/            앱 진입점, 탭 구성
   DesignSystem/   색상·폰트·간격 토큰 + 공통 컴포넌트 (접두사 TC)
   Models/         PraiseEntry 등 순수 데이터 모델
   Data/           PraiseRepository 프로토콜, 구현체, PraiseStore(@Observable)
   Features/       화면별 폴더 (Home, Calendar, Compose, Summary, Settings)
   Services/       음성 녹음·음성 인식·iCloud 동기화 프로토콜 (구현은 추후)
-  Resources/      Assets, Info.plist(XcodeGen이 생성)
-ThreeCheersWidget/  WidgetKit 확장 자리
+ThreeCheersWidget/  WidgetKit 확장 자리 (Playgrounds 불가 → Mac 필요)
 WebPreview/         브라우저용 디자인 미리보기 (실제 SwiftUI 아님)
 docs/               검증 체크리스트 등 문서
-project.yml         XcodeGen 설정 — Mac에서 .xcodeproj 생성
+.github/workflows/  GitHub Actions 빌드 검사
 ```
 
 ## 코딩 규칙
@@ -45,7 +46,14 @@ project.yml         XcodeGen 설정 — Mac에서 .xcodeproj 생성
 - 미니멀, 둥근 모서리 카드, 감성적인 세리프 제목
 - iPhone 세로 화면 기준, 현재는 라이트 모드 고정 (다크 모드는 토큰만 분리해 둠)
 
+## Swift Playgrounds 호환 규칙
+- 모든 Swift 파일은 `ThreeCheers.swiftpm/` 아래에 둔다. 외부 패키지 의존성은 꼭 필요할 때만 추가한다.
+- 앱 확장(위젯 등)이 필요한 기능은 Playgrounds에서 만들 수 없다. 추가 전에 사용자에게 Mac 필요 여부를 알린다.
+- 권한(마이크 등)은 Playgrounds 앱 설정 > 기능에서 추가하도록 안내한다.
+
 ## 검증 구분
 - Windows/클라우드: 파일 구조, 코드 리뷰, 웹 미리보기
-- iPad Swift Playgrounds: SwiftUI 화면 실행 확인 (일부)
-- Mac + Xcode: 컴파일, 시뮬레이터, SwiftData, 마이크·음성 인식, CloudKit, WidgetKit, 배포 — **필수**
+- GitHub Actions (macOS): 컴파일 (시뮬레이터용, 서명 없음)
+- iPad Swift Playgrounds: 화면 실행, SwiftData, 마이크·음성 인식
+- iPhone (TestFlight): 실제 사용, 음성 기록 실기기 확인
+- Mac 필요 (클라우드 Mac 대여 가능): WidgetKit, CloudKit 동기화

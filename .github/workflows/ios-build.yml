@@ -1,0 +1,54 @@
+# GitHub 의 Mac 서버에서 앱을 실제로 컴파일해 보는 검사.
+# 서명 없이 iOS 시뮬레이터용으로만 빌드한다. (기기 설치·배포용 빌드가 아님)
+# 결과: 저장소의 Actions 탭, 또는 커밋 옆 ✅ / ❌ 표시.
+
+name: iOS build check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ThreeCheers.swiftpm
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Find app scheme
+        id: scheme
+        run: |
+          xcodebuild -list -json > schemes.json
+          cat schemes.json
+          SCHEME=$(python3 - <<'EOF'
+          import json
+          data = json.load(open("schemes.json"))
+          schemes = (data.get("workspace") or data.get("project") or {}).get("schemes", [])
+          preferred = [s for s in schemes if s == "칭찬셋"]
+          print((preferred or schemes or [""])[0])
+          EOF
+          )
+          if [ -z "$SCHEME" ]; then echo "No scheme found"; exit 1; fi
+          echo "Using scheme: $SCHEME"
+          echo "name=$SCHEME" >> "$GITHUB_OUTPUT"
+
+      - name: Build for iOS Simulator (no signing)
+        run: |
+          xcodebuild build \
+            -scheme "${{ steps.scheme.outputs.name }}" \
+            -destination 'generic/platform=iOS Simulator' \
+            -quiet \
+            CODE_SIGNING_ALLOWED=NO

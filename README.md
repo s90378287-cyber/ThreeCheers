@@ -2,36 +2,49 @@
 
 오늘의 나를 칭찬하는 기록 앱 (iOS, SwiftUI)
 
-> ⚠️ 현재 상태: 코드 작성 단계. **Mac/Xcode 에서 아직 빌드하지 않았습니다.**
-> 검증 현황은 [docs/VERIFICATION.md](docs/VERIFICATION.md) 를 보세요.
+> ⚠️ 현재 상태: 코드 작성 단계. 실행·컴파일 결과는 [docs/VERIFICATION.md](docs/VERIFICATION.md) 에 기록합니다.
+
+## 개발 방식 (Mac 없이)
+
+```
+Windows · 클라우드 (Claude Code)  →  GitHub  →  iPad Swift Playgrounds  →  TestFlight  →  iPhone
+         코드 작성                   저장 +       실행·확인·제출                     설치해서 사용
+                                  자동 빌드 검사
+```
+
+- 앱 코드는 **`ThreeCheers.swiftpm`** 하나에 모두 들어 있습니다. iPad Swift Playgrounds 와 Mac Xcode 모두 이 폴더를 그대로 엽니다.
+- `main` 에 push 하면 GitHub Actions 의 Mac 서버가 **실제로 컴파일**합니다. 결과는 저장소의 **Actions** 탭이나 커밋 옆 ✅ / ❌ 로 확인합니다.
+
+## iPad 에서 열기
+
+1. iPad 에 **Swift Playgrounds** 를 설치합니다. (App Store, 무료)
+2. iPad Safari 에서 GitHub 저장소를 열고 **Code → Download ZIP** 을 누릅니다.
+3. **파일** 앱 → 다운로드 폴더에서 ZIP 을 눌러 압축을 풉니다.
+4. 풀린 폴더 안의 **ThreeCheers.swiftpm** 을 누르면 Swift Playgrounds 로 열립니다.
+5. 오른쪽 위 ▶︎ (실행) 을 누릅니다.
+
+새 코드를 받을 때는 2~4 를 다시 합니다. iPad 에서 직접 고친 내용은 자동으로 GitHub 에 올라가지 않으니, 고쳤다면 어떤 파일을 고쳤는지 알려 주세요.
+
+## iPhone 에 설치하기 (TestFlight)
+
+Apple 개발자 프로그램 가입이 필요합니다 (연 $99).
+
+1. Swift Playgrounds → 앱 설정에서 팀(개발자 계정)을 선택하고 번들 ID 를 확인합니다.
+2. **App Store Connect 에 업로드**를 누릅니다.
+3. App Store Connect 웹사이트에서 TestFlight 테스터로 본인을 추가합니다.
+4. iPhone 에 **TestFlight** 앱을 설치하고 칭찬셋을 설치합니다.
 
 ## 지금 들어 있는 것
 - 하단 5개 탭: 홈 · 캘린더 · 기록하기 · 결산 · 설정
 - 텍스트 칭찬 작성 (카테고리 선택), 오늘 목록·개수, 길게 눌러 삭제
 - 캘린더에 기록한 날 표시, 결산(이번 주/이번 달)
-- 공통 디자인 시스템 (`ThreeCheers/DesignSystem`)
+- 공통 디자인 시스템 (`ThreeCheers.swiftpm/DesignSystem`)
 - **임시 저장(메모리)**: 앱을 완전히 종료하면 기록이 사라집니다
 
-## 준비 중 (UI에서 비활성 + "준비 중" 표시)
+## 준비 중 (UI 에서 비활성 + "준비 중" 표시)
 음성 기록 · 한국어 음성 인식 · 기기 저장(SwiftData) · iCloud 동기화 · 위젯 · 알림
 
-## Mac 에서 실행하기
-```bash
-brew install xcodegen
-```
-```bash
-xcodegen generate
-```
-```bash
-open ThreeCheers.xcodeproj
-```
-그다음 Xcode 에서 Signing 팀을 선택하고 `project.yml` 의 번들 ID를 본인 것으로 바꾼 뒤 실행합니다.
-
-## iPad Swift Playgrounds 에서 미리 보기
-1. Playgrounds 에서 새 **App** 프로젝트를 만든다.
-2. `ThreeCheers/` 아래 `.swift` 파일을 모두 추가한다 (`Resources/` 폴더 제외).
-3. Playgrounds 가 만든 기본 `MyApp.swift`·`ContentView.swift` 는 삭제한다 (`@main` 이 두 개가 되면 안 됨).
-4. 실행한다.
+위젯과 iCloud 동기화는 Swift Playgrounds 로 만들 수 없거나 제한이 있어, 나중에 Mac(클라우드 Mac 대여 포함)이 필요합니다.
 
 ## 웹 디자인 미리보기
 `WebPreview/index.html` 을 브라우저로 엽니다. 실제 SwiftUI 실행이 아니라 디자인 확인용입니다.

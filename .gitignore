@@ -8,8 +8,7 @@ DerivedData/
 *.xcuserstate
 xcuserdata/
 
-# XcodeGen 으로 Mac에서 생성하는 프로젝트 파일 (project.yml 이 원본)
-*.xcodeproj/
+# Xcode 가 .swiftpm 을 열 때 만드는 작업 파일
 *.xcworkspace/
 
 # Secrets
