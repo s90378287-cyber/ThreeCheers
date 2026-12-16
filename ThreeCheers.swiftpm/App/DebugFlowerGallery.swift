@@ -68,6 +68,7 @@ struct DebugFlowerGallery: View {
             render(YearPraiseCardView(card: GalleryFixtures.emptyYearCard, bouquet: GalleryFixtures.emptyYearBouquet),
                    name: "g9-year-card-empty-\(name)", scale: 3)
             render(BouquetRichnessSheet(), name: "g10-bouquet-richness-\(name)")
+            render(WidgetKindsSheet(theme: theme), name: "g11-widgets-\(name)")
             await Task.yield()
         }
         ThemeManager.shared.apply(original)
@@ -181,6 +182,51 @@ private struct BouquetRichnessSheet: View {
     }
 }
 
+/// 위젯 종류 모음 (위젯 편집에서 고른 테마로): 작은 2 · 중간 3 · 잠금 화면 2
+private struct WidgetKindsSheet: View {
+    let theme: AppTheme
+
+    var body: some View {
+        let snapshot = GalleryFixtures.widgetSnapshot
+        VStack(alignment: .leading, spacing: TCSpacing.sm) {
+            Text("위젯 · \(theme.title)").font(TCFont.headline).foregroundStyle(TCColor.ink)
+            HStack(spacing: TCSpacing.sm) {
+                frame(width: 158) { PpudutTodaySmallView(snapshot: snapshot, theme: theme, now: GalleryFixtures.now) }
+                frame(width: 158) { PpudutGardenSmallView(snapshot: snapshot, theme: theme) }
+            }
+            frame(width: 338) { PpudutTodayLinesView(snapshot: snapshot, theme: theme) }
+            frame(width: 338) {
+                PpudutQuickWidgetView(snapshot: snapshot, theme: theme,
+                                      chips: WidgetChipDefaults.chips(["water", "kind", "learn"])) { chip in
+                    PpudutChipLabel(chip: chip, theme: theme)
+                }
+            }
+            frame(width: 338) { PpudutGardenMediumView(snapshot: snapshot, theme: theme) }
+            HStack(spacing: TCSpacing.sm) {
+                PpudutLockCircularView(snapshot: snapshot)
+                    .frame(width: 72, height: 72)
+                    .background(Circle().fill(Color.white.opacity(0.16)))
+                PpudutLockRectangularView(snapshot: snapshot)
+                    .frame(width: 170, height: 72)
+            }
+            .padding(TCSpacing.sm)
+            .environment(\.colorScheme, .dark)
+            .background(RoundedRectangle(cornerRadius: 18).fill(TCColor.ink))
+        }
+        .padding(TCSpacing.md)
+        .frame(width: 380)
+        .background(TCFlowerPalette.garden(theme: theme).paper)
+    }
+
+    private func frame<Content: View>(width: CGFloat, @ViewBuilder content: () -> Content) -> some View {
+        content()
+            .padding(14)
+            .frame(width: width, height: 158)
+            .background(PpudutWidgetBackground(theme: theme))
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+}
+
 /// 그림 모음 전용 예시 개수. 메모리에서만 쓰고 저장하지 않는다.
 private enum GalleryFixtures {
     static let calendar = Calendar.praise
@@ -256,6 +302,14 @@ private enum GalleryFixtures {
         PraiseBouquet(interval: year, entries: spread($0, months: $0 < 10 ? [3, 7] : [1, 2, 3, 5, 6, 8, 9, 10, 11, 12]),
                       calendar: calendar, now: now, flowerFor: PraiseBouquet.legacyFlowers(calendar))
     }
+
+    /// 위젯 그림용 요약 (12월 정원 예시 + 오늘 문장 3줄)
+    static let widgetSnapshot: WidgetSnapshot = {
+        var snapshot = WidgetSnapshot.make(entries: gardenEntries, themeRaw: "lilac", flower: .forgetMeNot,
+                                           now: now, calendar: calendar)
+        snapshot.todayTexts = ["물 한 잔 마심", "친절했음", "그림 예시 문장이에요"]
+        return snapshot
+    }()
 
     static let lastYear = SummaryPeriod.year.interval(offset: -1, calendar: calendar, now: now)!
     static let emptyYearBouquet = PraiseBouquet(interval: lastYear, entries: [], calendar: calendar, now: now, flowerFor: PraiseBouquet.legacyFlowers(calendar))

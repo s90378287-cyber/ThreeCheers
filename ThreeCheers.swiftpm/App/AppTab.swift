@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// 하단 탭 메뉴
 enum AppTab: String, CaseIterable, Identifiable {
@@ -54,7 +55,21 @@ extension AppTab {
     }
 }
 
-extension Notification.Name {
-    /// 위젯 '이달의 정원'을 눌러 열었을 때: 결산을 월간 · 이번 달로 돌린다
-    static let ppudutShowGarden = Notification.Name("ppudut.showGarden")
+/// 위젯 주소로 열 때 화면에 전할 부탁 (결산이 아직 만들어지기 전이어도 남아 있다가 처리된다)
+@Observable
+final class AppRouter {
+    static let shared = AppRouter()
+
+    /// '이달의 정원'으로 열어 달라는 부탁 횟수 (결산이 바뀐 값을 보고 월간 · 이번 달로 돌린다)
+    private(set) var gardenRequests = 0
+    @ObservationIgnored private var handledGardenRequests = 0
+
+    func requestGarden() { gardenRequests += 1 }
+
+    /// 아직 처리하지 않은 '이달의 정원' 부탁이 있으면 true (한 번만)
+    func takeGardenRequest() -> Bool {
+        guard handledGardenRequests < gardenRequests else { return false }
+        handledGardenRequests = gardenRequests
+        return true
+    }
 }

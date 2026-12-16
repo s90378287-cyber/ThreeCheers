@@ -59,7 +59,7 @@ final class PraiseFlowUITests: XCTestCase {
         app.launch()
         let status = element("gallery.status")
         XCTAssertTrue(status.waitForExistence(timeout: 10), "꽃 그림 모음 화면이 없어요")
-        XCTAssertTrue(waitForLabel(status, "그림 30장을 남겼어요", timeout: 180), "꽃 그림을 모두 그리지 못했어요: \(status.label)")
+        XCTAssertTrue(waitForLabel(status, "그림 33장을 남겼어요", timeout: 180), "꽃 그림을 모두 그리지 못했어요: \(status.label)")
         let failed = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "그리지 못했어요")).firstMatch
         XCTAssertFalse(failed.exists, "그리지 못한 그림이 있어요: \(failed.label)")
         if ProcessInfo.processInfo.environment["UITEST_SCREENSHOT_DIR"] != nil {
@@ -224,6 +224,8 @@ final class PraiseFlowUITests: XCTestCase {
             XCTAssertTrue(waitForSelectedTab(tab, timeout: 4), "위젯 주소 \(address) 로 \(tab) 탭이 열리지 않았어요 [\(note)] [\(tabDiagnostics())]")
             if address == "ppudut://garden" {
                 XCTAssertTrue(element("summary.garden").waitForExistence(timeout: 5), "이달의 정원 주소로 연 결산에 정원이 없어요")
+                let monthSegment = app.buttons["월간"].firstMatch
+                XCTAssertTrue(monthSegment.waitForExistence(timeout: 3) && monthSegment.isSelected, "이달의 정원 주소로 열었는데 월간이 아니에요")
                 shot("deeplink-garden")
             }
         }

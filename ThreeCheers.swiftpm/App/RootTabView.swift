@@ -32,7 +32,7 @@ struct RootTabView: View {
         // 위젯을 누르면 ppudut://write · home · garden · summary 로 열린다 (위젯 편집에서 고른 화면)
         .onOpenURL { url in
             if let tab = AppTab(deepLink: url) { selectedTab = tab }
-            if AppTab.opensGarden(url) { NotificationCenter.default.post(name: .ppudutShowGarden, object: nil) }
+            if AppTab.opensGarden(url) { AppRouter.shared.requestGarden() }
         }
         .alert(
             "문제가 생겼어요",

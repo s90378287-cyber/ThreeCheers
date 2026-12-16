@@ -402,9 +402,9 @@ enum DebugSelfTest {
         ]
         if let failed = lookChecks.first(where: { !$0.1 }) { return "garden look: \(failed.0)" }
 
-        // 9) 꽃 색: 12종이 서로 다르고, 테마를 바꾸면 꽃잎·잎·흙 색이 바뀐다
-        let lilacPetals = GardenFlower.allCases.map { TCFlowerPalette.paint(for: $0, theme: .lilac).petal }
-        if Set(lilacPetals.map { "\($0)" }).count != 12 { return "garden: flower colors repeat" }
+        // 9) 꽃 색: 처음 12종 꽃잎 색이 서로 다르고(24종 전체는 위에서 묶음으로 확인), 테마를 바꾸면 꽃잎·잎·흙 색이 바뀐다
+        let lilacPetals = GardenFlower.classic.map { TCFlowerPalette.paint(for: $0, theme: .lilac).petal }
+        if Set(lilacPetals.map { "\($0)" }).count != 12 { return "garden: classic flower colors repeat" }
         for flower in GardenFlower.allCases {
             if TCFlowerPalette.paint(for: flower, theme: .lilac).petal == TCFlowerPalette.paint(for: flower, theme: .mint).petal {
                 return "garden: \(flower) petal ignores theme"
