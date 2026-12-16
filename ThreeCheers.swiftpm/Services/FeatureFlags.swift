@@ -12,8 +12,9 @@ enum FeatureFlags {
     static let persistentStorage = true
     /// iCloud 동기화 (CloudKit, Apple 개발자 계정 필요)
     static let iCloudSync = false
-    /// 홈 화면 위젯 (WidgetKit 확장 타깃 필요)
-    static let widgets = false
+    /// 홈 화면 위젯 (2026-12-16 켬 — 코드·CI Xcode 빌드에 PpudutWidget 확장 포함.
+    /// Swift Playgrounds 빌드에는 확장이 들어가지 않아 설정에 "Mac 빌드 필요"로 보여 준다)
+    static let widgets = true
     /// 기록 알림 (UserNotifications, 2026-12-16 켬 — 매일 밤 9시 30분 로컬 알림, 설정에서 켜고 시간 변경)
     static let reminders = true
 }

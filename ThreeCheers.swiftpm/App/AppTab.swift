@@ -30,3 +30,11 @@ enum AppTab: String, CaseIterable, Identifiable {
         }
     }
 }
+
+extension AppTab {
+    /// 위젯 딥링크: ppudut://home, ppudut://summary 처럼 주소의 host 가 탭 이름이다
+    init?(deepLink url: URL) {
+        guard url.scheme == "ppudut", let host = url.host, let tab = AppTab(rawValue: host) else { return nil }
+        self = tab
+    }
+}

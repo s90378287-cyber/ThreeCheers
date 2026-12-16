@@ -20,7 +20,7 @@ enum DebugSelfTest {
         // ?? 를 길게 이으면 컴파일러가 타입을 늦게 계산하므로 목록으로 차례로 돌린다
         let checks: [() -> String?] = [
             persistenceRoundTrip, statisticsChecks, pastPraiseChecks, quickChipChecks, rankingChecks,
-            calendarBadgeChecks, reminderChecks, gardenChecks, bouquetChecks, voiceChecks,
+            calendarBadgeChecks, reminderChecks, gardenChecks, bouquetChecks, voiceChecks, widgetChecks,
         ]
         var failure: String?
         for check in checks {
@@ -411,6 +411,51 @@ enum DebugSelfTest {
         return nil
     }
 
+    // MARK: - 홈 화면 위젯
+
+    private static func widgetChecks() -> String? {
+        let cal = Calendar.praise
+        func day(_ year: Int, _ month: Int, _ day: Int, _ hour: Int = 12) -> Date {
+            cal.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
+        }
+        let now = day(2026, 12, 16, 15)
+        let entries = [
+            PraiseEntry(content: "점검 오늘 a", createdAt: day(2026, 12, 16, 8)),
+            PraiseEntry(content: "점검 오늘 b", createdAt: day(2026, 12, 16, 21)),
+            PraiseEntry(content: "점검 12/1", createdAt: day(2026, 12, 1, 9)),
+            PraiseEntry(content: "점검 11/30 (다른 달)", createdAt: day(2026, 11, 30, 23)),
+        ]
+        let snapshot = WidgetSnapshot.make(entries: entries, themeRaw: "mint", now: now, calendar: cal)
+        let nextDay = snapshot.adjusted(to: day(2026, 12, 17, 0), calendar: cal)
+        let nextMonth = snapshot.adjusted(to: day(2027, 1, 1, 0), calendar: cal)
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .secondsSince1970
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .secondsSince1970
+        let roundTrip = (try? encoder.encode(snapshot)).flatMap { try? decoder.decode(WidgetSnapshot.self, from: $0) }
+        let checks: [(String, Bool)] = [
+            ("today \(snapshot.todayCount)", snapshot.todayCount == 2),
+            ("days \(snapshot.monthDayCounts.count)", snapshot.monthDayCounts.count == 31),
+            ("day1", snapshot.monthDayCounts[0] == 1 && snapshot.monthDayCounts[15] == 2),
+            ("total", snapshot.monthTotal == 3 && snapshot.recordedDays == 2),
+            ("blanks \(snapshot.leadingBlanks)", snapshot.leadingBlanks == 2),
+            ("flower", snapshot.flower(calendar: cal) == GardenFlower.of(year: 2026, month: 12) && snapshot.month(calendar: cal) == 12),
+            ("theme", snapshot.themeRaw == "mint"),
+            ("next day resets today", nextDay.todayCount == 0 && nextDay.monthTotal == 3),
+            ("next month empty", nextMonth.monthTotal == 0 && nextMonth.month(calendar: cal) == 1 && nextMonth.themeRaw == "mint"
+                && nextMonth.leadingBlanks == 5),
+            ("codable", roundTrip == snapshot),
+            ("cheer", WidgetSnapshot.cheer(todayCount: 0) != WidgetSnapshot.cheer(todayCount: 3)),
+            ("deep link home", AppTab(deepLink: URL(string: "ppudut://home")!) == .home),
+            ("deep link summary", AppTab(deepLink: URL(string: "ppudut://summary")!) == .summary),
+            ("deep link other", AppTab(deepLink: URL(string: "https://summary")!) == nil),
+            ("flag", FeatureFlags.widgets),
+        ]
+        if let failed = checks.first(where: { !$0.1 }) { return "widget: \(failed.0)" }
+        print("SELFTEST widget ok")
+        return nil
+    }
+
     // MARK: - 음성 기록
 
     private static func voiceChecks() -> String? {
@@ -509,7 +554,9 @@ enum DebugSelfTest {
         if yearly.bunches.count != 12 || Set(yearly.bunches.map(\.flower)).count != 12 { return "bouquet: year months" }
         // 연간에는 9월 30일 기록도 들어간다 (1월 1일은 다음 해)
         if yearly.total != 12 { return "bouquet: year total \(yearly.total)" }
-        let empty = PraiseBouquet(interval: q3, entries: entries, calendar: cal)
+        // 2분기(4~6월)에는 점검 기록이 없다 (3분기에는 9월 30일 기록이 있다)
+        guard let q2 = SummaryPeriod.quarter.interval(offset: -2, calendar: cal, now: now) else { return "bouquet: no q2" }
+        let empty = PraiseBouquet(interval: q2, entries: entries, calendar: cal)
         if !empty.isEmpty || empty.bloomCount != 0 || empty.bunches.count != 3 { return "bouquet: empty quarter" }
         // 송이 규칙: 가장 많은 달 대비 비율
         if PraiseBouquet.blooms(count: 1, maxCount: 1) != 1 || PraiseBouquet.blooms(count: 2, maxCount: 3) != 2

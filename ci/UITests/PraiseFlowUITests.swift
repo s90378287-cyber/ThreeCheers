@@ -148,6 +148,32 @@ final class PraiseFlowUITests: XCTestCase {
         shot("home-after-delete-relaunch")
     }
 
+    // MARK: - 홈 화면 위젯
+
+    /// 설정 > 홈 화면 위젯: 작은·중간 위젯 미리보기와 상태 (CI Xcode 빌드에는 위젯 확장이 들어 있다).
+    /// 위젯 딥링크 ppudut://summary · ppudut://home 으로 탭이 바뀌는지 확인한다.
+    /// (실제 홈 화면에 위젯을 올리는 것은 자동 테스트로 할 수 없어 iPhone 에서 확인한다)
+    func testWidgetPreviewAndDeepLinks() throws {
+        app.launch()
+        tapTab("설정")
+        let widgetRow = element("settings.widget")
+        XCTAssertTrue(widgetRow.waitForExistence(timeout: 5), "설정에 홈 화면 위젯 항목이 없어요")
+        scrollTo(widgetRow)
+        widgetRow.tap()
+        XCTAssertTrue(element("widget.preview.small").waitForExistence(timeout: 5), "작은 위젯 미리보기가 없어요")
+        XCTAssertTrue(element("widget.preview.medium").exists, "중간 위젯 미리보기가 없어요")
+        let status = element("widget.status")
+        XCTAssertTrue(status.exists, "위젯 상태 안내가 없어요")
+        XCTAssertTrue(status.label.contains("위젯을 추가할 수 있어요"), "CI 빌드 앱에 위젯 확장이 들어 있지 않아요: \(status.label)")
+        shot("settings-widget-preview")
+
+        app.open(URL(string: "ppudut://summary")!)
+        XCTAssertTrue(app.staticTexts["나의 뿌듯 결산"].waitForExistence(timeout: 8), "위젯 주소로 결산이 열리지 않았어요")
+        shot("deeplink-summary")
+        app.open(URL(string: "ppudut://home")!)
+        XCTAssertTrue(element("home.todayCount").waitForExistence(timeout: 8), "위젯 주소로 홈이 열리지 않았어요")
+    }
+
     // MARK: - 음성 기록
 
     /// 음성 기록: 홈의 음성 기록 카드 → 받아쓰기 시트(큰 마이크·경과 시간·실시간 글) → 카테고리 → 완료

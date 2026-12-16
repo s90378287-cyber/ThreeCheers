@@ -1,6 +1,7 @@
 # GitHub Actions 전용 Xcode 프로젝트 설정 (XcodeGen).
 #
-# 앱 코드는 ThreeCheers.swiftpm 의 소스를 그대로 쓰고, 여기에 UI 자동 테스트 타깃만 더한다.
+# 앱 코드는 ThreeCheers.swiftpm 의 소스를 그대로 쓰고, 여기에 홈 화면 위젯 확장(PpudutWidget)과
+# UI 자동 테스트 타깃을 더한다. (위젯 확장은 Swift Playgrounds 로 만들 수 없어 이 Xcode 빌드에만 들어간다)
 # iPad Swift Playgrounds·Xcode 에서 여는 앱 패키지(ThreeCheers.swiftpm)는 이 파일의 영향을 받지 않는다.
 # 생성 위치: ci/ThreeCheersCI.xcodeproj (커밋하지 않음)
 
@@ -50,16 +51,76 @@ targets:
         # 꽃다발·올해의 뿌듯 카드를 사진 앱에 저장할 때 (Package.swift 의 .photoLibraryAdd 와 같은 문구)
         NSPhotoLibraryAddUsageDescription: 뿌듯 카드를 사진 앱에 저장하려면 사진 추가 권한이 필요해요.
         UILaunchScreen: {}
+        # 위젯을 누르면 여는 주소: ppudut://home, ppudut://summary
+        CFBundleURLTypes:
+          - CFBundleURLName: com.threecheers.app
+            CFBundleURLSchemes:
+              - ppudut
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+    # 앱과 위젯이 요약(WidgetSnapshot)을 함께 쓰는 App Group. 서명 없는 CI 빌드에서는 적용되지 않는다.
+    entitlements:
+      path: Generated/ThreeCheers.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.ppudut.app
+    dependencies:
+      - target: PpudutWidget
     settings:
       base:
         PRODUCT_NAME: ThreeCheers
         PRODUCT_BUNDLE_IDENTIFIER: com.threecheers.app
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
+
+  # 홈 화면 위젯 「뿌듯」 (작은·중간 크기). 앱과 함께 쓰는 파일만 골라 컴파일한다.
+  PpudutWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ../ThreeCheersWidget/PpudutWidget
+      - path: ../ThreeCheers.swiftpm/Models/WidgetSnapshot.swift
+      - path: ../ThreeCheers.swiftpm/Models/GardenFlower.swift
+      - path: ../ThreeCheers.swiftpm/Models/PraiseCalendar.swift
+      - path: ../ThreeCheers.swiftpm/Models/PraiseEntry.swift
+      - path: ../ThreeCheers.swiftpm/Models/PraiseCategory.swift
+      - path: ../ThreeCheers.swiftpm/DesignSystem/AppTheme.swift
+      - path: ../ThreeCheers.swiftpm/DesignSystem/ThemeManager.swift
+      - path: ../ThreeCheers.swiftpm/DesignSystem/TCColor.swift
+      - path: ../ThreeCheers.swiftpm/DesignSystem/TCFont.swift
+      - path: ../ThreeCheers.swiftpm/DesignSystem/TCFontLoader.swift
+      - path: ../ThreeCheers.swiftpm/DesignSystem/TCLayout.swift
+      - path: ../ThreeCheers.swiftpm/DesignSystem/TCFlowerPalette.swift
+      - path: ../ThreeCheers.swiftpm/DesignSystem/Components/TCFlowerPainter.swift
+      - path: ../ThreeCheers.swiftpm/DesignSystem/Components/TCGardenFlower.swift
+      - path: ../ThreeCheers.swiftpm/Features/Widget/PpudutWidgetViews.swift
+      - path: ../ThreeCheers.swiftpm/Resources
+    info:
+      path: Generated/PpudutWidget-Info.plist
+      properties:
+        CFBundleDisplayName: 뿌듯
+        CFBundleDevelopmentRegion: ko
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        UIAppFonts:
+          - NanumSquareRoundEB.ttf
+          - NanumSquareRoundB.ttf
+    entitlements:
+      path: Generated/PpudutWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.ppudut.app
+    settings:
+      base:
+        PRODUCT_NAME: PpudutWidget
+        PRODUCT_BUNDLE_IDENTIFIER: com.threecheers.app.widget
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
 
   ThreeCheersUITests:
     type: bundle.ui-testing

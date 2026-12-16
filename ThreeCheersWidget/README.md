@@ -1,16 +1,23 @@
-# ThreeCheersWidget (준비 중)
+# ThreeCheersWidget — 홈 화면 위젯 「뿌듯」
 
-WidgetKit 확장 자리입니다. 아직 코드와 타깃이 없습니다.
+WidgetKit 앱 확장 `PpudutWidget` 코드입니다. 작은 크기(오늘의 뿌듯 N개 · 날짜 · 응원 · 오늘의 꽃)와
+중간 크기(이번 달 미니 정원 · 이번 달 N일 기록)를 지원합니다.
 
-> Swift Playgrounds 는 위젯 같은 앱 확장을 만들 수 없습니다. 위젯을 만들 때는 Mac(클라우드 Mac 대여 포함)에서
-> `ThreeCheers.swiftpm` 을 Xcode 프로젝트로 옮기고 위젯 타깃을 추가해야 합니다.
+- 화면: `ThreeCheers.swiftpm/Features/Widget/PpudutWidgetViews.swift` (앱 설정의 위젯 미리보기와 같은 화면)
+- 데이터: 앱이 기록·테마가 바뀔 때마다 App Group `group.com.ppudut.app` 폴더에
+  `widget-snapshot.json`(`WidgetSnapshot`)을 남기고 `WidgetCenter.shared.reloadAllTimelines()` 를 부른다.
+  위젯은 이 요약만 읽는다 (앱의 SwiftData 저장소를 직접 열지 않음). 요약이 없으면 0개로 보여 준다.
+- 누르면: 작은 위젯 `ppudut://home`, 중간 위젯 `ppudut://summary`
+- 색: 앱에서 고른 테마(요약의 `themeRaw`)로 그린다.
 
-## 구현 순서 (Mac + Xcode 필요)
-1. SwiftData 영구 저장을 먼저 완성한다. 위젯은 앱과 데이터를 공유해야 한다.
-2. App Group 을 만든다 (예: `group.<bundle id>`). 앱과 위젯 모두에 capability 추가.
-3. SwiftData `ModelConfiguration` 의 저장 위치를 App Group 컨테이너로 지정한다.
-4. Xcode 프로젝트에 Widget Extension 타깃 `ThreeCheersWidget` 을 추가하고 앱에 포함시킨다.
-5. 위젯 후보: "오늘의 칭찬 n개" 소형 위젯, 탭하면 기록하기 화면으로 이동 (딥링크).
-6. 실기기 홈 화면에서 표시·갱신을 확인한다.
+## 빌드
+- **Swift Playgrounds 는 앱 확장을 만들 수 없어** iPad·Playgrounds 로 올린 앱에는 위젯이 들어가지 않습니다.
+- GitHub Actions 의 Xcode 빌드(`ci/project.yml`, XcodeGen)에는 `PpudutWidget` 타깃이 앱에 포함되어 컴파일·UI 테스트됩니다
+  (서명 없는 시뮬레이터 빌드).
 
-구현 후 `FeatureFlags.widgets` 를 true 로 바꾼다.
+## 실기기(TestFlight)에 넣으려면 — Mac(클라우드 Mac 포함) + 유료 개발자 계정 필요
+1. Apple Developer 에서 App Group `group.com.ppudut.app` 을 만들고, 앱 ID(`com.threecheers.app`)와
+   위젯 ID(`com.threecheers.app.widget`) 모두에 App Groups 기능을 켜고 이 그룹을 연결한다.
+2. Mac 에서 `brew install xcodegen && cd ci && xcodegen generate` 로 프로젝트를 만들거나,
+   같은 설정으로 Xcode 프로젝트를 만든다. 두 타깃에 팀(Team)을 지정하고 서명한다.
+3. Archive → App Store Connect 업로드 → TestFlight 로 설치한 뒤 홈 화면에서 위젯을 추가해 확인한다.

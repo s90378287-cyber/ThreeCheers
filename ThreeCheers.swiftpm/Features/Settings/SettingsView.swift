@@ -89,7 +89,21 @@ struct SettingsView: View {
 
                 Section("기능") {
                     ComingSoonRow(title: "iCloud 동기화", systemImage: "icloud", isReady: FeatureFlags.iCloudSync)
-                    ComingSoonRow(title: "홈 화면 위젯", systemImage: "square.grid.2x2", isReady: FeatureFlags.widgets)
+                    NavigationLink {
+                        WidgetPreviewScreen()
+                    } label: {
+                        HStack {
+                            Label("홈 화면 위젯", systemImage: "square.grid.2x2")
+                                .foregroundStyle(TCColor.ink)
+                            Spacer()
+                            if !WidgetSnapshotPublisher.isWidgetEmbedded {
+                                Text("Mac 빌드 필요")
+                                    .font(TCFont.caption)
+                                    .foregroundStyle(TCColor.inkSecondary)
+                            }
+                        }
+                    }
+                    .accessibilityIdentifier("settings.widget")
                     ComingSoonRow(title: "음성 기록", systemImage: "mic", isReady: FeatureFlags.voiceRecording)
                 }
             }

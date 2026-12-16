@@ -33,6 +33,10 @@ struct ThreeCheersApp: App {
         }
     }
 
+    private func publishWidgetSnapshot() {
+        WidgetSnapshotPublisher.publish(entries: store.entries, theme: ThemeManager.shared.selected, calendar: store.calendar)
+    }
+
     private var mainView: some View {
         RootTabView()
             .environment(store)
@@ -41,8 +45,14 @@ struct ThreeCheersApp: App {
             .preferredColorScheme(.light)
             .onChange(of: scenePhase) { _, phase in
                 // 다음 날 다시 열면 "그때의 뿌듯"을 새로 고른다.
-                if phase == .active { store.refreshPastPraiseIfNewDay() }
+                if phase == .active {
+                    store.refreshPastPraiseIfNewDay()
+                    publishWidgetSnapshot()
+                }
             }
+            // 기록·테마가 바뀌면 홈 화면 위젯 요약을 새로 남긴다
+            .onChange(of: store.entries, initial: true) { _, _ in publishWidgetSnapshot() }
+            .onChange(of: ThemeManager.shared.selected) { _, _ in publishWidgetSnapshot() }
             .task {
                 // 켜 둔 '기록 알림'이 있으면 예약을 다시 맞춘다. (권한을 새로 묻지 않음)
                 await ReminderSettings.shared.activateOnLaunch()
