@@ -108,7 +108,8 @@ struct ShareImageSheet<Card: View>: View {
                 .shadow(color: TCColor.shadow, radius: 12, x: 0, y: 4)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(imageDescription)
-                .accessibilityValue("\(Int(image.size.width * image.scale)) × \(Int(image.size.height * image.scale)) 그림")
+                // 숫자에 천 단위 쉼표가 붙지 않도록 String 으로 만든다 (LocalizedStringKey 보간은 "1,080" 이 된다)
+                .accessibilityValue(String(Int(image.size.width * image.scale)) + " × " + String(Int(image.size.height * image.scale)) + " 그림")
                 .accessibilityIdentifier("share.preview")
         } else {
             ProgressView("카드를 만들고 있어요")

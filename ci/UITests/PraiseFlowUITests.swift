@@ -167,11 +167,12 @@ final class PraiseFlowUITests: XCTestCase {
         XCTAssertTrue(status.label.contains("위젯을 추가할 수 있어요"), "CI 빌드 앱에 위젯 확장이 들어 있지 않아요: \(status.label)")
         shot("settings-widget-preview")
 
-        app.open(URL(string: "ppudut://summary")!)
-        XCTAssertTrue(app.staticTexts["나의 뿌듯 결산"].waitForExistence(timeout: 8), "위젯 주소로 결산이 열리지 않았어요")
+        openDeepLink("ppudut://summary")
+        XCTAssertTrue(waitForSelectedTab("결산", timeout: 10), "위젯 주소로 결산이 열리지 않았어요")
         shot("deeplink-summary")
-        app.open(URL(string: "ppudut://home")!)
-        XCTAssertTrue(element("home.todayCount").waitForExistence(timeout: 8), "위젯 주소로 홈이 열리지 않았어요")
+        openDeepLink("ppudut://home")
+        XCTAssertTrue(waitForSelectedTab("홈", timeout: 10), "위젯 주소로 홈이 열리지 않았어요")
+        XCTAssertTrue(element("home.todayCount").waitForExistence(timeout: 5), "위젯 주소로 연 홈에 오늘 개수가 없어요")
     }
 
     // MARK: - 음성 기록
@@ -556,6 +557,37 @@ final class PraiseFlowUITests: XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 10), "홈의 오늘의 칭찬 카드가 없어요")
         let digits = card.label.filter(\.isNumber)
         return try XCTUnwrap(Int(digits), "개수를 읽지 못했어요: \(card.label)")
+    }
+
+    /// 위젯이 여는 주소를 연다. 시스템이 "'뿌듯'에서 열까요?" 를 물으면 '열기' 를 누른다.
+    private func openDeepLink(_ address: String) {
+        app.open(URL(string: address)!)
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let deadline = Date().addingTimeInterval(3)
+        while Date() < deadline {
+            for title in ["열기", "Open"] {
+                let button = springboard.buttons[title]
+                if button.exists && button.isHittable {
+                    button.tap()
+                    print("[UI test] 주소 열기 알림에서 '\(title)' 을 눌렀어요")
+                    return
+                }
+            }
+            usleep(300_000)
+        }
+    }
+
+    /// 아래 탭 막대에서 그 탭이 선택될 때까지 기다린다.
+    private func waitForSelectedTab(_ title: String, timeout: TimeInterval) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            let barTab = app.tabBars.buttons[title]
+            let tab = barTab.exists ? barTab : app.buttons[title].firstMatch
+            if tab.exists && tab.isSelected { return true }
+            usleep(300_000)
+        }
+        print("[UI test] 탭 상태: \(app.buttons.allElementsBoundByIndex.filter { $0.isSelected }.map(\.label)), 앱 상태 \(app.state.rawValue)")
+        return false
     }
 
     private func tapTab(_ title: String) {
