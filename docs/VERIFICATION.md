@@ -5,7 +5,7 @@
 
 ## 현재 상태 요약 (2026-12-16)
 - 개발 환경: Mac 없음. Windows·클라우드(Claude Code) → GitHub → iPad Swift Playgrounds → TestFlight → iPhone
-- 컴파일: GitHub Actions `iOS build check` 결과로 확인 (아래 2번)
+- 컴파일: ✅ GitHub Actions 에서 시뮬레이터용 빌드 성공 (아래 2번). 기기 실행은 아직 미확인
 - 실행 확인: 없음
 
 ## 1. Windows / 클라우드
@@ -19,7 +19,7 @@
 ## 2. GitHub Actions (macOS 서버 컴파일)
 | 항목 | 상태 | 비고 |
 |---|---|---|
-| `ThreeCheers.swiftpm` 시뮬레이터용 빌드 (서명 없음) | ⬜ | Actions 탭의 실행 결과 링크를 적는다 |
+| `ThreeCheers.swiftpm` 시뮬레이터용 빌드 (서명 없음) | ✅ | 2026-12-16, Xcode 16.4 / macOS 15 러너, 커밋 71643f7. BUILD SUCCEEDED, 칭찬셋.app 생성, 코드 경고 없음. https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49761016768 |
 
 ## 3. iPad Swift Playgrounds
 | 항목 | 상태 | 비고 |
