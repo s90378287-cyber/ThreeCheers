@@ -22,6 +22,14 @@ final class SwiftDataPraiseRepository: PraiseRepository {
         if let storeURL {
             configuration = ModelConfiguration(schema: schema, url: storeURL, cloudKitDatabase: .none)
         } else {
+            if !inMemory {
+                // 처음 설치했을 때 기본 저장 폴더(Application Support)가 아직 없으면
+                // SwiftData 가 오류를 남기고 스스로 복구한다. 미리 만들어 깔끔하게 연다.
+                try FileManager.default.createDirectory(
+                    at: URL.applicationSupportDirectory,
+                    withIntermediateDirectories: true
+                )
+            }
             configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory, cloudKitDatabase: .none)
         }
         container = try ModelContainer(for: schema, configurations: configuration)

@@ -22,6 +22,7 @@
 | `ThreeCheers.swiftpm` 시뮬레이터용 빌드 (서명 없음) | ✅ | 2026-12-16, Xcode 16.4 / macOS 15 러너, 커밋 71643f7. BUILD SUCCEEDED, 칭찬셋.app 생성, 코드 경고 없음. https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49761016768 |
 | iPhone 시뮬레이터 실행 (15초 후 충돌 없음) | ✅ | 2026-12-16, 커밋 7b57377. 실행 프로세스 확인, 충돌 보고서 없음. 화면 확인은 아님. https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49762915940 |
 | 6개 화면 시뮬레이터 캡처 (빈 상태) | ✅ | 2026-12-16, iPhone 17 Pro / iOS 26.2 시뮬레이터, 커밋 db8f714. 홈·캘린더·기록하기·작성 시트·결산·설정 모두 표시, 충돌 없음. https://github.com/s90378287-cyber/ThreeCheers/tree/screenshots |
+| SwiftData 저장 자체 점검 (저장 → 다시 열기 → 읽기 → 수정 → 삭제) | ✅ | 2026-12-16, iOS 26.2 시뮬레이터, 커밋 f9c77b4. `SELFTEST PASS`. 점검용 임시 저장 파일 사용 (실제 기록 아님). 매 push 마다 자동 실행 |
 
 ## 3. iPad Swift Playgrounds
 | 항목 | 상태 | 비고 |
@@ -32,7 +33,7 @@
 | 텍스트 기록 → 홈 목록·개수 반영 | ⬜ | |
 | 캘린더 점 표시, 결산 집계 | ⬜ | |
 | 큰 글자(손쉬운 사용 > 더 큰 텍스트) 레이아웃 | ⬜ | |
-| SwiftData 영구 저장 (앱 재실행 후 기록 유지) | ⬜ | 미구현 |
+| SwiftData 영구 저장 (앱 재실행 후 기록 유지) | ⬜ | 구현됨. 시뮬레이터 자체 점검은 통과, 실제 기기에서 직접 확인은 아직 |
 | 마이크 녹음 · 한국어 음성 인식 | ⬜ | 미구현 |
 
 ## 4. iPhone (TestFlight)
