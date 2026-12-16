@@ -1,0 +1,150 @@
+import XCTest
+
+/// 사람이 쓰듯 앱을 조작하는 자동 테스트 (GitHub Actions 의 iPhone 시뮬레이터에서 실행).
+///
+/// 흐름: 텍스트 기록 → 저장 → 앱 재시작 후 유지 확인 → 캘린더·결산 반영 확인
+///       → 길게 눌러 삭제 → 재시작 후 삭제 유지 확인
+///
+/// - 테스트용 기록은 "[UI test]" 로 시작해 실제 기록과 구분되며, 테스트 마지막에 삭제한다.
+/// - 단계별 화면은 UITEST_SCREENSHOT_DIR 폴더(PNG)와 테스트 결과 첨부로 남긴다.
+final class PraiseFlowUITests: XCTestCase {
+    private var app: XCUIApplication!
+    private var shotIndex = 0
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+    }
+
+    func testWriteRelaunchViewAndDeletePraise() throws {
+        let token = String(UUID().uuidString.prefix(6))
+        let praiseText = "[UI test \(token)] Took a 30 minute walk today"
+
+        // 1) 처음 화면
+        app.launch()
+        let startCount = try todayCount()
+        shot("home-start")
+
+        // 2) 텍스트 기록 열기 → 입력 → 카테고리(쉼) → 저장
+        element("record.text").tap()
+        let editor = element("editor.text")
+        XCTAssertTrue(editor.waitForExistence(timeout: 5), "작성 화면이 열리지 않았어요")
+        editor.tap()
+        editor.typeText(praiseText)
+        dismissKeyboardTipIfShown()
+        element("editor.category.rest").tap()
+        shot("editor-filled")
+
+        let save = element("editor.save")
+        XCTAssertTrue(save.isEnabled, "저장 버튼이 비활성 상태예요")
+        save.tap()
+
+        // 3) 홈에 반영
+        XCTAssertTrue(row(containing: token).waitForExistence(timeout: 5), "저장한 칭찬이 홈 목록에 없어요")
+        XCTAssertEqual(try todayCount(), startCount + 1, "오늘의 칭찬 개수가 1 늘지 않았어요")
+        shot("home-saved")
+
+        // 4) 앱을 완전히 종료했다가 다시 켜도 남아 있는지 (SwiftData 저장 확인)
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(row(containing: token).waitForExistence(timeout: 5), "앱을 다시 켜니 칭찬이 사라졌어요")
+        XCTAssertEqual(try todayCount(), startCount + 1, "다시 켠 뒤 개수가 달라요")
+        shot("home-after-relaunch")
+
+        // 5) 캘린더: 오늘 날짜에 기록 표시 + 오늘 목록에 칭찬
+        tapTab("캘린더")
+        let markedDay = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "칭찬 있음")).firstMatch
+        XCTAssertTrue(markedDay.waitForExistence(timeout: 5), "캘린더에 기록한 날 표시가 없어요")
+        XCTAssertTrue(row(containing: token).exists, "캘린더의 오늘 목록에 칭찬이 없어요")
+        shot("calendar")
+
+        // 6) 결산: 이번 주 카테고리 '쉼' 집계
+        tapTab("결산")
+        let restRow = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == %@ AND label BEGINSWITH %@", "summary.category", "쉼 "))
+            .firstMatch
+        XCTAssertTrue(restRow.waitForExistence(timeout: 5), "결산에 '쉼' 카테고리 집계가 없어요")
+        shot("summary")
+
+        // 7) 홈에서 길게 눌러 삭제
+        tapTab("홈")
+        let savedRow = row(containing: token)
+        XCTAssertTrue(savedRow.waitForExistence(timeout: 5))
+        savedRow.press(forDuration: 1.2)
+        let deleteButton = app.buttons["삭제"].firstMatch
+        XCTAssertTrue(deleteButton.waitForExistence(timeout: 5), "삭제 메뉴가 나오지 않았어요")
+        deleteButton.tap()
+        XCTAssertTrue(waitForDisappearance(of: row(containing: token)), "삭제한 칭찬이 남아 있어요")
+        XCTAssertEqual(try todayCount(), startCount, "삭제 후 개수가 원래대로 돌아오지 않았어요")
+        shot("home-deleted")
+
+        // 8) 다시 켜도 삭제 상태 유지
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(element("home.todayCount").waitForExistence(timeout: 5))
+        XCTAssertFalse(row(containing: token).exists, "다시 켜니 삭제한 칭찬이 돌아왔어요")
+        XCTAssertEqual(try todayCount(), startCount)
+        shot("home-after-delete-relaunch")
+    }
+
+    // MARK: - 도우미
+
+    private func element(_ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any)[identifier].firstMatch
+    }
+
+    private func row(containing text: String) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "praise.row", text))
+            .firstMatch
+    }
+
+    /// "오늘의 칭찬 N개" 에서 N 을 읽는다.
+    private func todayCount() throws -> Int {
+        let card = element("home.todayCount")
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "홈의 오늘의 칭찬 카드가 없어요")
+        let digits = card.label.filter(\.isNumber)
+        return try XCTUnwrap(Int(digits), "개수를 읽지 못했어요: \(card.label)")
+    }
+
+    private func tapTab(_ title: String) {
+        let tab = app.tabBars.buttons[title]
+        if tab.waitForExistence(timeout: 3) {
+            tab.tap()
+        } else {
+            app.buttons[title].firstMatch.tap()
+        }
+    }
+
+    /// 시뮬레이터를 처음 쓸 때 키보드 위에 뜨는 iOS 안내("Continue"/"계속")가 있으면 닫는다.
+    private func dismissKeyboardTipIfShown() {
+        for title in ["Continue", "계속"] {
+            let button = app.buttons[title]
+            if button.waitForExistence(timeout: 1) {
+                button.tap()
+                return
+            }
+        }
+    }
+
+    private func waitForDisappearance(of element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    private func shot(_ name: String) {
+        shotIndex += 1
+        let fileName = String(format: "%02d-%@", shotIndex, name)
+        let png = XCUIScreen.main.screenshot().pngRepresentation
+
+        let attachment = XCTAttachment(data: png, uniformTypeIdentifier: "public.png")
+        attachment.name = fileName
+        attachment.lifetime = .keepAlways
+        add(attachment)
+
+        guard let dir = ProcessInfo.processInfo.environment["UITEST_SCREENSHOT_DIR"], !dir.isEmpty else { return }
+        let folder = URL(fileURLWithPath: dir, isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? png.write(to: folder.appendingPathComponent("\(fileName).png"))
+    }
+}

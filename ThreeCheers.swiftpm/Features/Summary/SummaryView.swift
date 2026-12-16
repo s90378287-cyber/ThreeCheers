@@ -140,6 +140,7 @@ private struct CategoryBreakdownCard: View {
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(row.label) \(row.count)개")
+                    .accessibilityIdentifier("summary.category")
                 }
             }
         }

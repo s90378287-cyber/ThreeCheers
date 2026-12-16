@@ -14,6 +14,7 @@ struct RecordActionSection: View {
                 tone: .lavender,
                 action: onTextRecord
             )
+            .accessibilityIdentifier("record.text")
 
             TCActionButton(
                 title: "음성 기록",
@@ -25,6 +26,7 @@ struct RecordActionSection: View {
                     // TODO: VoiceRecordingService 구현 후 녹음 화면으로 이동
                 }
             )
+            .accessibilityIdentifier("record.voice")
         }
     }
 }

@@ -1,0 +1,70 @@
+# GitHub Actions 전용 Xcode 프로젝트 설정 (XcodeGen).
+#
+# 앱 코드는 ThreeCheers.swiftpm 의 소스를 그대로 쓰고, 여기에 UI 자동 테스트 타깃만 더한다.
+# iPad Swift Playgrounds·Xcode 에서 여는 앱 패키지(ThreeCheers.swiftpm)는 이 파일의 영향을 받지 않는다.
+# 생성 위치: ci/ThreeCheersCI.xcodeproj (커밋하지 않음)
+
+name: ThreeCheersCI
+options:
+  bundleIdPrefix: com.threecheers
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: ko
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  ThreeCheers:
+    type: application
+    platform: iOS
+    sources:
+      - path: ../ThreeCheers.swiftpm
+        excludes:
+          - "Package.swift"
+          - ".swiftpm"
+          - "**/*.md"
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: 칭찬셋
+        CFBundleDevelopmentRegion: ko
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_NAME: ThreeCheers
+        PRODUCT_BUNDLE_IDENTIFIER: com.threecheers.app
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
+
+  ThreeCheersUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: ThreeCheers
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.threecheers.uitests
+        TEST_TARGET_NAME: ThreeCheers
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  ThreeCheersCI:
+    build:
+      targets:
+        ThreeCheers: all
+        ThreeCheersUITests: [test]
+    test:
+      targets:
+        - ThreeCheersUITests

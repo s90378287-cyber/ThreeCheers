@@ -15,3 +15,7 @@ xcuserdata/
 .env
 .env.local
 Secrets.swift
+
+# CI 전용 Xcode 프로젝트 (ci/project.yml 로 GitHub Actions 에서 생성)
+ci/*.xcodeproj/
+ci/Generated/

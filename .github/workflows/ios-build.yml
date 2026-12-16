@@ -127,35 +127,81 @@ jobs:
           fi
           echo "No crash reports"
 
+      - name: Automated tap-through test (UI test)
+        id: uitest
+        working-directory: ${{ github.workspace }}
+        run: |
+          brew install xcodegen > /dev/null
+          xcodegen generate --spec ci/project.yml
+          UDID=$(xcrun simctl list devices booted -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for v in d.values() for x in v))')
+          echo "Booted simulator: $UDID"
+          mkdir -p "$RUNNER_TEMP/shots/uitest"
+          export TEST_RUNNER_UITEST_SCREENSHOT_DIR="$RUNNER_TEMP/shots/uitest"
+          set -o pipefail
+          xcodebuild test \
+            -project ci/ThreeCheersCI.xcodeproj \
+            -scheme ThreeCheersCI \
+            -destination "id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/dd-ui" \
+            -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/uitest.log" \
+            | grep -E "Test Case|error:|XCTAssert|\*\* TEST|\*\* BUILD" || true
+          ls -la "$RUNNER_TEMP/shots/uitest" || true
+          grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/uitest.log"
+
       - name: Publish screenshots to the screenshots branch
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UITEST_OUTCOME: ${{ steps.uitest.outcome }}
         run: |
-          cd "$RUNNER_TEMP/shots"
-          SHORT=${GITHUB_SHA::7}
-          DEVICE=$(cat device.txt); rm device.txt
-          {
-            echo "# 칭찬셋 화면 캡처"
-            echo
-            echo "- 커밋: [\`$SHORT\`](https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)"
-            echo "- 기기: $DEVICE 시뮬레이터 (GitHub Actions)"
-            echo "- 시각: $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') (한국 시간)"
-            echo "- 실제 SwiftUI 실행 화면이에요. 기록은 비어 있는 상태로 캡처해요 (가짜 기록 없음)."
-            echo
-            echo "| 홈 | 캘린더 | 기록하기 |"
-            echo "|---|---|---|"
-            echo "| <img src=\"1-home.png\" width=\"260\"> | <img src=\"2-calendar.png\" width=\"260\"> | <img src=\"3-compose.png\" width=\"260\"> |"
-            echo
-            echo "| 칭찬 작성 | 결산 | 설정 |"
-            echo "|---|---|---|"
-            echo "| <img src=\"4-compose-editor.png\" width=\"260\"> | <img src=\"5-summary.png\" width=\"260\"> | <img src=\"6-settings.png\" width=\"260\"> |"
-          } > README.md
+          cd "$RUNNER_TEMP/shots" || exit 0
+          ls *.png > /dev/null 2>&1 || exit 0
+          DEVICE=$(cat device.txt 2>/dev/null || echo "iPhone"); rm -f device.txt
+          python3 - "$DEVICE" <<'PY'
+          import os, sys, glob, datetime, zoneinfo
+          device = sys.argv[1]
+          sha = os.environ["GITHUB_SHA"]; repo = os.environ["GITHUB_REPOSITORY"]
+          outcome = os.environ.get("UITEST_OUTCOME", "")
+          now = datetime.datetime.now(zoneinfo.ZoneInfo("Asia/Seoul")).strftime("%Y-%m-%d %H:%M")
+          def table(items, cols=3):
+              out = []
+              for i in range(0, len(items), cols):
+                  chunk = items[i:i+cols]
+                  out.append("| " + " | ".join(t for t, _ in chunk) + " |")
+                  out.append("|" + "---|" * len(chunk))
+                  out.append("| " + " | ".join(f'<img src="{f}" width="260">' for _, f in chunk) + " |")
+                  out.append("")
+              return out
+          screens = [("홈", "1-home.png"), ("캘린더", "2-calendar.png"), ("기록하기", "3-compose.png"),
+                     ("칭찬 작성", "4-compose-editor.png"), ("결산", "5-summary.png"), ("설정", "6-settings.png")]
+          names = {"home-start": "1. 시작", "editor-filled": "2. 작성", "home-saved": "3. 저장 후 홈",
+                   "home-after-relaunch": "4. 앱 재시작 후", "calendar": "5. 캘린더", "summary": "6. 결산",
+                   "home-deleted": "7. 삭제 후", "home-after-delete-relaunch": "8. 재시작 후 삭제 유지"}
+          steps = []
+          for f in sorted(glob.glob("uitest/*.png")):
+              key = os.path.basename(f)[3:-4]
+              steps.append((names.get(key, key), f))
+          status = {"success": "✅ 통과", "failure": "❌ 실패", "skipped": "⏭️ 건너뜀"}.get(outcome, outcome or "-")
+          lines = [
+              "# 칭찬셋 화면 캡처", "",
+              f"- 커밋: [`{sha[:7]}`](https://github.com/{repo}/commit/{sha})",
+              f"- 기기: {device} 시뮬레이터 (GitHub Actions)",
+              f"- 시각: {now} (한국 시간)", "",
+              "## 화면 (빈 상태)", "",
+              "실제 SwiftUI 실행 화면이에요. 가짜 기록 없이 비어 있는 상태로 캡처해요.", "",
+          ] + table(screens) + [
+              f"## 자동 사용 테스트: {status}", "",
+              "앱을 사람처럼 조작해요: 텍스트 기록 → 저장 → 앱 재시작 → 캘린더·결산 확인 → 길게 눌러 삭제 → 재시작.",
+              "화면의 `[UI test …]` 기록은 테스트가 만들고 마지막에 지우는 테스트용 기록이에요.", "",
+          ] + (table(steps, 4) if steps else ["(캡처 없음)"])
+          open("README.md", "w").write("\n".join(lines) + "\n")
+          PY
           git init -q -b screenshots
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "Screenshots for $SHORT"
+          git commit -q -m "Screenshots for ${GITHUB_SHA::7}"
           git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" screenshots
           echo "Published: https://github.com/$GITHUB_REPOSITORY/tree/screenshots"
 
@@ -167,10 +213,13 @@ jobs:
           path: ${{ runner.temp }}/shots
           if-no-files-found: ignore
 
-      - name: Upload build log
+      - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-log
-          path: ThreeCheers.swiftpm/build.log
+          name: logs
+          path: |
+            ThreeCheers.swiftpm/build.log
+            ${{ runner.temp }}/uitest.log
+            ${{ runner.temp }}/UITests.xcresult
           if-no-files-found: ignore

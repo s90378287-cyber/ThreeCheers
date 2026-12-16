@@ -27,6 +27,7 @@ struct PraiseRow: View {
             }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("praise.row")
     }
 }
 

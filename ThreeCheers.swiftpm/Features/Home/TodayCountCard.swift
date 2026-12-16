@@ -38,5 +38,6 @@ struct TodayCountCard: View {
         .animation(.snappy, value: count)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("오늘의 칭찬 \(count)개")
+        .accessibilityIdentifier("home.todayCount")
     }
 }

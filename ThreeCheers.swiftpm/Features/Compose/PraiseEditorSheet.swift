@@ -37,6 +37,7 @@ struct PraiseEditorSheet: View {
                 Button("칭찬 저장하기", action: save)
                     .buttonStyle(TCPrimaryButtonStyle())
                     .disabled(!canSave)
+                    .accessibilityIdentifier("editor.save")
                     .padding(.horizontal, TCSpacing.screenHorizontal)
                     .padding(.vertical, TCSpacing.sm)
                     .background(TCColor.background)
@@ -72,6 +73,7 @@ struct PraiseEditorSheet: View {
                     .focused($isEditorFocused)
                     .frame(minHeight: 160)
                     .accessibilityLabel("칭찬 내용")
+                    .accessibilityIdentifier("editor.text")
                     .onChange(of: content) { _, newValue in
                         if newValue.count > PraiseEntry.maxContentLength {
                             content = String(newValue.prefix(PraiseEntry.maxContentLength))
@@ -119,6 +121,7 @@ struct PraiseEditorSheet: View {
                         }
                         .buttonStyle(TCPressableStyle())
                         .accessibilityAddTraits(category == item ? .isSelected : [])
+                        .accessibilityIdentifier("editor.category.\(item.rawValue)")
                     }
                 }
                 .padding(.vertical, TCSpacing.xxs)
