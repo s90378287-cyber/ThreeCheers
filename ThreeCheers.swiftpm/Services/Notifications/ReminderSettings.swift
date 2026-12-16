@@ -2,6 +2,57 @@ import Foundation
 import Observation
 import UserNotifications
 
+/// 알림 예약 창구. 앱에서는 시스템 알림 센터, 자체 점검에서는 메모리 안의 가짜 창구를 쓴다.
+protocol ReminderScheduling: AnyObject {
+    func authorizationStatus() async -> UNAuthorizationStatus
+    func requestAuthorization() async throws -> Bool
+    func add(_ request: UNNotificationRequest) async throws
+    func removePendingRequests(withIdentifiers identifiers: [String])
+    func pendingRequests() async -> [UNNotificationRequest]
+}
+
+/// 실제 기기의 알림 센터
+final class SystemReminderScheduler: ReminderScheduling {
+    private let center: UNUserNotificationCenter
+
+    init(center: UNUserNotificationCenter = .current()) {
+        self.center = center
+    }
+
+    /// 자동 UI 테스트용(DEBUG): `-grantNotifications YES` 면 시스템 권한 대화상자 없이 '허용'으로 본다.
+    /// (대화상자에서 직접 '허용'을 눌러 켜지는 동작은 2026-12-16 실행 49790475411 에서 확인했다.
+    ///  실제 알림이 오는지는 기기에서 확인해야 한다.)
+    private var testGrant: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "grantNotifications")
+        #else
+        return false
+        #endif
+    }
+
+    func authorizationStatus() async -> UNAuthorizationStatus {
+        if testGrant { return .authorized }
+        return await center.notificationSettings().authorizationStatus
+    }
+
+    func requestAuthorization() async throws -> Bool {
+        if testGrant { return true }
+        return try await center.requestAuthorization(options: [.alert, .sound])
+    }
+
+    func add(_ request: UNNotificationRequest) async throws {
+        try await center.add(request)
+    }
+
+    func removePendingRequests(withIdentifiers identifiers: [String]) {
+        center.removePendingNotificationRequests(withIdentifiers: identifiers)
+    }
+
+    func pendingRequests() async -> [UNNotificationRequest] {
+        await center.pendingNotificationRequests()
+    }
+}
+
 /// '기록 알림' 설정과 실제 알림 예약.
 ///
 /// - 매일 정한 시각(기본 밤 9시 30분)에 하루 한 번 로컬 알림을 띄운다.
@@ -40,15 +91,18 @@ final class ReminderSettings {
     private(set) var warning: String?
     /// 권한 요청·예약이 진행 중인지
     private(set) var isBusy = false
+    /// 알림 센터에 실제로 예약되어 있는 시각 ("오후 9:30"). 예약이 없으면 nil.
+    /// 설정 값이 아니라 예약된 알림을 읽은 값이라, 끄면 nil · 시간을 바꾸면 새 시각이 된다.
+    private(set) var scheduledTimeText: String?
 
-    private let center: UNUserNotificationCenter
-    private let defaults: UserDefaults
+    @ObservationIgnored private let scheduler: ReminderScheduling
+    @ObservationIgnored private let defaults: UserDefaults
 
-    init(center: UNUserNotificationCenter = .current(), defaults: UserDefaults = .standard) {
-        self.center = center
+    init(scheduler: ReminderScheduling = SystemReminderScheduler(), defaults: UserDefaults = .standard) {
+        self.scheduler = scheduler
         self.defaults = defaults
 
-        var enabled = defaults.bool(forKey: Key.enabled)
+        let enabled = defaults.bool(forKey: Key.enabled)
         var hour = ReminderTime.defaultHour
         var minute = ReminderTime.defaultMinute
         if defaults.object(forKey: Key.hour) != nil {
@@ -83,7 +137,11 @@ final class ReminderSettings {
         await refreshAuthorization()
         if isEnabled, authorization == .granted {
             try? await schedule()
+        } else if !isEnabled {
+            // 꺼 둔 상태면 남아 있는 예약이 없게 한 번 더 지운다
+            scheduler.removePendingRequests(withIdentifiers: [Self.requestIdentifier])
         }
+        await refreshScheduled()
     }
 
     // MARK: - 설정 변경
@@ -96,7 +154,8 @@ final class ReminderSettings {
             isEnabled = false
             warning = nil
             persistEnabled(false)
-            center.removePendingNotificationRequests(withIdentifiers: [Self.requestIdentifier])
+            scheduler.removePendingRequests(withIdentifiers: [Self.requestIdentifier])
+            scheduledTimeText = nil
             return
         }
 
@@ -122,6 +181,7 @@ final class ReminderSettings {
         } catch {
             warning = "알림을 예약하지 못했어요. 잠시 후 다시 시도해 주세요."
         }
+        await refreshScheduled()
     }
 
     @MainActor
@@ -137,13 +197,13 @@ final class ReminderSettings {
         } catch {
             warning = "알림을 예약하지 못했어요. 잠시 후 다시 시도해 주세요."
         }
+        await refreshScheduled()
     }
 
     /// 시스템 설정에서 권한을 껐는지 다시 확인한다. (설정 화면을 열 때 부른다)
     @MainActor
     func refreshAuthorization() async {
-        let settings = await center.notificationSettings()
-        authorization = Self.authorization(of: settings.authorizationStatus)
+        authorization = Self.authorization(of: await scheduler.authorizationStatus())
         if authorization == .denied {
             warning = isEnabled ? "알림 권한이 꺼져 있어요. 아이폰 설정 앱 > 뿌듯 > 알림에서 허용해 주세요." : nil
         } else if authorization == .granted {
@@ -151,9 +211,21 @@ final class ReminderSettings {
         }
     }
 
-    /// 지금 예약되어 있는 알림 요청 (디버그 확인용)
-    func pendingRequests() async -> [UNNotificationRequest] {
-        await center.pendingNotificationRequests()
+    /// 지금 예약되어 있는 '기록 알림' 요청 (없으면 nil)
+    func pendingReminder() async -> UNNotificationRequest? {
+        await scheduler.pendingRequests().first { $0.identifier == Self.requestIdentifier }
+    }
+
+    /// 알림 센터에 실제로 예약된 시각을 다시 읽는다 (설정 화면의 '예약 상태' 줄)
+    @MainActor
+    func refreshScheduled() async {
+        guard let trigger = await pendingReminder()?.trigger as? UNCalendarNotificationTrigger,
+              let hour = trigger.dateComponents.hour, let minute = trigger.dateComponents.minute
+        else {
+            scheduledTimeText = nil
+            return
+        }
+        scheduledTimeText = ReminderTime.text(hour: hour, minute: minute)
     }
 
     // MARK: - 내부
@@ -163,22 +235,14 @@ final class ReminderSettings {
     }
 
     private func requestAuthorizationIfNeeded() async -> Bool {
-        #if DEBUG
-        // 자동 UI 테스트용: 시스템 권한 대화상자 없이 '허용'으로 둔다.
-        // (대화상자에서 직접 '허용'을 눌러 켜지는 동작은 2026-12-16 실행 49790475411 에서 확인했다.
-        //  실제 알림이 오는지는 기기에서 확인해야 한다.)
-        if UserDefaults.standard.bool(forKey: "grantNotifications") { return true }
-        #endif
-
-        let settings = await center.notificationSettings()
-        switch settings.authorizationStatus {
+        switch await scheduler.authorizationStatus() {
         case .authorized, .provisional, .ephemeral:
             return true
         case .denied:
             return false
         default:
             do {
-                return try await center.requestAuthorization(options: [.alert, .sound])
+                return try await scheduler.requestAuthorization()
             } catch {
                 return false
             }
@@ -186,6 +250,14 @@ final class ReminderSettings {
     }
 
     private func schedule() async throws {
+        let request = Self.makeRequest(hour: hour, minute: minute)
+        // 같은 식별자를 지우고 새로 넣는다 (예약은 늘 하나)
+        scheduler.removePendingRequests(withIdentifiers: [Self.requestIdentifier])
+        try await scheduler.add(request)
+    }
+
+    /// 매일 그 시각에 울리는 '기록 알림' 요청
+    static func makeRequest(hour: Int, minute: Int) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
         content.title = "오늘의 뿌듯"
         content.body = "오늘 물 한 잔 마신 것도 뿌듯해요. 10초만 눌러 볼까요?"
@@ -195,14 +267,11 @@ final class ReminderSettings {
             dateMatching: ReminderTime.dateComponents(hour: hour, minute: minute),
             repeats: true
         )
-        let request = UNNotificationRequest(
-            identifier: Self.requestIdentifier,
+        return UNNotificationRequest(
+            identifier: requestIdentifier,
             content: content,
             trigger: trigger
         )
-
-        center.removePendingNotificationRequests(withIdentifiers: [Self.requestIdentifier])
-        try await center.add(request)
     }
 
     private static func authorization(of status: UNAuthorizationStatus) -> Authorization {

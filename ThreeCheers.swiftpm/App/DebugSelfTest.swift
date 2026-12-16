@@ -277,15 +277,94 @@ enum DebugSelfTest {
         let suiteName = "ppudut.selftest.reminder"
         guard let suite = UserDefaults(suiteName: suiteName) else { return "reminder: no test suite" }
         suite.removePersistentDomain(forName: suiteName)
-        let settings = ReminderSettings(defaults: suite)
+        defer { suite.removePersistentDomain(forName: suiteName) }
+        let fake = FakeReminderScheduler()
+        let settings = ReminderSettings(scheduler: fake, defaults: suite)
         guard !settings.isEnabled else { return "reminder: default is enabled" }
         guard settings.hour == 21, settings.minute == 30 else {
             return "reminder: default \(settings.hour):\(settings.minute)"
         }
         guard !settings.timeText.isEmpty else { return "reminder: empty time text" }
 
+        // 켜기 · 끄기 · 시간 바꾸기 · 다시 열기: 가짜 알림 창구에 실제로 무엇이 예약되는지 본다 (알림은 보내지 않음)
+        let flow = runOnMain { () async -> String? in
+            func slot() -> String {
+                guard fake.requests.count == 1, let request = fake.requests.first,
+                      request.identifier == ReminderSettings.requestIdentifier,
+                      let trigger = request.trigger as? UNCalendarNotificationTrigger, trigger.repeats,
+                      let hour = trigger.dateComponents.hour, let minute = trigger.dateComponents.minute
+                else { return "예약 \(fake.requests.count)개" }
+                return String(format: "%02d:%02d", hour, minute)
+            }
+            fake.status = .notDetermined
+            fake.grantsOnRequest = true
+
+            // 1) 켜면 권한을 묻고(처음) 밤 9시 30분으로 예약
+            await settings.setEnabled(true)
+            if !settings.isEnabled || fake.authorizationRequests != 1 { return "on: enabled \(settings.isEnabled) asked \(fake.authorizationRequests)" }
+            if slot() != "21:30" { return "on: \(slot())" }
+            if settings.scheduledTimeText != ReminderTime.text(hour: 21, minute: 30) { return "on: status \(settings.scheduledTimeText ?? "nil")" }
+            fake.status = .authorized
+
+            // 2) 시간을 바꾸면 바로 그 시간으로 다시 예약 (예약은 늘 하나)
+            await settings.setTime(hour: 8, minute: 0)
+            if slot() != "08:00" { return "time 8:00: \(slot())" }
+            await settings.setTime(hour: 22, minute: 30)
+            if slot() != "22:30" { return "time 22:30: \(slot())" }
+            if settings.scheduledTimeText != ReminderTime.text(hour: 22, minute: 30) { return "time status" }
+
+            // 3) 앱을 다시 켠 것처럼 새로 읽으면 켜짐 + 22:30 그대로, 예약도 22:30
+            let reopened = ReminderSettings(scheduler: fake, defaults: suite)
+            if !reopened.isEnabled || reopened.hour != 22 || reopened.minute != 30 { return "reopen on: \(reopened.isEnabled) \(reopened.hour):\(reopened.minute)" }
+            await reopened.activateOnLaunch()
+            if slot() != "22:30" { return "reopen schedule: \(slot())" }
+
+            // 4) 끄면 예약을 바로 지운다
+            await reopened.setEnabled(false)
+            if !fake.requests.isEmpty || reopened.isEnabled || reopened.scheduledTimeText != nil { return "off: \(fake.requests.count)" }
+
+            // 5) 꺼 둔 채 시간을 바꾸면 저장만 하고 예약하지 않는다
+            await reopened.setTime(hour: 7, minute: 15)
+            if !fake.requests.isEmpty { return "off time scheduled" }
+
+            // 6) 다시 열어도 꺼짐 + 7:15, 켜 둔 적 없는 예약이 남아 있으면 지운다
+            fake.requests = [ReminderSettings.makeRequest(hour: 9, minute: 0)]
+            let reopenedOff = ReminderSettings(scheduler: fake, defaults: suite)
+            if reopenedOff.isEnabled || reopenedOff.hour != 7 || reopenedOff.minute != 15 { return "reopen off: \(reopenedOff.hour):\(reopenedOff.minute)" }
+            await reopenedOff.activateOnLaunch()
+            if !fake.requests.isEmpty { return "reopen off: stale request" }
+
+            // 7) 다시 켜면 저장된 7:15 로 예약 (이미 허용 → 다시 묻지 않음)
+            await reopenedOff.setEnabled(true)
+            if slot() != "07:15" || fake.authorizationRequests != 1 { return "on again: \(slot()) asked \(fake.authorizationRequests)" }
+
+            // 8) 권한이 거부되면 켜지지 않고 예약도 없다 + 안내
+            await reopenedOff.setEnabled(false)
+            fake.status = .denied
+            await reopenedOff.setEnabled(true)
+            if reopenedOff.isEnabled || !fake.requests.isEmpty || reopenedOff.warning == nil { return "denied" }
+            if ReminderSettings(scheduler: fake, defaults: suite).isEnabled { return "denied persisted on" }
+            return nil
+        }
+        if let flow { return "reminder: \(flow)" }
+
         print("SELFTEST reminder ok")
         return nil
+    }
+
+    /// 메인 스레드에서 async 점검을 끝까지 돌린다 (자체 점검은 앱 시작 전에 동기적으로 돈다).
+    private static func runOnMain(_ body: @escaping @MainActor () async -> String?) -> String? {
+        final class Box { var done = false; var value: String? }
+        let box = Box()
+        Task { @MainActor in
+            box.value = await body()
+            box.done = true
+        }
+        let deadline = Date().addingTimeInterval(20)
+        while !box.done && Date() < deadline {
+            RunLoop.main.run(mode: .default, before: Date().addingTimeInterval(0.02))
+        }
+        return box.done ? box.value : "timeout"
     }
 
     // MARK: - 한 달 뿌듯 정원
@@ -928,5 +1007,32 @@ enum DebugSelfTest {
         print("SELFTEST bouquet ok")
         return nil
     }
+}
+
+/// 자체 점검용 가짜 알림 창구 (메모리 안에서 예약만 기억한다)
+private final class FakeReminderScheduler: ReminderScheduling {
+    var status: UNAuthorizationStatus = .notDetermined
+    var grantsOnRequest = true
+    var authorizationRequests = 0
+    var requests: [UNNotificationRequest] = []
+
+    func authorizationStatus() async -> UNAuthorizationStatus { status }
+
+    func requestAuthorization() async throws -> Bool {
+        authorizationRequests += 1
+        status = grantsOnRequest ? .authorized : .denied
+        return grantsOnRequest
+    }
+
+    func add(_ request: UNNotificationRequest) async throws {
+        requests.removeAll { $0.identifier == request.identifier }
+        requests.append(request)
+    }
+
+    func removePendingRequests(withIdentifiers identifiers: [String]) {
+        requests.removeAll { identifiers.contains($0.identifier) }
+    }
+
+    func pendingRequests() async -> [UNNotificationRequest] { requests }
 }
 #endif

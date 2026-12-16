@@ -661,6 +661,62 @@ final class PraiseFlowUITests: XCTestCase {
         shot("custom-chip-deleted")
     }
 
+    // MARK: - 기록 알림 켜기 · 끄기 · 시간
+
+    /// 기록 알림: 켜면 오후 9:30 예약 → 오전 8:00 으로 바꾸면 바로 다시 예약 → 다시 켜도 켜짐·8:00 유지
+    /// → 끄면 예약 취소 → 다시 켜도 꺼짐 유지(시간 8:00 은 저장됨).
+    /// '예약 상태' 줄은 설정 값이 아니라 알림 센터에 실제로 예약된 알림을 읽은 값이다.
+    func testReminderTimeChangeRelaunchAndOff() throws {
+        app.launchArguments = ["-grantNotifications", "YES"]
+        app.launch()
+        openReminderSettings()
+        XCTAssertTrue(setReminderSwitch(false), "시작할 때 기록 알림을 끄지 못했어요")
+        let status = element("settings.reminderStatus")
+        XCTAssertTrue(waitForLabelContaining(status, "예약된 알림이 없어요", timeout: 5), "꺼져 있는데 예약 상태가 달라요: \(status.label)")
+
+        // 1) 켜기 → 기본 오후 9:30 예약
+        XCTAssertTrue(setReminderSwitch(true), "기록 알림을 켜지 못했어요")
+        XCTAssertTrue(element("settings.reminderTime").waitForExistence(timeout: 5), "알림 시간 선택이 없어요")
+        XCTAssertTrue(waitForLabelContaining(status, "매일 오후 9:30에 알림이 예약되어", timeout: 5),
+                      "켰는데 오후 9:30 예약이 없어요: \(status.label) · \(reminderWarning())")
+        shot("reminder-on-default")
+
+        // 2) 오전 8:00 으로 바꾸면 바로 그 시간으로 다시 예약
+        if let problem = setReminderTimeToEightAM() {
+            XCTFail("알림 시간을 오전 8:00 으로 바꾸지 못했어요: \(problem)")
+        }
+        XCTAssertTrue(waitForLabelContaining(status, "매일 오전 8:00에 알림이 예약되어", timeout: 5),
+                      "시간을 바꿨는데 예약이 오전 8:00 이 아니에요: \(status.label) · \(reminderWarning())")
+        XCTAssertTrue(staticText(containing: "매일 오전 8:00에 오늘의 뿌듯").exists, "안내 문구가 오전 8:00 으로 바뀌지 않았어요")
+        shot("reminder-time-8am")
+
+        // 3) 앱을 다시 켜도 켜짐 + 오전 8:00 그대로
+        app.terminate()
+        app.launch()
+        openReminderSettings()
+        XCTAssertEqual(reminderToggle().value as? String, "1", "다시 켜니 기록 알림이 꺼져 있어요")
+        XCTAssertTrue(waitForLabelContaining(element("settings.reminderStatus"), "매일 오전 8:00에 알림이 예약되어", timeout: 5),
+                      "다시 켠 뒤 예약이 오전 8:00 이 아니에요: \(element("settings.reminderStatus").label)")
+        shot("reminder-after-relaunch")
+
+        // 4) 끄면 예약된 알림을 바로 지운다
+        XCTAssertTrue(setReminderSwitch(false), "기록 알림을 끄지 못했어요")
+        XCTAssertTrue(waitForDisappearance(of: element("settings.reminderTime")), "껐는데 시간 선택이 남아 있어요")
+        XCTAssertTrue(waitForLabelContaining(element("settings.reminderStatus"), "예약된 알림이 없어요", timeout: 5),
+                      "껐는데 예약이 남아 있어요: \(element("settings.reminderStatus").label)")
+        shot("reminder-off")
+
+        // 5) 다시 켜도 꺼짐 그대로, 예약 없음, 바꾼 시간(오전 8:00)은 저장되어 있음
+        app.terminate()
+        app.launch()
+        openReminderSettings()
+        XCTAssertEqual(reminderToggle().value as? String, "0", "다시 켜니 기록 알림이 다시 켜져 있어요")
+        XCTAssertTrue(waitForLabelContaining(element("settings.reminderStatus"), "예약된 알림이 없어요", timeout: 5),
+                      "꺼 둔 뒤 다시 켰는데 예약이 있어요: \(element("settings.reminderStatus").label)")
+        XCTAssertTrue(staticText(containing: "매일 오전 8:00에 오늘의 뿌듯").exists, "꺼 둔 사이 저장한 시간(오전 8:00)이 사라졌어요")
+        shot("reminder-off-after-relaunch")
+    }
+
     // MARK: - 도우미
 
     /// 직접 만든 빠른 칩 (id 는 앱이 정하므로 문구로 찾는다)
@@ -685,6 +741,69 @@ final class PraiseFlowUITests: XCTestCase {
         let buttons = app.buttons.matching(NSPredicate(format: "label == %@", "기본 칩 복원"))
         XCTAssertGreaterThan(buttons.count, 1, "기본 칩 복원 확인 창이 나오지 않았어요")
         buttons.element(boundBy: buttons.count - 1).tap()
+    }
+
+    /// 설정 탭을 열고 '기록 알림' 줄이 보이게 한다
+    private func openReminderSettings() {
+        tapTab("설정")
+        XCTAssertTrue(reminderToggle().waitForExistence(timeout: 5), "설정에 기록 알림 스위치가 없어요")
+        scrollTo(element("settings.reminderStatus"))
+    }
+
+    private func reminderWarning() -> String {
+        app.staticTexts.allElementsBoundByIndex.map(\.label).filter { $0.contains("알림") && $0.contains("못했") || $0.contains("권한") }.joined(separator: " / ")
+    }
+
+    private func staticText(containing text: String) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
+    private func waitForLabelContaining(_ element: XCUIElement, _ text: String, timeout: TimeInterval) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", text), object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    /// '알림 시간'을 눌러 시간 휠을 열고 오전 8:00 으로 돌린 뒤 닫는다. 실패하면 이유를 돌려준다.
+    /// 휠 값의 모양(예: "9시"/"9 o'clock", "30분", "오후"/"PM")은 기기 언어에 따라 달라서,
+    /// 지금 값에서 숫자만 바꾼 값으로 돌린다.
+    private func setReminderTimeToEightAM() -> String? {
+        let picker = element("settings.reminderTime")
+        guard picker.waitForExistence(timeout: 5) else { return "시간 선택이 없어요" }
+        let innerButton = picker.buttons.firstMatch
+        if innerButton.exists && innerButton.isHittable {
+            innerButton.tap()
+        } else {
+            picker.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.5)).tap()
+        }
+        let wheels = app.pickerWheels
+        guard wheels.firstMatch.waitForExistence(timeout: 5) else {
+            return "시간 휠이 열리지 않았어요 · 버튼=\(app.buttons.allElementsBoundByIndex.prefix(12).map(\.label))"
+        }
+        let values = (0..<wheels.count).map { wheels.element(boundBy: $0).value as? String ?? "" }
+        let numeric = values.indices.filter { values[$0].contains(where: \.isNumber) }
+        let period = values.indices.first { !values[$0].isEmpty && !values[$0].contains(where: \.isNumber) }
+        guard numeric.count >= 2 else { return "휠 값을 알 수 없어요: \(values)" }
+
+        if let period {
+            let current = values[period]
+            let target = current.contains("오") ? "오전" : (current.uppercased().contains("M") ? "AM" : current)
+            if current != target { wheels.element(boundBy: period).adjust(toPickerWheelValue: target) }
+        }
+        let hourTarget = replacingNumber(in: values[numeric[0]], with: period == nil ? "08" : "8")
+        wheels.element(boundBy: numeric[0]).adjust(toPickerWheelValue: hourTarget)
+        wheels.element(boundBy: numeric[1]).adjust(toPickerWheelValue: replacingNumber(in: values[numeric[1]], with: "00"))
+        let after = (0..<wheels.count).map { wheels.element(boundBy: $0).value as? String ?? "" }
+
+        // 휠 밖(화면 위쪽)을 눌러 닫는다
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+        _ = waitForDisappearance(of: wheels.firstMatch, timeout: 3)
+        return after.joined().contains("8") ? nil : "휠 값이 8시가 아니에요: \(values) → \(after)"
+    }
+
+    /// "9시" → "8시", "30 minutes" → "00 minutes" (첫 숫자 묶음만 바꾼다)
+    private func replacingNumber(in value: String, with number: String) -> String {
+        guard let range = value.range(of: "[0-9]+", options: .regularExpression) else { return number }
+        return value.replacingCharacters(in: range, with: number)
     }
 
     private func isThemeSelected(_ identifier: String) -> Bool {

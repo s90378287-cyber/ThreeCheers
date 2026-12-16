@@ -102,6 +102,12 @@ struct SettingsView: View {
                             .font(TCFont.caption)
                             .foregroundStyle(TCColor.secondaryStrong)
                     }
+
+                    // 설정 값이 아니라 알림 센터에 실제로 예약된 알림을 읽어 보여 준다
+                    Label(reminderStatusText, systemImage: reminder.scheduledTimeText == nil ? "bell.slash" : "checkmark.circle")
+                        .font(TCFont.caption)
+                        .foregroundStyle(reminder.scheduledTimeText == nil ? TCColor.inkSecondary : TCColor.accent)
+                        .accessibilityIdentifier("settings.reminderStatus")
                 } header: {
                     Text("알림")
                 } footer: {
@@ -134,11 +140,19 @@ struct SettingsView: View {
             .task {
                 // 시스템 설정에서 알림 권한을 바꿨을 수 있으니 열 때마다 확인한다.
                 await reminder.refreshAuthorization()
+                await reminder.refreshScheduled()
             }
         }
     }
 
     // MARK: - 알림 설정 연결
+
+    private var reminderStatusText: String {
+        if let scheduled = reminder.scheduledTimeText {
+            return "매일 \(scheduled)에 알림이 예약되어 있어요"
+        }
+        return reminder.isEnabled ? "켜져 있지만 아직 예약된 알림이 없어요" : "예약된 알림이 없어요"
+    }
 
     private var reminderEnabledBinding: Binding<Bool> {
         Binding(
