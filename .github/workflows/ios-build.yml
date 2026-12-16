@@ -98,7 +98,7 @@ jobs:
           echo "::group::SwiftData self-test (save, reopen, edit, delete in a throwaway store)"
           SELFTEST=$(perl -e 'alarm shift; exec @ARGV' 180 xcrun simctl launch --console-pty "$UDID" "$BUNDLE" -runPersistenceSelfTest YES 2>&1 || true)
           echo "$SELFTEST" | tail -20
-          echo "Font registration: $(echo "$SELFTEST" | grep '\[font\]' | tr '\n' ' ')"
+          echo "Font registration: $(echo "$SELFTEST" | grep '\[font\]' | tr -d '\r' | tr '\n' ' ')"
           echo "::endgroup::"
           if ! echo "$SELFTEST" | grep -q "SELFTEST PASS"; then
             echo "::error::SwiftData self-test did not pass"

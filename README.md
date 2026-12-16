@@ -15,6 +15,7 @@ Windows · 클라우드 (Claude Code)  →  GitHub  →  iPad Swift Playgrounds 
 - 앱 코드는 **`ThreeCheers.swiftpm`** 하나에 모두 들어 있습니다. iPad Swift Playgrounds 와 Mac Xcode 모두 이 폴더를 그대로 엽니다.
 - `main` 에 push 하면 GitHub Actions 의 Mac 서버가 **실제로 컴파일**합니다. 결과는 저장소의 **Actions** 탭이나 커밋 옆 ✅ / ❌ 로 확인합니다.
 - 컴파일 후 iPhone 시뮬레이터에서 앱을 실행해 **6개 화면을 캡처**합니다. 👉 [screenshots 브랜치](https://github.com/s90378287-cyber/ThreeCheers/tree/screenshots) 에서 바로 볼 수 있어요.
+- 이어서 **자동 사용 테스트**(UI 테스트)가 사람처럼 앱을 조작해요: 글로 칭찬 기록 → 저장 → 앱 재시작 → 캘린더·결산 확인 → 길게 눌러 삭제 → 재시작. 단계별 화면도 같은 브랜치에 올라가요. (`ci/project.yml`, `ci/UITests/` — CI 전용, Playgrounds 앱에는 들어가지 않아요)
 
 > ⚠️ 2026-12 현재 iPadOS 27.2.1 + 최신 Swift Playgrounds 에서는 Playgrounds 가 만든 빈 앱도 "Prewarm failed" 로 실행되지 않습니다 (Playgrounds 쪽 문제). 고쳐질 때까지 화면 확인은 위 시뮬레이터 캡처로 합니다.
 
