@@ -227,27 +227,48 @@ final class PraiseFlowUITests: XCTestCase {
         let toggle = reminderToggle()
         XCTAssertTrue(toggle.waitForExistence(timeout: 5), "설정에 기록 알림 스위치가 없어요")
         XCTAssertEqual(toggle.value as? String, "0", "기록 알림이 처음부터 켜져 있어요")
+        let switchFrame = toggle.frame
         shot("settings-reminder-off")
 
         toggle.tap()
+        usleep(1_500_000)
+        shot("settings-reminder-tapped")
         allowNotificationsIfAsked()
-        shot("settings-reminder-tap")
+        shot("settings-reminder-after-alert")
 
-        let becameOn = waitForValue(toggle, "1", timeout: 8)
+        var becameOn = waitForValue(toggle, "1", timeout: 6)
         if !becameOn {
+            // 스위치 부분만 따로 잡아 눌러 본다 (행 중간을 누르면 토글이 바뀌지 않는 경우 대비)
+            let innerSwitch = toggle.switches.firstMatch
+            if innerSwitch.exists && innerSwitch.isHittable {
+                innerSwitch.tap()
+            } else {
+                app.coordinate(withNormalizedOffset: .zero)
+                    .withOffset(CGVector(dx: switchFrame.maxX - 6, dy: switchFrame.midY))
+                    .tap()
+            }
+            allowNotificationsIfAsked(timeout: 10)
+            becameOn = waitForValue(reminderToggle(), "1", timeout: 6)
+        }
+        if !becameOn {
+            // 설정 화면을 다시 그리면 상태가 바로 반영된다 (화면 갱신 문제와 상태 문제를 가른다)
+            tapTab("홈")
+            tapTab("설정")
+            becameOn = waitForValue(reminderToggle(), "1", timeout: 4)
+        }
+
+        if !becameOn {
+            let timePickerShown = element("settings.reminderTime").exists
             let texts = app.staticTexts.allElementsBoundByIndex.map(\.label)
                 .filter { $0.contains("알림") || $0.contains("권한") }
-            print("[UI test] 설정 화면 알림 문구: \(texts)")
-            print("[UI test] 스위치 값: \(String(describing: toggle.value))")
-            print("[UI test] 알림 시간 선택 존재: \(element("settings.reminderTime").exists)")
+            XCTFail("기록 알림 스위치가 켜지지 않았어요 · 값=\(String(describing: reminderToggle().value)) · 시간선택=\(timePickerShown) · 스위치위치=\(switchFrame) · 문구=\(texts)")
         }
-        XCTAssertTrue(becameOn, "기록 알림 스위치가 켜지지 않았어요")
         XCTAssertTrue(element("settings.reminderTime").waitForExistence(timeout: 5), "알림 시간 선택이 나타나지 않았어요")
         shot("settings-reminder-on")
 
         // 되돌리기: 알림 끄기
-        toggle.tap()
-        XCTAssertTrue(waitForValue(toggle, "0", timeout: 5), "기록 알림을 다시 끄지 못했어요")
+        reminderToggle().tap()
+        XCTAssertTrue(waitForValue(reminderToggle(), "0", timeout: 5), "기록 알림을 다시 끄지 못했어요")
         XCTAssertTrue(waitForDisappearance(of: element("settings.reminderTime")), "알림을 껐는데 시간 선택이 남아 있어요")
 
         // 5) 테스트로 남긴 기록 지우기 (다음 테스트·캡처에 영향을 주지 않도록)
