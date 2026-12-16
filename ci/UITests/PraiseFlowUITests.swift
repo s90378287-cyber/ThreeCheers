@@ -224,51 +224,22 @@ final class PraiseFlowUITests: XCTestCase {
 
         // 4) 설정: 기록 알림 스위치 + 시간
         tapTab("설정")
-        let toggle = reminderToggle()
-        XCTAssertTrue(toggle.waitForExistence(timeout: 5), "설정에 기록 알림 스위치가 없어요")
-        XCTAssertEqual(toggle.value as? String, "0", "기록 알림이 처음부터 켜져 있어요")
-        let switchFrame = toggle.frame
+        XCTAssertTrue(reminderToggle().waitForExistence(timeout: 5), "설정에 기록 알림 스위치가 없어요")
+        XCTAssertEqual(reminderToggle().value as? String, "0", "기록 알림이 처음부터 켜져 있어요")
         shot("settings-reminder-off")
 
-        toggle.tap()
-        usleep(1_500_000)
-        shot("settings-reminder-tapped")
-        allowNotificationsIfAsked()
-        shot("settings-reminder-after-alert")
-
-        var becameOn = waitForValue(toggle, "1", timeout: 6)
-        if !becameOn {
-            // 스위치 부분만 따로 잡아 눌러 본다 (행 중간을 누르면 토글이 바뀌지 않는 경우 대비)
-            let innerSwitch = toggle.switches.firstMatch
-            if innerSwitch.exists && innerSwitch.isHittable {
-                innerSwitch.tap()
-            } else {
-                app.coordinate(withNormalizedOffset: .zero)
-                    .withOffset(CGVector(dx: switchFrame.maxX - 6, dy: switchFrame.midY))
-                    .tap()
-            }
-            allowNotificationsIfAsked(timeout: 10)
-            becameOn = waitForValue(reminderToggle(), "1", timeout: 6)
-        }
-        if !becameOn {
-            // 설정 화면을 다시 그리면 상태가 바로 반영된다 (화면 갱신 문제와 상태 문제를 가른다)
-            tapTab("홈")
-            tapTab("설정")
-            becameOn = waitForValue(reminderToggle(), "1", timeout: 4)
-        }
-
+        let becameOn = setReminderSwitch(true)
         if !becameOn {
             let timePickerShown = element("settings.reminderTime").exists
             let texts = app.staticTexts.allElementsBoundByIndex.map(\.label)
                 .filter { $0.contains("알림") || $0.contains("권한") }
-            XCTFail("기록 알림 스위치가 켜지지 않았어요 · 값=\(String(describing: reminderToggle().value)) · 시간선택=\(timePickerShown) · 스위치위치=\(switchFrame) · 문구=\(texts)")
+            XCTFail("기록 알림 스위치가 켜지지 않았어요 · 값=\(String(describing: reminderToggle().value)) · 시간선택=\(timePickerShown) · 위치=\(reminderToggle().frame) · 문구=\(texts)")
         }
         XCTAssertTrue(element("settings.reminderTime").waitForExistence(timeout: 5), "알림 시간 선택이 나타나지 않았어요")
         shot("settings-reminder-on")
 
         // 되돌리기: 알림 끄기
-        reminderToggle().tap()
-        XCTAssertTrue(waitForValue(reminderToggle(), "0", timeout: 5), "기록 알림을 다시 끄지 못했어요")
+        XCTAssertTrue(setReminderSwitch(false), "기록 알림을 다시 끄지 못했어요 (값: \(String(describing: reminderToggle().value)))")
         XCTAssertTrue(waitForDisappearance(of: element("settings.reminderTime")), "알림을 껐는데 시간 선택이 남아 있어요")
 
         // 5) 테스트로 남긴 기록 지우기 (다음 테스트·캡처에 영향을 주지 않도록)
@@ -319,8 +290,40 @@ final class PraiseFlowUITests: XCTestCase {
     /// 설정의 '기록 알림' 스위치. 스위치 요소로 먼저 찾고, 없으면 식별자로 찾는다.
     private func reminderToggle() -> XCUIElement {
         let switchElement = app.switches["settings.reminderToggle"].firstMatch
-        if switchElement.waitForExistence(timeout: 3) { return switchElement }
+        if switchElement.exists { return switchElement }
         return element("settings.reminderToggle")
+    }
+
+    /// '기록 알림' 스위치를 원하는 상태로 만든다.
+    /// SwiftUI 스위치는 행 가운데를 눌러도 바뀌지 않을 때가 있어, 스위치 자체 → 오른쪽 끝 좌표 → 행 순서로 시도한다.
+    @discardableResult
+    private func setReminderSwitch(_ on: Bool) -> Bool {
+        let expected = on ? "1" : "0"
+        XCTAssertTrue(reminderToggle().waitForExistence(timeout: 5), "기록 알림 스위치가 없어요")
+        if (reminderToggle().value as? String) == expected { return true }
+
+        func tapInnerSwitch() {
+            let inner = reminderToggle().switches.firstMatch
+            if inner.exists && inner.isHittable { inner.tap() }
+        }
+        func tapSwitchCoordinate() {
+            // 행 오른쪽 끝(스위치 위치)을 누른다
+            reminderToggle().coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        }
+        func tapRow() {
+            reminderToggle().tap()
+        }
+
+        for (index, tap) in [tapInnerSwitch, tapSwitchCoordinate, tapRow].enumerated() {
+            tap()
+            if on { allowNotificationsIfAsked(timeout: index == 0 ? 12 : 6) }
+            if waitForValue(reminderToggle(), expected, timeout: index == 0 ? 4 : 5) { return true }
+        }
+
+        // 화면을 다시 그리면 상태가 반영될 수도 있다
+        tapTab("홈")
+        tapTab("설정")
+        return waitForValue(reminderToggle(), expected, timeout: 4)
     }
 
     /// "오늘의 뿌듯 N개" 에서 N 을 읽는다.

@@ -19,7 +19,7 @@ struct DayBadge: View {
             case .two:
                 Circle()
                     .fill(TCColor.heatLevels[2])
-                    .frame(width: 9, height: 9)
+                    .frame(width: 10, height: 10)
             case .many:
                 Image(systemName: "sparkle")
                     .font(.system(size: 11, weight: .bold))
