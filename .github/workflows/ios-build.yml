@@ -65,6 +65,34 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
           ls -la "$APP" | head -20
 
+      - name: Launch in iPhone simulator
+        run: |
+          APP=$(find "$RUNNER_TEMP/dd/Build/Products" -maxdepth 2 -name "*.app" | head -1)
+          BUNDLE=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for r,v in d.items() if "iOS" in r for x in v if x["name"].startswith("iPhone")))')
+          echo "Simulator: $UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl launch "$UDID" "$BUNDLE"
+          sleep 15
+          mkdir -p "$RUNNER_TEMP/out"
+          xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/out/launch.png"
+          CRASHES=$(find ~/Library/Logs/DiagnosticReports -newer "$APP/Info.plist" \( -name "*.ips" -o -name "*.crash" \) 2>/dev/null | grep -i -E "threecheers|칭찬|AppModule" || true)
+          if [ -n "$CRASHES" ]; then
+            echo "App crashed:"; for f in $CRASHES; do cp "$f" "$RUNNER_TEMP/out/"; head -80 "$f"; done
+            exit 1
+          fi
+          echo "No crash report after 15s"
+
+      - name: Upload launch screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: launch-result
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
+
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v4
