@@ -17,15 +17,18 @@ import UserNotifications
 enum DebugSelfTest {
     static func runIfRequested() {
         guard UserDefaults.standard.bool(forKey: "runPersistenceSelfTest") else { return }
-        let failure = persistenceRoundTrip()
-            ?? statisticsChecks()
-            ?? pastPraiseChecks()
-            ?? quickChipChecks()
-            ?? rankingChecks()
-            ?? calendarBadgeChecks()
-            ?? reminderChecks()
-            ?? gardenChecks()
-            ?? bouquetChecks()
+        // ?? 를 길게 이으면 컴파일러가 타입을 늦게 계산하므로 목록으로 차례로 돌린다
+        let checks: [() -> String?] = [
+            persistenceRoundTrip, statisticsChecks, pastPraiseChecks, quickChipChecks, rankingChecks,
+            calendarBadgeChecks, reminderChecks, gardenChecks, bouquetChecks, voiceChecks,
+        ]
+        var failure: String?
+        for check in checks {
+            if let reason = check() {
+                failure = reason
+                break
+            }
+        }
         if let failure {
             print("SELFTEST FAIL \(failure)")
             exit(1)
@@ -408,6 +411,41 @@ enum DebugSelfTest {
         return nil
     }
 
+    // MARK: - 음성 기록
+
+    private static func voiceChecks() -> String? {
+        var draft = VoiceDraft()
+        draft.receive("  오늘 계단으로 출근했어요  ")
+        let first = draft.trimmed
+        draft.text = "오늘 계단으로 출근했어요!"
+        let checks: [(String, Bool)] = [
+            ("elapsed 7", VoiceDraft.elapsedText(7) == "0:07"),
+            ("elapsed 65", VoiceDraft.elapsedText(65) == "1:05"),
+            ("spoken", VoiceDraft.spokenElapsed(65) == "1분 5초" && VoiceDraft.spokenElapsed(60) == "1분"
+                && VoiceDraft.spokenElapsed(7) == "7초"),
+            ("trimmed \(first)", first == "오늘 계단으로 출근했어요"),
+            ("edited keeps recognized", draft.trimmed == "오늘 계단으로 출근했어요!"
+                && draft.transcriptForSaving == "오늘 계단으로 출근했어요"),
+            ("empty", !VoiceDraft().canSave && VoiceDraft().transcriptForSaving == nil),
+            ("max length", { () -> Bool in var long = VoiceDraft(); long.receive(String(repeating: "가", count: 600))
+                return long.trimmed.count == PraiseEntry.maxContentLength }()),
+        ]
+        if let failed = checks.first(where: { !$0.1 }) { return "voice: \(failed.0)" }
+
+        // 저장: 음성 기록(source .voice)과 원문이 함께 남는다
+        let store = PraiseStore(repository: InMemoryPraiseRepository())
+        guard store.add(content: draft.trimmed, category: .growth, source: .voice, transcript: draft.transcriptForSaving),
+              let saved = store.entries.first
+        else { return "voice: save failed" }
+        if saved.source != .voice || saved.transcript != "오늘 계단으로 출근했어요" || saved.content != "오늘 계단으로 출근했어요!" {
+            return "voice: saved \(saved.source) \(String(describing: saved.transcript))"
+        }
+        if !FeatureFlags.voiceRecording || !FeatureFlags.speechRecognition { return "voice: feature flags off" }
+
+        print("SELFTEST voice ok")
+        return nil
+    }
+
     // MARK: - 분기 · 나에게 주는 꽃다발
 
     private static func bouquetChecks() -> String? {
@@ -469,7 +507,8 @@ enum DebugSelfTest {
         // 3) 연간 꽃다발: 12달, 빈 기간은 빈 상태
         let yearly = PraiseBouquet(interval: year, entries: entries, calendar: cal)
         if yearly.bunches.count != 12 || Set(yearly.bunches.map(\.flower)).count != 12 { return "bouquet: year months" }
-        if yearly.total != 11 { return "bouquet: year total \(yearly.total)" }
+        // 연간에는 9월 30일 기록도 들어간다 (1월 1일은 다음 해)
+        if yearly.total != 12 { return "bouquet: year total \(yearly.total)" }
         let empty = PraiseBouquet(interval: q3, entries: entries, calendar: cal)
         if !empty.isEmpty || empty.bloomCount != 0 || empty.bunches.count != 3 { return "bouquet: empty quarter" }
         // 송이 규칙: 가장 많은 달 대비 비율
@@ -486,6 +525,29 @@ enum DebugSelfTest {
             return CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
         }
         if size != CGSize(width: 1080, height: 1350) { return "bouquet card size \(String(describing: size))" }
+
+        // 5) 올해의 뿌듯 카드: 실제 기록에서 센 값 + 1080 × 1920
+        let yearStats = PraiseStatistics(entries: entries, interval: year, granularity: .month, calendar: cal, now: now)
+        let yearCard = YearPraiseCard(statistics: yearStats)
+        let yearCardChecks: [(String, Bool)] = [
+            ("year", yearCard.year == 2026),
+            ("total \(yearCard.total)", yearCard.total == 12),
+            ("days \(yearCard.recordedDays)", yearCard.recordedDays == 12),
+            ("streak \(yearCard.longestStreak)", yearCard.longestStreak == 10),
+            ("top \(yearCard.top.count)", yearCard.top.count == 3),
+            ("cheer", yearCard.cheer == YearPraiseCard.cheer(total: 12) && !yearCard.cheer.isEmpty),
+            ("spoken", yearCard.spokenSummary.contains("뿌듯 12개")),
+            ("empty", YearPraiseCard(statistics: PraiseStatistics(entries: [], interval: year, granularity: .month,
+                                                                 calendar: cal, now: now)).isEmpty),
+        ]
+        if let failed = yearCardChecks.first(where: { !$0.1 }) { return "year card: \(failed.0)" }
+        let yearSize: CGSize? = MainActor.assumeIsolated {
+            let renderer = ImageRenderer(content: YearPraiseCardView(card: yearCard, bouquet: yearly))
+            renderer.scale = 3
+            guard let image = renderer.uiImage else { return nil }
+            return CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
+        }
+        if yearSize != CGSize(width: 1080, height: 1920) { return "year card size \(String(describing: yearSize))" }
 
         print("SELFTEST bouquet ok")
         return nil

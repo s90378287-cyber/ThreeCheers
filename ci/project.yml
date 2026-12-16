@@ -44,6 +44,9 @@ targets:
         UIAppFonts:
           - NanumSquareRoundEB.ttf
           - NanumSquareRoundB.ttf
+        # 음성 기록 (Package.swift 의 capabilities 와 같은 문구)
+        NSMicrophoneUsageDescription: 말로 뿌듯을 기록하려면 마이크 권한이 필요해요. 녹음 소리는 저장하지 않아요.
+        NSSpeechRecognitionUsageDescription: 말한 내용을 글자로 받아쓰려면 음성 인식 권한이 필요해요.
         # 꽃다발·올해의 뿌듯 카드를 사진 앱에 저장할 때 (Package.swift 의 .photoLibraryAdd 와 같은 문구)
         NSPhotoLibraryAddUsageDescription: 뿌듯 카드를 사진 앱에 저장하려면 사진 추가 권한이 필요해요.
         UILaunchScreen: {}

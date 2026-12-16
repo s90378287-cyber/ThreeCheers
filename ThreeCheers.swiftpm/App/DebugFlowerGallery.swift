@@ -4,7 +4,7 @@ import SwiftUI
 /// DEBUG 전용 꽃 그림 모음 (`-renderFlowerGallery YES`).
 ///
 /// 자동 사용 테스트가 실행 환경 변수 `PPUDUT_EXPORT_DIR` 로 폴더를 주면, 라일락·연핑크·연두 테마마다
-/// 12종 꽃의 단계(0·1·2·3·5개), 꽃머리 확대, 한 달 정원, 분기·연간 꽃다발을 PNG 로 남긴다.
+/// 12종 꽃의 단계(0·1·2·3·5개), 꽃머리 확대, 한 달 정원, 분기·연간 꽃다발, 꽃다발 카드, 올해의 뿌듯 카드를 PNG 로 남긴다.
 /// 그림용 예시 개수(`GalleryFixtures`)는 메모리에서만 쓰고 저장하지 않으며, 앱의 기록 화면에는 절대 나오지 않는다.
 /// 테마는 저장하지 않고 이번 실행에서만 바꾼다 (사용자 선택·다른 테스트에 영향 없음).
 struct DebugFlowerGallery: View {
@@ -63,6 +63,10 @@ struct DebugFlowerGallery: View {
                 bouquet: GalleryFixtures.yearBouquet,
                 title: PraiseBouquet.title(isYear: true, start: GalleryFixtures.year.start, calendar: GalleryFixtures.calendar)
             ), name: "g7-bouquet-card-\(name)", scale: 3)
+            render(YearPraiseCardView(card: GalleryFixtures.yearCard, bouquet: GalleryFixtures.yearBouquet),
+                   name: "g8-year-card-\(name)", scale: 3)
+            render(YearPraiseCardView(card: GalleryFixtures.emptyYearCard, bouquet: GalleryFixtures.emptyYearBouquet),
+                   name: "g9-year-card-empty-\(name)", scale: 3)
             await Task.yield()
         }
         ThemeManager.shared.apply(original)
@@ -183,11 +187,23 @@ private enum GalleryFixtures {
     /// 2026년: 달마다 다른 개수, 0개인 달 3번
     static let yearBouquet = PraiseBouquet(
         interval: year,
-        entries: entries([(1, 5, 5), (3, 2, 8), (4, 9, 2), (5, 1, 12), (7, 7, 3), (8, 8, 1), (9, 9, 6),
-                          (11, 11, 9), (12, 12, 4)]),
+        entries: yearEntries,
         calendar: calendar
     )
 
     static let emptyBouquet = PraiseBouquet(interval: emptyQuarter, entries: [], calendar: calendar)
+
+    static let yearEntries = entries([(1, 5, 5), (3, 2, 8), (4, 9, 2), (5, 1, 12), (7, 7, 3), (8, 8, 1), (9, 9, 6),
+                                      (11, 11, 9), (12, 12, 4)])
+
+    static let yearCard = YearPraiseCard(statistics: PraiseStatistics(
+        entries: yearEntries, interval: year, granularity: .month, calendar: calendar, now: now
+    ))
+
+    static let lastYear = SummaryPeriod.year.interval(offset: -1, calendar: calendar, now: now)!
+    static let emptyYearBouquet = PraiseBouquet(interval: lastYear, entries: [], calendar: calendar)
+    static let emptyYearCard = YearPraiseCard(statistics: PraiseStatistics(
+        entries: [], interval: lastYear, granularity: .month, calendar: calendar, now: now
+    ))
 }
 #endif

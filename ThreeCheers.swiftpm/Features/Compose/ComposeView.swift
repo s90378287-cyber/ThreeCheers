@@ -4,6 +4,7 @@ import SwiftUI
 struct ComposeView: View {
     @Environment(PraiseStore.self) private var store
     @State private var isComposing = LaunchOptions.opensComposer
+    @State private var isRecordingVoice = false
 
     var body: some View {
         NavigationStack {
@@ -22,7 +23,10 @@ struct ComposeView: View {
                             .foregroundStyle(TCColor.inkSecondary)
                     }
 
-                    RecordActionSection(onTextRecord: { isComposing = true })
+                    RecordActionSection(
+                        onTextRecord: { isComposing = true },
+                        onVoiceRecord: { isRecordingVoice = true }
+                    )
 
                     QuickPraiseChipsSection()
 
@@ -47,6 +51,10 @@ struct ComposeView: View {
                 .padding(.horizontal, TCSpacing.screenHorizontal)
                 .padding(.top, TCSpacing.md)
                 .padding(.bottom, TCSpacing.xl)
+            }
+            .sheet(isPresented: $isRecordingVoice) {
+                VoiceRecordSheet()
+                    .environment(store)
             }
             .tcScreenBackground()
             .toolbar(.hidden, for: .navigationBar)

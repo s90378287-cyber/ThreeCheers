@@ -27,7 +27,7 @@ final class PraiseFlowUITests: XCTestCase {
         app.launch()
         let status = element("gallery.status")
         XCTAssertTrue(status.waitForExistence(timeout: 10), "꽃 그림 모음 화면이 없어요")
-        XCTAssertTrue(waitForLabel(status, "그림 21장을 남겼어요", timeout: 180), "꽃 그림을 모두 그리지 못했어요: \(status.label)")
+        XCTAssertTrue(waitForLabel(status, "그림 27장을 남겼어요", timeout: 180), "꽃 그림을 모두 그리지 못했어요: \(status.label)")
         let failed = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "그리지 못했어요")).firstMatch
         XCTAssertFalse(failed.exists, "그리지 못한 그림이 있어요: \(failed.label)")
         if ProcessInfo.processInfo.environment["UITEST_SCREENSHOT_DIR"] != nil {
@@ -36,6 +36,8 @@ final class PraiseFlowUITests: XCTestCase {
         }
         let card = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "g7-bouquet-card-lilac 1080x1350")).firstMatch
         XCTAssertTrue(card.exists, "꽃다발 카드가 1080×1350 이 아니에요")
+        let yearCard = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "g8-year-card-lilac 1080x1920")).firstMatch
+        XCTAssertTrue(yearCard.exists, "올해의 뿌듯 카드가 1080×1920 이 아니에요")
         shot("flower-gallery")
     }
 
@@ -144,6 +146,75 @@ final class PraiseFlowUITests: XCTestCase {
         XCTAssertFalse(row(containing: token).exists, "다시 켜니 삭제한 칭찬이 돌아왔어요")
         XCTAssertEqual(try todayCount(), startCount)
         shot("home-after-delete-relaunch")
+    }
+
+    // MARK: - 음성 기록
+
+    /// 음성 기록: 홈의 음성 기록 카드 → 받아쓰기 시트(큰 마이크·경과 시간·실시간 글) → 카테고리 → 완료
+    /// → 홈에 음성 기록으로 저장. 시뮬레이터에는 마이크 소리가 없어 실행 인자 `-voiceScript` 의 문장을
+    /// 테스트용 받아쓰기가 낱말씩 흘려보낸다 (실제 마이크·음성 인식은 iPhone 에서 확인).
+    /// 이어서 권한 거부 상태의 설정 안내 + 글로 쓰기 전환을 확인한다. 만든 기록은 마지막에 지운다.
+    func testVoiceDictationSavesVoicePraise() throws {
+        let token = String(UUID().uuidString.prefix(6))
+        let marker = "voice\(token)"
+        app.launchArguments = ["-voiceScript", "오늘 계단으로 출근하고 점심에 산책도 했어요 \(marker)"]
+        app.launch()
+        let startCount = try todayCount()
+
+        let voiceCard = element("record.voice")
+        XCTAssertTrue(voiceCard.waitForExistence(timeout: 5), "홈에 음성 기록 카드가 없어요")
+        XCTAssertTrue(voiceCard.isEnabled, "음성 기록이 아직 '준비 중'이에요")
+        XCTAssertFalse(voiceCard.label.contains("준비 중"), "음성 기록에 '준비 중' 배지가 남아 있어요")
+        voiceCard.tap()
+
+        XCTAssertTrue(element("voice.mic").waitForExistence(timeout: 5), "음성 기록 시트가 열리지 않았어요")
+        XCTAssertTrue(element("voice.elapsed").exists, "경과 시간이 없어요")
+        let transcript = element("voice.transcript")
+        let heard = NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", "계단으로", "계단으로")
+        XCTAssertTrue(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: heard, object: transcript)], timeout: 5) == .completed,
+                      "받아쓴 글이 실시간으로 보이지 않아요")
+        shot("voice-sheet-listening")
+
+        let done = element("voice.done")
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: done)
+        XCTAssertEqual(XCTWaiter().wait(for: [enabled], timeout: 10), .completed, "받아쓰기가 끝났는데 완료 버튼이 켜지지 않았어요")
+        XCTAssertTrue((transcript.value as? String ?? "").contains(marker), "받아쓴 글이 끝까지 들어오지 않았어요: \(String(describing: transcript.value))")
+        element("voice.category.growth").tap()
+        shot("voice-sheet-done")
+        done.tap()
+
+        let saved = scrollToRow(containing: marker)
+        XCTAssertTrue(saved.waitForExistence(timeout: 5), "음성으로 남긴 뿌듯이 홈에 없어요")
+        XCTAssertTrue(saved.label.contains("음성 기록"), "음성 기록 표시가 없어요: \(saved.label)")
+        XCTAssertEqual(try todayCount(), startCount + 1, "음성 기록 뒤 오늘 개수가 1 늘지 않았어요")
+        shot("home-voice-saved")
+
+        // 권한 거부: 설정 앱 안내 + 글로 쓰기 (기록하기 탭에서 연다)
+        app.terminate()
+        app.launchArguments = ["-voicePermission", "denied"]
+        app.launch()
+        tapTab("기록하기")
+        let composeVoice = element("record.voice")
+        XCTAssertTrue(composeVoice.waitForExistence(timeout: 5), "기록하기 탭에 음성 기록 카드가 없어요")
+        composeVoice.tap()
+        XCTAssertTrue(element("voice.permission").waitForExistence(timeout: 5), "권한 거부 안내가 없어요")
+        XCTAssertTrue(element("voice.openSettings").exists, "설정 앱 열기 버튼이 없어요")
+        XCTAssertTrue(element("voice.toText").exists, "글로 쓰기 버튼이 없어요")
+        XCTAssertFalse(element("voice.done").isEnabled, "글이 없는데 완료 버튼이 켜져 있어요")
+        shot("voice-permission-denied")
+        element("voice.cancel").tap()
+        XCTAssertTrue(waitForDisappearance(of: element("voice.permission")), "취소해도 음성 기록 시트가 닫히지 않았어요")
+
+        // 정리: 음성으로 만든 기록 삭제
+        tapTab("홈")
+        let target = scrollToRow(containing: marker)
+        XCTAssertTrue(target.exists)
+        target.press(forDuration: 1.2)
+        let deleteButton = app.buttons["삭제"].firstMatch
+        XCTAssertTrue(deleteButton.waitForExistence(timeout: 5), "삭제 메뉴가 나오지 않았어요")
+        deleteButton.tap()
+        XCTAssertTrue(waitForDisappearance(of: row(containing: marker)), "음성 기록을 지우지 못했어요")
+        XCTAssertEqual(try todayCount(), startCount)
     }
 
     // MARK: - 테마 색상
@@ -328,6 +399,19 @@ final class PraiseFlowUITests: XCTestCase {
         XCTAssertTrue(waitForLabel(bouquetTitle, "\(calendar.component(.year, from: today))년의 나에게 주는 꽃다발", timeout: 5),
                       "연간 꽃다발 제목이 달라요: \(bouquetTitle.label)")
         shot("summary-bouquet-year")
+
+        // 3-5) 올해의 뿌듯 카드 만들기 → 1080×1920 카드 미리보기 + 공유
+        let makeCard = element("summary.shareCard.make")
+        XCTAssertTrue(makeCard.waitForExistence(timeout: 3), "올해의 뿌듯 카드 만들기 버튼이 없어요")
+        scrollTo(makeCard)
+        makeCard.tap()
+        XCTAssertTrue(preview.waitForExistence(timeout: 10), "올해의 뿌듯 카드 미리보기가 없어요")
+        XCTAssertEqual(preview.value as? String, "1080 × 1920 그림", "올해의 뿌듯 카드 크기가 달라요")
+        XCTAssertTrue(preview.label.contains("뿌듯 "), "카드 설명이 이상해요: \(preview.label)")
+        XCTAssertTrue(element("share.link").exists, "공유 버튼이 없어요")
+        shot("year-card-sheet")
+        element("share.close").tap()
+        XCTAssertTrue(makeCard.waitForExistence(timeout: 5), "카드 시트를 닫은 뒤 결산으로 돌아오지 않았어요")
 
         XCTAssertTrue(element("summary.ranking").waitForExistence(timeout: 5), "연간 결산에 랭킹이 없어요")
         shot("chips-summary-year")

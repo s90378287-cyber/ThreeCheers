@@ -4,6 +4,7 @@ import SwiftUI
 struct HomeView: View {
     @Environment(PraiseStore.self) private var store
     @State private var isComposing = false
+    @State private var isRecordingVoice = false
 
     var body: some View {
         NavigationStack {
@@ -21,7 +22,10 @@ struct HomeView: View {
                     // 글을 쓰지 않아도 탭 한 번으로 오늘의 뿌듯을 남긴다.
                     QuickPraiseChipsSection()
 
-                    RecordActionSection(onTextRecord: { isComposing = true })
+                    RecordActionSection(
+                        onTextRecord: { isComposing = true },
+                        onVoiceRecord: { isRecordingVoice = true }
+                    )
 
                     if !store.isPersistent {
                         TCNoticeBanner(
@@ -38,6 +42,10 @@ struct HomeView: View {
                 .padding(.horizontal, TCSpacing.screenHorizontal)
                 .padding(.top, TCSpacing.md)
                 .padding(.bottom, TCSpacing.xl)
+            }
+            .sheet(isPresented: $isRecordingVoice) {
+                VoiceRecordSheet()
+                    .environment(store)
             }
             .tcScreenBackground()
             .toolbar(.hidden, for: .navigationBar)

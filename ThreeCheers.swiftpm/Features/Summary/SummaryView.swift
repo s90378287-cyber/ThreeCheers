@@ -8,8 +8,13 @@ struct SummaryView: View {
     @State private var period: SummaryPeriod = LaunchOptions.initialSummaryPeriod
     /// 0 = 이번 기간, -1 = 바로 앞 기간 …
     @State private var offset = 0
-    /// 「나에게 꽃다발 선물하기」 시트
-    @State private var showsBouquetGift = false
+    /// 꽃다발 선물 / 올해의 뿌듯 카드 시트
+    @State private var shareSheet: ShareSheetKind?
+
+    private enum ShareSheetKind: String, Identifiable {
+        case bouquet, yearCard
+        var id: String { rawValue }
+    }
 
     private var interval: DateInterval? {
         period.interval(offset: offset, calendar: store.calendar)
@@ -38,6 +43,12 @@ struct SummaryView: View {
         if offset > -recentLimit { return true }
         guard let interval, let oldest = store.entries.last?.createdAt else { return false }
         return oldest < interval.start
+    }
+
+    /// 연간에만 「올해의 뿌듯 카드 만들기」
+    private var yearCardAction: (() -> Void)? {
+        guard period == .year else { return nil }
+        return { shareSheet = .yearCard }
     }
 
     /// 정원에 보여 줄 달 (주간·월간: 기간이 시작하는 달, 연간: 가장 많이 핀 달)
@@ -84,7 +95,8 @@ struct SummaryView: View {
                             BouquetCard(
                                 bouquet: bouquet,
                                 title: PraiseBouquet.title(isYear: period == .year, start: interval.start, calendar: store.calendar),
-                                onGift: { showsBouquetGift = true }
+                                onGift: { shareSheet = .bouquet },
+                                onYearCard: yearCardAction
                             )
                         } else {
                             // 한 달 뿌듯 정원: 기록이 없는 달에도 흙·새싹 정원으로 보여 준다.
@@ -117,7 +129,30 @@ struct SummaryView: View {
             }
             .tcScreenBackground()
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showsBouquetGift) { bouquetGiftSheet }
+            .sheet(item: $shareSheet) { kind in
+                switch kind {
+                case .bouquet: bouquetGiftSheet
+                case .yearCard: yearCardSheet
+                }
+            }
+        }
+    }
+
+    /// 올해의 뿌듯 카드 (1080 × 1920) 미리보기 → 사진 저장 / 공유
+    @ViewBuilder
+    private var yearCardSheet: some View {
+        if let interval, let statistics {
+            let card = YearPraiseCard(statistics: statistics)
+            let bouquet = PraiseBouquet(interval: interval, entries: store.entries, calendar: store.calendar)
+            ShareImageSheet(
+                title: "올해의 뿌듯 카드",
+                shareTitle: "\(String(card.year))년 올해의 뿌듯 카드",
+                imageDescription: card.spokenSummary,
+                exportName: "zz-share-year-card-\(ThemeManager.shared.selected.rawValue)",
+                cardSize: YearPraiseCardView.size
+            ) {
+                YearPraiseCardView(card: card, bouquet: bouquet)
+            }
         }
     }
 

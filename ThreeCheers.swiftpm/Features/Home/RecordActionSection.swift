@@ -4,6 +4,7 @@ import SwiftUI
 /// 홈과 기록하기 탭에서 함께 사용한다.
 struct RecordActionSection: View {
     let onTextRecord: () -> Void
+    let onVoiceRecord: () -> Void
 
     var body: some View {
         HStack(spacing: TCSpacing.sm) {
@@ -18,13 +19,11 @@ struct RecordActionSection: View {
 
             TCActionButton(
                 title: "음성 기록",
-                subtitle: FeatureFlags.voiceRecording ? "목소리로 뿌듯함을 남겨요" : "곧 목소리로 남길 수 있어요",
+                subtitle: FeatureFlags.voiceRecording ? "말하면 글자로 바로 적어 드려요" : "곧 목소리로 남길 수 있어요",
                 systemImage: "mic",
                 tone: .secondary,
                 isComingSoon: !FeatureFlags.voiceRecording,
-                action: {
-                    // TODO: VoiceRecordingService 구현 후 녹음 화면으로 이동
-                }
+                action: onVoiceRecord
             )
             .accessibilityIdentifier("record.voice")
         }

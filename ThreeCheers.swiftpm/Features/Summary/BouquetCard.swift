@@ -8,6 +8,8 @@ struct BouquetCard: View {
     let bouquet: PraiseBouquet
     let title: String
     let onGift: () -> Void
+    /// 연간이면 「올해의 뿌듯 카드 만들기」 (기록이 없어도 빈 카드를 만들 수 있다)
+    var onYearCard: (() -> Void)? = nil
 
     private var recordedBunches: [PraiseBouquet.Bunch] { bouquet.bunches.filter { $0.count > 0 } }
 
@@ -53,6 +55,26 @@ struct BouquetCard: View {
                     .buttonStyle(TCPrimaryButtonStyle())
                     .accessibilityHint("꽃다발 카드를 만들어 사진에 저장하거나 공유해요")
                     .accessibilityIdentifier("summary.bouquet.gift")
+                }
+
+                if let onYearCard {
+                    Button(action: onYearCard) {
+                        Label("올해의 뿌듯 카드 만들기", systemImage: "rectangle.portrait.on.rectangle.portrait")
+                            .font(TCFont.headline)
+                            .foregroundStyle(TCColor.accent)
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .background(
+                                RoundedRectangle(cornerRadius: TCRadius.button, style: .continuous)
+                                    .fill(TCColor.accentSoft)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: TCRadius.button, style: .continuous)
+                                    .stroke(TCColor.accentBorder, lineWidth: 1.5)
+                            )
+                    }
+                    .buttonStyle(TCPressableStyle())
+                    .accessibilityHint("올해의 기록을 세로 카드(1080×1920)로 만들어 저장하거나 공유해요")
+                    .accessibilityIdentifier("summary.shareCard.make")
                 }
             }
         }

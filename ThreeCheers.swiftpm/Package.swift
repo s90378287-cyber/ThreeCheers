@@ -34,11 +34,12 @@ let package = Package(
                 .portrait
             ],
             capabilities: [
+                // 음성 기록: 말하면 실시간으로 글자로 받아쓴다 (녹음 파일은 남기지 않음)
+                .microphone(purposeString: "말로 뿌듯을 기록하려면 마이크 권한이 필요해요. 녹음 소리는 저장하지 않아요."),
+                .speechRecognition(purposeString: "말한 내용을 글자로 받아쓰려면 음성 인식 권한이 필요해요."),
                 // 꽃다발·올해의 뿌듯 카드를 사진 앱에 저장
                 .photoLibraryAdd(purposeString: "뿌듯 카드를 사진 앱에 저장하려면 사진 추가 권한이 필요해요.")
             ]
-            // 음성 기록을 구현할 때 Swift Playgrounds 의 앱 설정 > 기능(Capabilities)에서
-            // 마이크·음성 인식 권한을 추가한다. (손으로 쓰지 말고 앱 설정 화면을 쓰면 정확한 형식으로 들어간다)
         )
     ],
     targets: [

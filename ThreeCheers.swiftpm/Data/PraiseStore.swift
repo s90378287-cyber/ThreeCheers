@@ -89,14 +89,15 @@ final class PraiseStore {
 
     /// 새 칭찬을 저장한다. 성공하면 true.
     @discardableResult
-    func add(content: String, category: PraiseCategory?, source: EntrySource = .text) -> Bool {
+    func add(content: String, category: PraiseCategory?, source: EntrySource = .text, transcript: String? = nil) -> Bool {
         let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return false }
 
         let entry = PraiseEntry(
             content: String(trimmed.prefix(PraiseEntry.maxContentLength)),
             category: category,
-            source: source
+            source: source,
+            transcript: transcript
         )
         do {
             try repository.insert(entry)
