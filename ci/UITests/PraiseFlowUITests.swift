@@ -53,7 +53,7 @@ final class PraiseFlowUITests: XCTestCase {
 
         // 5) 캘린더: 오늘 날짜에 기록 표시 + 오늘 목록에 칭찬
         tapTab("캘린더")
-        let markedDay = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "칭찬 있음")).firstMatch
+        let markedDay = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "뿌듯 기록 있음")).firstMatch
         XCTAssertTrue(markedDay.waitForExistence(timeout: 5), "캘린더에 기록한 날 표시가 없어요")
         XCTAssertTrue(row(containing: token).exists, "캘린더의 오늘 목록에 칭찬이 없어요")
         shot("calendar")
@@ -99,7 +99,7 @@ final class PraiseFlowUITests: XCTestCase {
             .firstMatch
     }
 
-    /// "오늘의 칭찬 N개" 에서 N 을 읽는다.
+    /// "오늘의 뿌듯 N개" 에서 N 을 읽는다.
     private func todayCount() throws -> Int {
         let card = element("home.todayCount")
         XCTAssertTrue(card.waitForExistence(timeout: 10), "홈의 오늘의 칭찬 카드가 없어요")

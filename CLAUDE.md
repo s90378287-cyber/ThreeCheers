@@ -1,10 +1,10 @@
-# CLAUDE.md — ThreeCheers (앱 이름: 칭찬노트)
+# CLAUDE.md — ThreeCheers (앱 이름: 뿌듯)
 
 > 이 파일은 초안이다. 별도로 작성한 "마스터 지침"이 있으면 이 내용을 그것으로 교체하거나 합친다.
 
 ## 프로젝트 개요
-- 프로젝트명: **ThreeCheers** / 앱 표시 이름: **칭찬노트**
-- 하루의 나를 칭찬하는 기록을 남기는 iOS 네이티브 앱 (SwiftUI)
+- 프로젝트명: **ThreeCheers** / 앱 표시 이름: **뿌듯**
+- 하루의 뿌듯을 남기는 기록 iOS 네이티브 앱 (SwiftUI)
 - 최소 지원: iOS 17 (SwiftData, Observation 사용)
 - 저장: SwiftData 로 기기에 저장 (iCloud 동기화는 아직 끔). 열지 못하면 메모리 저장으로 대신 실행하고 "임시 저장" 안내를 보여 준다.
 - `PraiseRecord` 속성 이름·타입 변경은 기존 사용자 데이터에 영향 → 바꾸기 전에 VersionedSchema 마이그레이션 계획을 세운다.

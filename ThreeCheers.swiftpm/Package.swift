@@ -1,6 +1,6 @@
 // swift-tools-version: 5.9
 
-// 칭찬노트 (ThreeCheers) — Swift Playgrounds 앱 패키지
+// 뿌듯 (ThreeCheers) — Swift Playgrounds 앱 패키지
 //
 // - iPad: 파일 앱에서 ThreeCheers.swiftpm 을 Swift Playgrounds 로 연다.
 // - Mac: 같은 폴더를 Xcode 로 연다.
@@ -19,7 +19,7 @@ let package = Package(
     ],
     products: [
         .iOSApplication(
-            name: "칭찬노트",
+            name: "뿌듯",
             targets: ["AppModule"],
             bundleIdentifier: "com.threecheers.app",
             displayVersion: "0.1.0",

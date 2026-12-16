@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 홈 화면: 오늘의 칭찬 요약과 기록 시작 버튼, 오늘 작성한 목록.
+/// 홈 화면: 오늘의 뿌듯 요약과 기록 시작 버튼, 오늘 작성한 목록.
 struct HomeView: View {
     @Environment(PraiseStore.self) private var store
     @State private var isComposing = false

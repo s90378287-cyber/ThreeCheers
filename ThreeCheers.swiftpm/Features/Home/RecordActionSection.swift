@@ -9,7 +9,7 @@ struct RecordActionSection: View {
         HStack(spacing: TCSpacing.sm) {
             TCActionButton(
                 title: "텍스트 기록",
-                subtitle: "글로 오늘의 나를 칭찬해요",
+                subtitle: "글로 오늘의 뿌듯함을 남겨요",
                 systemImage: "square.and.pencil",
                 tone: .lavender,
                 action: onTextRecord
@@ -18,7 +18,7 @@ struct RecordActionSection: View {
 
             TCActionButton(
                 title: "음성 기록",
-                subtitle: FeatureFlags.voiceRecording ? "목소리로 칭찬을 남겨요" : "곧 목소리로 남길 수 있어요",
+                subtitle: FeatureFlags.voiceRecording ? "목소리로 뿌듯함을 남겨요" : "곧 목소리로 남길 수 있어요",
                 systemImage: "mic",
                 tone: .peach,
                 isComingSoon: !FeatureFlags.voiceRecording,

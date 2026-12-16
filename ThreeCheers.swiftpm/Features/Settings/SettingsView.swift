@@ -15,7 +15,7 @@ struct SettingsView: View {
     private var appName: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
             ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
-            ?? "칭찬노트"
+            ?? "뿌듯"
     }
 
     var body: some View {

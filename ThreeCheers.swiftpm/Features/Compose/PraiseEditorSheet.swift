@@ -26,7 +26,7 @@ struct PraiseEditorSheet: View {
                 .padding(.top, TCSpacing.md)
             }
             .tcScreenBackground()
-            .navigationTitle("오늘의 칭찬")
+            .navigationTitle("오늘의 뿌듯")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -34,7 +34,7 @@ struct PraiseEditorSheet: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                Button("칭찬 저장하기", action: save)
+                Button("뿌듯 저장하기", action: save)
                     .buttonStyle(TCPrimaryButtonStyle())
                     .disabled(!canSave)
                     .accessibilityIdentifier("editor.save")
@@ -52,13 +52,13 @@ struct PraiseEditorSheet: View {
 
     private var editor: some View {
         VStack(alignment: .leading, spacing: TCSpacing.xs) {
-            Text("오늘 어떤 나를 칭찬하고 싶나요?")
+            Text("오늘 어떤 순간이 나를 뿌듯하게 했나요?")
                 .font(TCFont.title)
                 .foregroundStyle(TCColor.ink)
 
             ZStack(alignment: .topLeading) {
                 if content.isEmpty {
-                    Text("예: 피곤했지만 끝까지 해낸 나, 칭찬해")
+                    Text("예: 피곤했지만 끝까지 해낸 나, 참 뿌듯해")
                         .font(TCFont.body)
                         .foregroundStyle(TCColor.inkDisabled)
                         .padding(.horizontal, 5)
@@ -72,7 +72,7 @@ struct PraiseEditorSheet: View {
                     .scrollContentBackground(.hidden)
                     .focused($isEditorFocused)
                     .frame(minHeight: 160)
-                    .accessibilityLabel("칭찬 내용")
+                    .accessibilityLabel("뿌듯 기록 내용")
                     .accessibilityIdentifier("editor.text")
                     .onChange(of: content) { _, newValue in
                         if newValue.count > PraiseEntry.maxContentLength {

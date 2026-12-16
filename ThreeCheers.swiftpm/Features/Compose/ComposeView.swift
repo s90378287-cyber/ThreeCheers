@@ -14,10 +14,10 @@ struct ComposeView: View {
                             .font(TCFont.eyebrow)
                             .tracking(TCFont.eyebrowTracking)
                             .foregroundStyle(TCColor.lavenderDeep)
-                        Text("칭찬 기록하기")
+                        Text("뿌듯 기록하기")
                             .font(TCFont.display)
                             .foregroundStyle(TCColor.ink)
-                        Text("편한 방식으로 오늘의 나를 칭찬해 주세요.")
+                        Text("편한 방식으로 오늘의 뿌듯을 남겨 주세요.")
                             .font(TCFont.body)
                             .foregroundStyle(TCColor.inkSecondary)
                     }
@@ -26,7 +26,7 @@ struct ComposeView: View {
 
                     TCCard {
                         VStack(alignment: .leading, spacing: TCSpacing.xs) {
-                            Text("칭찬이 어려울 땐")
+                            Text("뿌듯함이 잘 안 떠오를 땐")
                                 .font(TCFont.headline)
                                 .foregroundStyle(TCColor.ink)
                             ForEach(Self.prompts, id: \.self) { prompt in
@@ -37,7 +37,7 @@ struct ComposeView: View {
                         }
                     }
 
-                    Text("오늘 \(store.todayEntries.count)개의 칭찬을 남겼어요.")
+                    Text("오늘 \(store.todayEntries.count)개의 뿌듯을 남겼어요.")
                         .font(TCFont.callout)
                         .foregroundStyle(TCColor.inkSecondary)
                         .frame(maxWidth: .infinity)

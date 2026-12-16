@@ -12,7 +12,7 @@ struct TodayCountCard: View {
         TCCard(background: TCColor.lavenderSoft) {
             HStack(alignment: .center, spacing: TCSpacing.md) {
                 VStack(alignment: .leading, spacing: TCSpacing.xxs) {
-                    Text("오늘의 칭찬")
+                    Text("오늘의 뿌듯")
                         .font(TCFont.callout)
                         .foregroundStyle(TCColor.inkSecondary)
                     HStack(alignment: .firstTextBaseline, spacing: TCSpacing.xxs) {
@@ -37,7 +37,7 @@ struct TodayCountCard: View {
         }
         .animation(.snappy, value: count)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("오늘의 칭찬 \(count)개")
+        .accessibilityLabel("오늘의 뿌듯 \(count)개")
         .accessibilityIdentifier("home.todayCount")
     }
 }

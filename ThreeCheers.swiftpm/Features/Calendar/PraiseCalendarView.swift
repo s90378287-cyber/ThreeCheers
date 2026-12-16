@@ -17,7 +17,7 @@ struct PraiseCalendarView: View {
                             .font(TCFont.eyebrow)
                             .tracking(TCFont.eyebrowTracking)
                             .foregroundStyle(TCColor.lavenderDeep)
-                        Text("칭찬 캘린더")
+                        Text("뿌듯 캘린더")
                             .font(TCFont.display)
                             .foregroundStyle(TCColor.ink)
                     }
@@ -112,7 +112,7 @@ struct PraiseCalendarView: View {
                     TCEmptyState(
                         systemImage: "calendar",
                         title: "이날은 기록이 없어요",
-                        message: "칭찬을 남긴 날에는 날짜 아래에 점이 표시돼요."
+                        message: "뿌듯을 남긴 날에는 날짜 아래에 점이 표시돼요."
                     )
                 }
             } else {
@@ -161,7 +161,7 @@ private struct DayCell: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(dayNumber)일\(isToday ? ", 오늘" : "")\(hasEntries ? ", 칭찬 있음" : "")")
+        .accessibilityLabel("\(dayNumber)일\(isToday ? ", 오늘" : "")\(hasEntries ? ", 뿌듯 기록 있음" : "")")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

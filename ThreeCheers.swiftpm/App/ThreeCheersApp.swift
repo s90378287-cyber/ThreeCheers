@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 칭찬노트 앱 진입점.
+/// 뿌듯 앱 진입점.
 @main
 struct ThreeCheersApp: App {
     /// 기본은 SwiftData(기기에 저장). 열지 못하면 임시 저장으로 대신 실행한다.

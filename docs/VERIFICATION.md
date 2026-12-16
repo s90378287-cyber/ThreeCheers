@@ -6,7 +6,7 @@
 ## 현재 상태 요약 (2026-12-16)
 - 개발 환경: Mac 없음. Windows·클라우드(Claude Code) → GitHub → iPad Swift Playgrounds → TestFlight → iPhone
 - 컴파일: ✅ GitHub Actions 에서 시뮬레이터용 빌드 성공 (아래 2번). 기기 실행은 아직 미확인
-- 이름·제목 폰트: 앱 이름 **칭찬노트**, 화면 제목은 **나눔스퀘어라운드 ExtraBold**(섹션 제목 Bold) — 2026-12-16 커밋 a16f996 에서 CI 로 확인 (아래 2번)
+- 이름·제목 폰트: 앱 이름 **뿌듯**, 화면 제목은 **나눔스퀘어라운드 ExtraBold**(섹션 제목 Bold) — 홈 제목 "오늘의 뿌듯" (아래 2번)
 - 실행 확인: 없음
 
 ## 1. Windows / 클라우드

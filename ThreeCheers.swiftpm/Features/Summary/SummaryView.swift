@@ -26,7 +26,7 @@ struct SummaryView: View {
                             .font(TCFont.eyebrow)
                             .tracking(TCFont.eyebrowTracking)
                             .foregroundStyle(TCColor.lavenderDeep)
-                        Text("나의 칭찬 결산")
+                        Text("나의 뿌듯 결산")
                             .font(TCFont.display)
                             .foregroundStyle(TCColor.ink)
                     }
@@ -41,7 +41,7 @@ struct SummaryView: View {
                             TCEmptyState(
                                 systemImage: "chart.bar",
                                 title: "\(period.title) 기록이 아직 없어요",
-                                message: "칭찬을 남기면 여기에서 모아 볼 수 있어요."
+                                message: "뿌듯을 남기면 여기에서 모아 볼 수 있어요."
                             )
                         }
                     } else {
@@ -62,7 +62,7 @@ struct SummaryView: View {
         let recordedDays = Set(entries.map { store.calendar.startOfDay(for: $0.createdAt) }).count
 
         return HStack(spacing: TCSpacing.sm) {
-            StatTile(title: "칭찬 수", value: entries.count, unit: "개", tone: TCColor.lavenderSoft)
+            StatTile(title: "뿌듯 수", value: entries.count, unit: "개", tone: TCColor.lavenderSoft)
             StatTile(title: "기록한 날", value: recordedDays, unit: "일", tone: TCColor.peachSoft)
         }
     }

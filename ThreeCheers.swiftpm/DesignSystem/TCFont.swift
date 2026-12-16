@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 칭찬노트 타이포그래피 토큰.
+/// 뿌듯 타이포그래피 토큰.
 /// 제목에는 앱에 함께 넣은 둥근 고딕(나눔스퀘어라운드)을 쓴다.
 /// 모두 Dynamic Type 텍스트 스타일 기반이라 사용자의 글자 크기 설정을 따른다.
 enum TCFont {
@@ -12,7 +12,7 @@ enum TCFont {
         static let roundedBold = "NanumSquareRoundB"
     }
 
-    /// "TODAY'S PRAISE" 같은 작은 영문 레이블. `.tracking(TCFont.eyebrowTracking)` 과 함께 쓴다.
+    /// "TODAY" 같은 작은 영문 레이블. `.tracking(TCFont.eyebrowTracking)` 과 함께 쓴다.
     static let eyebrow = Font.system(.caption, design: .default, weight: .semibold)
     static let eyebrowTracking: CGFloat = 2
 

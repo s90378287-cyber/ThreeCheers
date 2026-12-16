@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>칭찬노트 디자인 미리보기</title>
-<meta name="claude:search" content="칭찬노트(ThreeCheers) iOS 앱의 화면을 브라우저에서 살펴보는 디자인 미리보기예요. 아이폰 모양 프레임 안에서 홈, 캘린더, 기록하기, 결산, 설정 탭을 오가고 텍스트 칭찬을 임시로 남겨 볼 수 있어요. 크림색 배경에 라벤더와 피치 포인트 컬러, 둥근 카드로 꾸민 앱 목업이에요.">
+<title>뿌듯 디자인 미리보기</title>
+<meta name="claude:search" content="뿌듯(ThreeCheers) iOS 앱의 화면을 브라우저에서 살펴보는 디자인 미리보기예요. 아이폰 모양 프레임 안에서 홈, 캘린더, 기록하기, 결산, 설정 탭을 오가고 텍스트로 뿌듯을 임시로 남겨 볼 수 있어요. 크림색 배경에 라벤더와 피치 포인트 컬러, 둥근 카드로 꾸민 앱 목업이에요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
 <!-- 앱과 같은 제목용 둥근 고딕(나눔스퀘어라운드) -->
@@ -94,8 +94,8 @@ textarea:focus{outline:none;border-color:var(--lav)}
 <body>
 <div class="wrap">
   <section class="intro">
-    <h1>칭찬노트 화면 미리보기</h1>
-    <p>ThreeCheers 앱의 SwiftUI 코드와 같은 색상·구성으로 만든 브라우저 목업이에요. 오른쪽 화면에서 탭을 오가고, 텍스트 칭찬을 남겨 보세요.</p>
+    <h1>뿌듯 화면 미리보기</h1>
+    <p>ThreeCheers 앱의 SwiftUI 코드와 같은 색상·구성으로 만든 브라우저 목업이에요. 오른쪽 화면에서 탭을 오가고, 텍스트로 뿌듯을 남겨 보세요.</p>
     <ul>
       <li>처음에는 기록이 비어 있어요. 가짜 기록은 넣지 않았어요.</li>
       <li>음성 기록, iCloud 동기화, 위젯, 알림은 "준비 중"으로 비활성 상태예요.</li>
@@ -104,17 +104,17 @@ textarea:focus{outline:none;border-color:var(--lav)}
     <span class="note">디자인 확인용이에요. 실제 SwiftUI 실행이나 iOS 빌드가 아니에요.</span>
   </section>
 
-  <div class="phone" aria-label="칭찬노트 앱 화면 미리보기">
+  <div class="phone" aria-label="뿌듯 앱 화면 미리보기">
     <div class="status"></div>
     <main class="screen" id="screen"></main>
     <nav class="tabbar" id="tabbar" role="tablist"></nav>
-    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="오늘의 칭찬 작성">
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="오늘의 뿌듯 작성">
       <div class="panel">
-        <div class="phead"><button id="cancel">취소</button><span>오늘의 칭찬</span><span></span></div>
+        <div class="phead"><button id="cancel">취소</button><span>오늘의 뿌듯</span><span></span></div>
         <div class="pbody">
           <div>
-            <p class="title" style="margin-bottom:8px">오늘 어떤 나를 칭찬하고 싶나요?</p>
-            <textarea id="text" maxlength="500" placeholder="예: 피곤했지만 끝까지 해낸 나, 칭찬해" aria-label="칭찬 내용"></textarea>
+            <p class="title" style="margin-bottom:8px">오늘 어떤 순간이 나를 뿌듯하게 했나요?</p>
+            <textarea id="text" maxlength="500" placeholder="예: 피곤했지만 끝까지 해낸 나, 참 뿌듯해" aria-label="뿌듯 기록 내용"></textarea>
             <div class="cap subtle" style="text-align:right" id="countText">0 / 500</div>
           </div>
           <div>
@@ -122,7 +122,7 @@ textarea:focus{outline:none;border-color:var(--lav)}
             <div class="chips" id="chips"></div>
           </div>
         </div>
-        <button class="save" id="save" disabled>칭찬 저장하기</button>
+        <button class="save" id="save" disabled>뿌듯 저장하기</button>
       </div>
     </div>
   </div>
@@ -149,46 +149,46 @@ const on=d=>entries.filter(e=>same(e.at,d));
 const empty=(icon,t,m)=>`<div class="card"><div class="empty"><div class="big">${icon}</div><b>${t}</b><div class="subtle cap">${m}</div></div></div>`;
 const rowHTML=(e,del)=>`<div class="card"><div class="row">${e.cat?`<span class="chip">${esc(catLabel[e.cat])}</span>`:""}<span class="sp"></span><span class="cap subtle">✎ ${fmtTime(e.at)}</span>${del?`<button class="del" data-del="${e.id}" aria-label="삭제">삭제</button>`:""}</div><div style="margin-top:8px;white-space:pre-wrap">${esc(e.text)}</div></div>`;
 const actions=`<div class="actions">
- <button class="act" data-open><div class="row"><span class="ico">✎</span></div><b>텍스트 기록</b><span class="cap subtle">글로 오늘의 나를 칭찬해요</span></button>
+ <button class="act" data-open><div class="row"><span class="ico">✎</span></div><b>텍스트 기록</b><span class="cap subtle">글로 오늘의 뿌듯함을 남겨요</span></button>
  <button class="act peach" disabled aria-label="음성 기록, 준비 중"><div class="row"><span class="ico">🎙</span><span class="sp"></span><span class="badge">준비 중</span></div><b>음성 기록</b><span class="cap subtle">곧 목소리로 남길 수 있어요</span></button></div>`;
 const head=(eb,t)=>`<div><div class="eyebrow">${eb}</div><h2 class="display">${t}</h2></div>`;
 
 const views={
  home(){const today=on(new Date());return `<div class="stack">
-  <div><div class="row"><span class="eyebrow">TODAY'S PRAISE</span><span class="sp"></span><span class="date">${fmtDay(new Date())}</span></div>
-  <h2 class="display">오늘의 나를 칭찬해</h2><div class="subtle">오늘은 어떤 나를 칭찬해 줄까요?</div></div>
-  <div class="card lav row"><div><div class="subtle" style="font-size:15px">오늘의 칭찬</div><div class="row" style="align-items:baseline;gap:4px"><span class="num">${today.length}</span><b>개</b></div>
+  <div><div class="row"><span class="eyebrow">TODAY</span><span class="sp"></span><span class="date">${fmtDay(new Date())}</span></div>
+  <h2 class="display">오늘의 뿌듯</h2><div class="subtle">작은 일도 좋아요, 오늘 나를 뿌듯하게 한 순간을 남겨 보세요.</div></div>
+  <div class="card lav row"><div><div class="subtle" style="font-size:15px">오늘의 뿌듯</div><div class="row" style="align-items:baseline;gap:4px"><span class="num">${today.length}</span><b>개</b></div>
   <div class="cap subtle">${today.length?"오늘도 나를 잘 돌보고 있어요.":"아직 기록이 없어요. 작은 일도 좋아요."}</div></div><span class="sp"></span><span style="font-size:34px;color:var(--lav)">✦</span></div>
   ${actions}
-  <div class="row"><p class="title">오늘 남긴 칭찬</p></div>
-  ${today.length?`<div class="list">${today.map(e=>rowHTML(e,true)).join("")}</div>`:empty("✦","아직 오늘의 칭찬이 없어요","물 한 잔 챙겨 마신 것도 칭찬받을 일이에요.<br>첫 칭찬을 남겨 보세요.")}</div>`},
+  <div class="row"><p class="title">오늘 남긴 뿌듯</p></div>
+  ${today.length?`<div class="list">${today.map(e=>rowHTML(e,true)).join("")}</div>`:empty("✦","아직 오늘의 뿌듯 기록이 없어요","물 한 잔 챙겨 마신 것도 뿌듯한 일이에요.<br>첫 뿌듯함을 남겨 보세요.")}</div>`},
  calendar(){const y=month.getFullYear(),m=month.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
   const cells=Array(first).fill(null).concat(Array.from({length:n},(_,i)=>new Date(y,m,i+1)));
   const sel=on(selDate);
-  return `<div class="stack">${head("CALENDAR","칭찬 캘린더")}
+  return `<div class="stack">${head("CALENDAR","뿌듯 캘린더")}
   <div class="card"><div class="row"><button class="navbtn" data-month="-1" aria-label="이전 달">‹</button><span class="sp"></span><p class="title">${y}년 ${m+1}월</p><span class="sp"></span><button class="navbtn" data-month="1" aria-label="다음 달">›</button></div>
   <div class="grid7 cap subtle" style="margin:8px 0">${"일월화수목금토".split("").map(d=>`<b>${d}</b>`).join("")}</div>
   <div class="grid7">${cells.map(d=>d?`<button class="day${same(d,new Date())?" today":""}${same(d,selDate)?" sel":""}${on(d).length?" has":""}" data-day="${d.getDate()}"><span>${d.getDate()}</span><i></i></button>`:"<span></span>").join("")}</div></div>
   <p class="title">${fmtDay(selDate)}</p>
-  ${sel.length?`<div class="list">${sel.map(e=>rowHTML(e)).join("")}</div>`:empty("▦","이날은 기록이 없어요","칭찬을 남긴 날에는 날짜 아래에 점이 표시돼요.")}</div>`},
- compose(){return `<div class="stack"><div><div class="eyebrow">RECORD</div><h2 class="display">칭찬 기록하기</h2><div class="subtle">편한 방식으로 오늘의 나를 칭찬해 주세요.</div></div>
+  ${sel.length?`<div class="list">${sel.map(e=>rowHTML(e)).join("")}</div>`:empty("▦","이날은 기록이 없어요","뿌듯을 남긴 날에는 날짜 아래에 점이 표시돼요.")}</div>`},
+ compose(){return `<div class="stack"><div><div class="eyebrow">RECORD</div><h2 class="display">뿌듯 기록하기</h2><div class="subtle">편한 방식으로 오늘의 뿌듯을 남겨 주세요.</div></div>
   ${actions}
-  <div class="card"><b>칭찬이 어려울 땐</b>${["오늘 미루지 않고 해낸 일이 있나요?","누군가에게 친절했던 순간은요?","힘들었지만 버텨 낸 나에게 한마디 해 주세요."].map(p=>`<div class="subtle" style="font-size:15px;margin-top:6px">💡 ${p}</div>`).join("")}</div>
-  <div class="subtle" style="text-align:center;font-size:15px">오늘 ${on(new Date()).length}개의 칭찬을 남겼어요.</div></div>`},
+  <div class="card"><b>뿌듯함이 잘 안 떠오를 땐</b>${["오늘 미루지 않고 해낸 일이 있나요?","누군가에게 친절했던 순간은요?","힘들었지만 버텨 낸 나에게 한마디 해 주세요."].map(p=>`<div class="subtle" style="font-size:15px;margin-top:6px">💡 ${p}</div>`).join("")}</div>
+  <div class="subtle" style="text-align:center;font-size:15px">오늘 ${on(new Date()).length}개의 뿌듯을 남겼어요.</div></div>`},
  summary(){const now=new Date(),start=period=="week"?new Date(now.getFullYear(),now.getMonth(),now.getDate()-now.getDay()):new Date(now.getFullYear(),now.getMonth(),1);
   const end=period=="week"?new Date(start.getFullYear(),start.getMonth(),start.getDate()+7):new Date(now.getFullYear(),now.getMonth()+1,1);
   const list=entries.filter(e=>e.at>=start&&e.at<end),label=period=="week"?"이번 주":"이번 달";
   const days=new Set(list.map(e=>e.at.toDateString())).size;
   const counts=cats.map(c=>[c[1],list.filter(e=>e.cat==c[0]).length]).concat([["미분류",list.filter(e=>!e.cat).length]]).filter(r=>r[1]).sort((a,b)=>b[1]-a[1]);
   const max=Math.max(1,...counts.map(r=>r[1]));
-  return `<div class="stack">${head("SUMMARY","나의 칭찬 결산")}
+  return `<div class="stack">${head("SUMMARY","나의 뿌듯 결산")}
   <div class="seg"><button data-period="week" aria-pressed="${period=="week"}">이번 주</button><button data-period="month" aria-pressed="${period=="month"}">이번 달</button></div>
-  ${list.length?`<div class="actions"><div class="card lav"><div class="subtle">칭찬 수</div><span class="num" style="color:var(--ink)">${list.length}</span> <b class="subtle">개</b></div><div class="card peach"><div class="subtle">기록한 날</div><span class="num" style="color:var(--ink)">${days}</span> <b class="subtle">일</b></div></div>
+  ${list.length?`<div class="actions"><div class="card lav"><div class="subtle">뿌듯 수</div><span class="num" style="color:var(--ink)">${list.length}</span> <b class="subtle">개</b></div><div class="card peach"><div class="subtle">기록한 날</div><span class="num" style="color:var(--ink)">${days}</span> <b class="subtle">일</b></div></div>
   <div class="card"><p class="title" style="margin-bottom:12px">카테고리별</p><div class="bars">${counts.map(r=>`<div class="bar"><span>${r[0]}</span><div style="width:${Math.max(4,r[1]/max*100)}%"></div><b class="subtle" style="text-align:right">${r[1]}</b></div>`).join("")}</div></div>`
-  :empty("▮",`${label} 기록이 아직 없어요`,"칭찬을 남기면 여기에서 모아 볼 수 있어요.")}</div>`},
+  :empty("▮",`${label} 기록이 아직 없어요`,"뿌듯을 남기면 여기에서 모아 볼 수 있어요.")}</div>`},
  settings(){const row=(t,i)=>`<div><span>${i}</span><span class="subtle">${t}</span><span class="sp"></span><span class="badge">준비 중</span></div>`;
   return `<div class="stack"><h2 class="display">설정</h2>
-  <div><p class="ghead">앱 정보</p><div class="form"><div>앱 이름<span class="sp"></span><span class="subtle">칭찬노트</span></div><div>버전<span class="sp"></span><span class="subtle">0.1.0 (1)</span></div></div></div>
+  <div><p class="ghead">앱 정보</p><div class="form"><div>앱 이름<span class="sp"></span><span class="subtle">뿌듯</span></div><div>버전<span class="sp"></span><span class="subtle">0.1.0 (1)</span></div></div></div>
   <div><p class="ghead">데이터</p><div class="form"><div>저장 방식<span class="sp"></span><span class="subtle">기기에 저장</span></div></div></div>
   <div><p class="ghead">기능</p><div class="form">${row("iCloud 동기화","☁")}${row("기록 알림","🔔")}${row("홈 화면 위젯","▦")}${row("음성 기록","🎙")}</div></div></div>`}
 };

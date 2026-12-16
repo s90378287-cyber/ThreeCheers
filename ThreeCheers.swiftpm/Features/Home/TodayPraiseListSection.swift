@@ -8,7 +8,7 @@ struct TodayPraiseListSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: TCSpacing.sm) {
             HStack {
-                Text("오늘 남긴 칭찬")
+                Text("오늘 남긴 뿌듯")
                     .font(TCFont.title)
                     .foregroundStyle(TCColor.ink)
                 Spacer()
@@ -23,8 +23,8 @@ struct TodayPraiseListSection: View {
                 TCCard {
                     TCEmptyState(
                         systemImage: "sparkles",
-                        title: "아직 오늘의 칭찬이 없어요",
-                        message: "물 한 잔 챙겨 마신 것도 칭찬받을 일이에요.\n첫 칭찬을 남겨 보세요."
+                        title: "아직 오늘의 뿌듯 기록이 없어요",
+                        message: "물 한 잔 챙겨 마신 것도 뿌듯한 일이에요.\n첫 뿌듯함을 남겨 보세요."
                     )
                 }
             } else {

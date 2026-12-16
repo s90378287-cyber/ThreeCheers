@@ -1,6 +1,6 @@
-# ThreeCheers — 칭찬노트
+# ThreeCheers — 뿌듯
 
-오늘의 나를 칭찬하는 기록 앱 (iOS, SwiftUI)
+오늘의 뿌듯을 남기는 기록 앱 (iOS, SwiftUI)
 
 > ⚠️ 현재 상태: 코드 작성 단계. 실행·컴파일 결과는 [docs/VERIFICATION.md](docs/VERIFICATION.md) 에 기록합니다.
 
@@ -35,11 +35,11 @@ Apple 개발자 프로그램 가입이 필요합니다 (연 $99).
 1. Swift Playgrounds → 앱 설정에서 팀(개발자 계정)을 선택하고 번들 ID 를 확인합니다.
 2. **App Store Connect 에 업로드**를 누릅니다.
 3. App Store Connect 웹사이트에서 TestFlight 테스터로 본인을 추가합니다.
-4. iPhone 에 **TestFlight** 앱을 설치하고 칭찬노트을 설치합니다.
+4. iPhone 에 **TestFlight** 앱을 설치하고 뿌듯을 설치합니다.
 
 ## 지금 들어 있는 것
 - 하단 5개 탭: 홈 · 캘린더 · 기록하기 · 결산 · 설정
-- 텍스트 칭찬 작성 (카테고리 선택), 오늘 목록·개수, 길게 눌러 삭제
+- 뿌듯 기록 작성 (카테고리 선택), 오늘 목록·개수, 길게 눌러 삭제
 - 캘린더에 기록한 날 표시, 결산(이번 주/이번 달)
 - 공통 디자인 시스템 (`ThreeCheers.swiftpm/DesignSystem`)
 - **제목 둥근 고딕**: 나눔스퀘어라운드 ExtraBold(화면 제목)·Bold(섹션 제목)를 앱에 넣어 실행할 때 등록합니다. 폰트 파일 `ThreeCheers.swiftpm/Resources`, 라이선스 `docs/fonts/NanumSquareRound-OFL.txt` (OFL 1.1).
