@@ -27,6 +27,7 @@
 | SwiftData 저장 자체 점검 (저장 → 다시 열기 → 읽기 → 수정 → 삭제) | ✅ | 2026-12-16, iOS 26.2 시뮬레이터, 커밋 f9c77b4. `SELFTEST PASS`. 점검용 임시 저장 파일 사용 (실제 기록 아님). 매 push 마다 자동 실행 |
 | 제목 둥근 고딕(나눔스퀘어라운드) 반영 | ✅ | 2026-12-16, 커밋 a16f996. `** BUILD SUCCEEDED **`(Swift 84개 컴파일), 앱 번들에 `NanumSquareRoundEB.ttf`·`NanumSquareRoundB.ttf` 포함. 실행 로그 `[font] files found: 2` / `NanumSquareRoundEB registered` / `NanumSquareRoundB registered`. 홈 제목 "오늘의 나를 칭찬해"가 둥근 고딕 ExtraBold 로 렌더링(제목 잉크 폭 780px, 이전 741px / 글자 끝이 둥근 형태). https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49773441615 |
 | 앱 이름 칭찬노트 | ✅ | 2026-12-16, 같은 실행. `칭찬노트.app` 생성, 설정 화면 '앱 이름 칭찬노트' 표시 |
+| 앱 이름 **뿌듯** · 새 문구 반영 | ✅ | 2026-12-16, 커밋 0b86461. `** BUILD SUCCEEDED **`, `뿌듯.app` 생성, 홈 제목 "오늘의 뿌듯"과 카드·빈 상태 문구가 나눔스퀘어라운드로 렌더링, 설정 화면 '앱 이름 뿌듯', UI 테스트 통과(45.6초). https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49775744591 |
 | 6개 화면 캡처 + 자동 사용 테스트 | ✅ | 2026-12-16, 같은 실행. `testWriteRelaunchViewAndDeletePraise` 통과(45.5초). 스크린샷: https://github.com/s90378287-cyber/ThreeCheers/tree/screenshots |
 
 ## 3. iPad Swift Playgrounds
