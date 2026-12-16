@@ -20,12 +20,13 @@
 | 항목 | 상태 | 비고 |
 |---|---|---|
 | `ThreeCheers.swiftpm` 시뮬레이터용 빌드 (서명 없음) | ✅ | 2026-12-16, Xcode 16.4 / macOS 15 러너, 커밋 71643f7. BUILD SUCCEEDED, 칭찬셋.app 생성, 코드 경고 없음. https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49761016768 |
+| iPhone 시뮬레이터 실행 (15초 후 충돌 없음) | ✅ | 2026-12-16, 커밋 7b57377. 실행 프로세스 확인, 충돌 보고서 없음. 화면 확인은 아님. https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49762915940 |
 
 ## 3. iPad Swift Playgrounds
 | 항목 | 상태 | 비고 |
 |---|---|---|
 | ZIP 다운로드 → ThreeCheers.swiftpm 열기 | ⬜ | |
-| 실행 (▶︎) | ⬜ | |
+| 실행 (▶︎) | ❌ | 2026-12-16 "Prewarm failed": Documents 폴더에 CurrentUser.txt 저장 권한 없음 (Playgrounds 파일 권한 문제로 추정, 앱 코드는 시뮬레이터에서 정상 실행) |
 | 5개 탭 이동 | ⬜ | |
 | 텍스트 기록 → 홈 목록·개수 반영 | ⬜ | |
 | 캘린더 점 표시, 결산 집계 | ⬜ | |
