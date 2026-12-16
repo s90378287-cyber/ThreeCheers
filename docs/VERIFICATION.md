@@ -9,7 +9,9 @@
 - 이름·제목 폰트: 앱 이름 **뿌듯**, 화면 제목은 **나눔스퀘어라운드 ExtraBold**(섹션 제목 Bold) — 홈 제목 "오늘의 뿌듯" (아래 2번)
 - 테마: 밝은 종이빛 바탕(`#FCFBFE`) + 라일락 기본, 설정에서 연핑크·연블루·연두·레몬 밀키 파스텔 테마로 변경 (아래 2번)
 - 이번에 추가: **빠른 뿌듯 칩 · 캘린더 배지 · 가장 많이 한 뿌듯 Top 3 · 기록 알림(매일 밤 9시 30분)** (아래 2번 마지막 줄들)
-- 실행 확인: 없음
+- 마지막으로 전부 통과한 CI: 커밋 4a255f2 (위젯 종류·편집 옵션), 실행 49813577866 — 빌드·자체 점검 12종·UI 테스트 6개 통과
+- 그 뒤 커밋 6461a0f (풍성한 꽃다발·꽃 24종·꽃씨): **빌드는 성공, 자체 점검이 오래된 검사 한 줄에서 멈춤** → 8f2181e 에서 고쳤지만, **GitHub Actions 결제/사용 한도 문제로 작업이 시작되지 않아** 아직 검증 못 함 (아래 2번 마지막 줄)
+- 실행 확인(실기기): 없음
 
 ## 1. Windows / 클라우드
 | 항목 | 상태 | 비고 |
@@ -42,8 +44,18 @@
 | 결산 '가장 많이 한 뿌듯 Top 3' (주간·월간·연간) | ✅ | 같은 실행. 주간 화면과 연간(올해) 화면 모두에서 랭킹 카드 표시, 1위 `물 한 잔 마심 2개`·2위 `제때 쉼 1개` 확인. 같은 문구 묶기·공백 정리·개수/최근 순 정렬·빈 내용 제외는 `SELFTEST ranking ok`. 캡처: `downloads/ppudut-v2-summary-week.png`·`ppudut-v2-summary.png` |
 | 기록 알림 (매일 밤 9시 30분 로컬 알림) | ✅ 구현 · ⬜ 실제 알림 수신은 미확인 | 같은 실행에서 설정의 스위치를 켜면 `알림 시간 오후 9:30` 선택이 나타나고, 다시 끄면 사라지는 것을 UI 테스트로 확인. 알림 트리거가 21:30에 반복되는지는 `SELFTEST reminder ok`(계산). 시스템 권한 대화상자에서 '허용'을 눌러 켜지는 동작은 2026-12-16 실행 49790475411 캡처에서 확인(그 뒤 자동 테스트는 실행 인자로 권한을 줘 대화상자 없이 확인). **실제 기기에서 그 시각에 알림이 오는지는 아직 확인 안 됨** 캡처: `downloads/ppudut-v2-settings.png` |
 | 자동화 워크플로 파일 수정 | ❌ | GitHub 앱에 `workflows` 권한이 없어 `.github/workflows/ios-build.yml` push 가 거부됨. 그래서 (1) 설정 캡처에 `-reminderEnabled` 인자를 넘기는 수정, (2) 새 캡처의 한국어 이름표를 못 넣음. screenshots 브랜치의 새 캡처는 파일 이름 그대로(`chips-…`) 올라간다 |
-| 한 달 뿌듯 정원 — 꽃 결정·칸 계산 (12달 모두 다른 꽃, 같은 달 같은 꽃, 해마다 다른 1월, 35칸/28칸, 다른 달 기록 제외) | ⬜ | DEBUG 자체 점검 `SELFTEST garden ok` 로 확인 예정 |
-| 한 달 뿌듯 정원 — 화면 (결산 맨 위, 오늘 칸 꽃, 지난달로 넘기면 꽃 바뀜, 다시 켜도 같은 꽃, 연핑크 테마) | ⬜ | 자동 사용 테스트 `testQuickChipsCalendarBadgesSummaryRankingAndReminder` 캡처로 확인 예정 |
+| 한 달 뿌듯 정원 — 꽃 결정·칸 계산 (12달 모두 다른 꽃, 같은 달 같은 꽃, 해마다 다른 1월, 35칸/28칸, 다른 달 기록 제외) | ✅ | 2026-12-16, 커밋 4a255f2, iOS 26.2 시뮬레이터. `SELFTEST garden ok` https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49813577866 |
+| 한 달 뿌듯 정원 — 화면 (결산 맨 위, 오늘 칸 꽃, 지난달로 넘기면 꽃 바뀜, 다시 켜도 같은 꽃, 연핑크 테마) | ✅ | 같은 실행. `testQuickChipsCalendarBadgesSummaryRankingAndReminder` 통과(129.7초), 캡처 `uitest/07-summary-garden.png`·`08-summary-garden-prev-month.png`·`09-summary-garden-pink.png` |
+| 수채화 꽃 12종 · 분기/연간 꽃다발 · 선물 카드(1080×1350) | ✅ | 같은 실행. `SELFTEST bouquet ok`, `testFlowerGalleryRendersAllThemes` 통과(18.6초), 캡처 `uitest/g1-*`·`g2-*`·`11-summary-bouquet-quarter.png`·`12-bouquet-gift-sheet.png`·`13-summary-bouquet-year.png` |
+| 음성 받아쓰기 → 음성 기록 저장 | ✅ 시뮬레이터 · ⬜ 실제 마이크 | 같은 실행. `SELFTEST voice ok`, `testVoiceDictationSavesVoicePraise` 통과(37.5초). **실제 마이크가 아니라 DEBUG 실행 인자 `-voiceScript` 로 받아쓴 문장을 흉내 낸 것** 캡처 `uitest/01-voice-sheet-listening.png`·`02-voice-sheet-done.png`·`04-voice-permission-denied.png` |
+| 올해의 뿌듯 카드 (연간 공유 카드) | ✅ | 같은 실행. 캡처 `uitest/14-year-card-sheet.png` |
+| 위젯 종류 (오늘의 뿌듯 S/M · 빠른 뿌듯 M · 이달의 정원 S/M · 잠금 화면 원형/사각) + 편집 옵션(테마·칩 3개·누르면 열 화면) | ✅ 컴파일·미리보기 · ⬜ 실제 홈 화면 | 같은 실행. 위젯 확장 `PpudutWidget`(WidgetBundle 4종)이 UI 테스트 앱과 함께 빌드되어 `** TEST SUCCEEDED **`. `SELFTEST widget ok`·`widgetOptions ok`(옵션 기본값·칩 대체·App Group 받은 편지함 왕복(임시 폴더)·예전 스냅숏 JSON 읽기). `testWidgetPreviewAndDeepLinks` 통과(20.7초): 설정 미리보기 7종·편집 안내 문구, `ppudut://garden`·`write`·`home` 열기. 캡처 `uitest/01-settings-widget-preview.png`·`03-settings-widget-preview-lock.png`·`04-deeplink-garden.png` |
+| 위젯 '빠른 뿌듯' 칩을 눌러 앱을 열지 않고 저장 (QuickPraiseIntent) | ⬜ | 저장 흐름(받은 편지함 → 앱을 열 때 가져오기)은 임시 폴더 자체 점검으로만 확인. 서명 없는 CI 빌드는 App Group 이 없어 **실제 홈 화면 버튼 동작은 미확인** (Mac + 실기기 필요) |
+| `ppudut://garden` 이 결산 '월간' 정원으로 열림 | ❌ → 고침, ⬜ 재확인 | 4a255f2 캡처 `04-deeplink-garden.png` 에서 결산이 '주간'으로 열림(알림을 결산 화면이 생기기 전에 보냄). 8f2181e 에서 `AppRouter` 로 바꾸고 UI 테스트에 '월간' 선택 확인 추가. CI 미실행 |
+| 풍성한 꽃다발 (봉오리 0.55·중간 0.8·큰 꽃 1.0~1.15, 기록 수별 줄기 수, 초록 풀·유칼립투스·고사리, 앞뒤 포장지) | ✅ 컴파일 · ⬜ 점검·화면 | 2026-12-16, 커밋 6461a0f. `** BUILD SUCCEEDED **` https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49816071512 . 자체 점검이 앞쪽 정원 검사에서 멈춰 꽃다발 검사·4/17/50/100개 캡처(g10)는 아직 실행 안 됨 |
+| 꽃 24종 (프리지아·물망초·은방울꽃·목련·안개꽃·개나리·아네모네·작약·연꽃·나팔꽃·매화·유채꽃 추가) | ✅ 컴파일 · ❌ 점검 → 고침, ⬜ 재확인 | 같은 실행. `SELFTEST FAIL garden: flower colors repeat` — 예전 "꽃잎 색 12개" 검사가 24종에 그대로 쓰여서 생긴 검사 쪽 문제(24종 색 묶음 23개 이상 검사는 따로 있음). 8f2181e 에서 처음 12종만 보도록 고침. 24종 × 0·1·2·3·5개 시트(g1) 캡처는 아직 없음 |
+| 달마다 랜덤 꽃씨 (`MonthFlowerSeedStore`: 첫 진입 때 뽑아 영구 저장, 최근 12달 꽃 제외, 24종 다 쓰면 초기화) · 홈 '꽃씨 도착' 카드 | ✅ 컴파일 · ⬜ 점검·화면 | 같은 실행. 꽃씨 점검(같은 달 다시 열기 유지·최근 중복 방지·48달 뽑기)과 UI 테스트 `testAFlowerSeedArrivesOnceAndStays` 는 아직 실행 안 됨 |
+| GitHub Actions 실행 | ❌ | 2026-12-16 커밋 8f2181e 실행 49816654486: "The job was not started because recent account payments have failed or your spending limit needs to be increased." 비공개 저장소의 macOS 실행 시간 한도/결제 문제로 보임. 사용자가 GitHub 설정 > Billing 에서 해결해야 다시 돌아감 |
 
 ## 3. iPad Swift Playgrounds
 | 항목 | 상태 | 비고 |
@@ -58,7 +70,7 @@
 | 실제 기록 30개 이상에서 앱을 열 때 "그때의 뿌듯" 표시 | ⬜ | 실제 사용 기록으로만 확인 가능 |
 | 큰 글자(손쉬운 사용 > 더 큰 텍스트) 레이아웃 | ⬜ | |
 | SwiftData 영구 저장 (앱 재실행 후 기록 유지) | ⬜ | 구현됨. 시뮬레이터 자체 점검은 통과, 실제 기기에서 직접 확인은 아직 |
-| 마이크 녹음 · 한국어 음성 인식 | ⬜ | 미구현 |
+| 마이크 녹음 · 한국어 음성 인식 | ⬜ | 구현됨(`Services/Speech/SpeechTranscriber.swift`). 시뮬레이터에서는 흉내 낸 문장으로만 확인. 실제 마이크·권한은 Playgrounds 앱 설정 > 기능에서 마이크·음성 인식 추가 후 확인 필요 |
 
 ## 4. iPhone (TestFlight)
 | 항목 | 상태 | 비고 |
@@ -71,5 +83,5 @@
 ## 5. Mac 필요 (클라우드 Mac 대여 가능)
 | 항목 | 상태 | 비고 |
 |---|---|---|
-| 위젯 (WidgetKit 확장) | ⬜ | Playgrounds 불가 |
+| 위젯 (WidgetKit 확장) 실제 홈 화면·잠금 화면 | ⬜ | CI 컴파일·미리보기만 확인(위 2번). Playgrounds 로는 위젯 확장을 만들 수 없어 실기기 설치는 Mac(서명·App Group) 필요 |
 | iCloud 동기화 (CloudKit) | ⬜ | Playgrounds 에서는 제한 가능성 큼 |

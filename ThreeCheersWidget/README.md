@@ -1,14 +1,25 @@
 # ThreeCheersWidget — 홈 화면 위젯 「뿌듯」
 
-WidgetKit 앱 확장 `PpudutWidget` 코드입니다. 작은 크기(오늘의 뿌듯 N개 · 날짜 · 응원 · 오늘의 꽃)와
-중간 크기(이번 달 미니 정원 · 이번 달 N일 기록)를 지원합니다.
+WidgetKit 앱 확장 `PpudutWidget` 코드입니다. `WidgetBundle` 에 위젯 4종이 있습니다.
+
+| 위젯 (kind) | 크기 | 내용 | 편집 옵션 |
+|---|---|---|---|
+| 오늘의 뿌듯 (`PpudutWidget`) | 작은 · 중간 | 작은: 오늘 N개·꽃 / 중간: 오늘의 기록 최대 3줄 + [+ 쓰기] | 색, 누르면 열 화면(기본 바로 쓰기) |
+| 빠른 뿌듯 | 중간 | 오늘 N개 + [+ 쓰기] + 칩 3개 (누르면 앱을 열지 않고 저장) | 색, 칩 1·2·3 (8개 중 선택) |
+| 이달의 정원 | 작은 · 중간 | 작은: 이달의 꽃 / 중간: 미니 달력 정원 | 색, 누르면 열 화면(기본 이달의 정원) |
+| 잠금 화면 | 원형 · 사각 | "오늘의 뿌듯 N/3" | 누르면 열 화면 |
+
+- 편집 옵션: `PpudutWidgetIntents.swift` 의 `WidgetConfigurationIntent` 들. 색은 앱 테마 따르기·라일락·연핑크·연블루·연두·레몬
+- 열리는 주소: `ppudut://write`(작성), `ppudut://home`, `ppudut://garden`(결산 월간 정원)
+- 빠른 칩 저장: 위젯 확장은 SwiftData 를 열지 않는다. `QuickPraiseIntent` 가 App Group 의
+  `widget-quick-inbox.json`(`WidgetQuickPraiseInbox`)에 칩을 적고 요약 개수를 바로 올린 뒤 위젯을 새로 그린다.
+  앱이 켜질 때 받은 편지함을 읽어 기록으로 옮긴다(`PraiseStore.importWidgetQuickPraises`).
 
 - 화면: `ThreeCheers.swiftpm/Features/Widget/PpudutWidgetViews.swift` (앱 설정의 위젯 미리보기와 같은 화면)
 - 데이터: 앱이 기록·테마가 바뀔 때마다 App Group `group.com.ppudut.app` 폴더에
   `widget-snapshot.json`(`WidgetSnapshot`)을 남기고 `WidgetCenter.shared.reloadAllTimelines()` 를 부른다.
   위젯은 이 요약만 읽는다 (앱의 SwiftData 저장소를 직접 열지 않음). 요약이 없으면 0개로 보여 준다.
-- 누르면: 작은 위젯 `ppudut://home`, 중간 위젯 `ppudut://summary`
-- 색: 앱에서 고른 테마(요약의 `themeRaw`)로 그린다.
+- 색: 위젯 편집에서 고른 색, '앱 테마 따르기'면 앱에서 고른 테마(요약의 `themeRaw`). 꽃은 그 달의 꽃씨(요약의 `flowerRaw`)
 
 ## 빌드
 - **Swift Playgrounds 는 앱 확장을 만들 수 없어** iPad·Playgrounds 로 올린 앱에는 위젯이 들어가지 않습니다.
