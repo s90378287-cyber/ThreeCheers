@@ -1,12 +1,15 @@
 import SwiftUI
 
-/// 결산 화면: 주간 / 월간 / 연간 기록을 실제 데이터로 집계하고 그래프로 보여 준다.
+/// 결산 화면: 주간 / 월간 / 분기 / 연간 기록을 실제 데이터로 집계하고 그래프로 보여 준다.
+/// 맨 위에는 주간·월간이면 「한 달 뿌듯 정원」, 분기·연간이면 「나에게 주는 꽃다발」을 둔다.
 /// 화살표로 지난 기간도 볼 수 있다. 기록이 없으면 빈 상태를 보여 준다 (예시 데이터 없음).
 struct SummaryView: View {
     @Environment(PraiseStore.self) private var store
     @State private var period: SummaryPeriod = LaunchOptions.initialSummaryPeriod
     /// 0 = 이번 기간, -1 = 바로 앞 기간 …
     @State private var offset = 0
+    /// 「나에게 꽃다발 선물하기」 시트
+    @State private var showsBouquetGift = false
 
     private var interval: DateInterval? {
         period.interval(offset: offset, calendar: store.calendar)
@@ -29,6 +32,7 @@ struct SummaryView: View {
         switch period {
         case .week: recentLimit = 52
         case .month: recentLimit = 12
+        case .quarter: recentLimit = 4
         case .year: recentLimit = 1
         }
         if offset > -recentLimit { return true }
@@ -74,15 +78,25 @@ struct SummaryView: View {
                             onForward: { offset = min(0, offset + 1) }
                         )
 
-                        // 한 달 뿌듯 정원: 기록이 없는 달에도 잔디 정원으로 보여 준다.
-                        // 정원은 그 달 전체를 그리므로 기간 기록이 아니라 전체 기록에서 그 달 것을 센다.
-                        let month = gardenMonth(for: interval)
-                        PraiseGardenCard(
-                            month: month,
-                            flower: PraiseGarden.flower(for: month, calendar: store.calendar),
-                            spots: PraiseGarden.spots(for: month, entries: store.entries, calendar: store.calendar),
-                            calendar: store.calendar
-                        )
+                        if period.showsBouquet {
+                            // 나에게 주는 꽃다발: 그 기간 달마다의 꽃을 모은다
+                            let bouquet = PraiseBouquet(interval: interval, entries: store.entries, calendar: store.calendar)
+                            BouquetCard(
+                                bouquet: bouquet,
+                                title: PraiseBouquet.title(isYear: period == .year, start: interval.start, calendar: store.calendar),
+                                onGift: { showsBouquetGift = true }
+                            )
+                        } else {
+                            // 한 달 뿌듯 정원: 기록이 없는 달에도 흙·새싹 정원으로 보여 준다.
+                            // 정원은 그 달 전체를 그리므로 기간 기록이 아니라 전체 기록에서 그 달 것을 센다.
+                            let month = gardenMonth(for: interval)
+                            PraiseGardenCard(
+                                month: month,
+                                flower: PraiseGarden.flower(for: month, calendar: store.calendar),
+                                spots: PraiseGarden.spots(for: month, entries: store.entries, calendar: store.calendar),
+                                calendar: store.calendar
+                            )
+                        }
                     }
 
                     if let statistics, !statistics.isEmpty {
@@ -103,6 +117,25 @@ struct SummaryView: View {
             }
             .tcScreenBackground()
             .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $showsBouquetGift) { bouquetGiftSheet }
+        }
+    }
+
+    /// 꽃다발 카드 (1080 × 1350) 미리보기 → 사진 저장 / 공유
+    @ViewBuilder
+    private var bouquetGiftSheet: some View {
+        if let interval {
+            let bouquet = PraiseBouquet(interval: interval, entries: store.entries, calendar: store.calendar)
+            let title = PraiseBouquet.title(isYear: period == .year, start: interval.start, calendar: store.calendar)
+            ShareImageSheet(
+                title: "꽃다발 선물하기",
+                shareTitle: title,
+                imageDescription: "\(title) 카드. 뿌듯 \(bouquet.total)개, 꽃 \(bouquet.bloomCount)송이",
+                exportName: "zz-share-bouquet-\(period.rawValue)-\(ThemeManager.shared.selected.rawValue)",
+                cardSize: BouquetShareCard.size
+            ) {
+                BouquetShareCard(bouquet: bouquet, title: title)
+            }
         }
     }
 

@@ -35,6 +35,13 @@ final class ThemeManager {
         selected = initial
     }
 
+    /// 저장하지 않고 이번 실행에서만 테마를 바꾼다.
+    /// 홈 화면 위젯(앱이 남긴 테마로 그리기)과 DEBUG 꽃 그림 모음처럼 사용자의 선택을 바꾸면 안 되는 곳에서 쓴다.
+    func apply(_ theme: AppTheme) {
+        guard theme != selected else { return }
+        selected = theme
+    }
+
     /// 테마를 고르고 기기에 저장한다.
     func select(_ theme: AppTheme) {
         guard theme != selected else { return }

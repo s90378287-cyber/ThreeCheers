@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import UserNotifications
 
 #if DEBUG
@@ -24,6 +25,7 @@ enum DebugSelfTest {
             ?? calendarBadgeChecks()
             ?? reminderChecks()
             ?? gardenChecks()
+            ?? bouquetChecks()
         if let failure {
             print("SELFTEST FAIL \(failure)")
             exit(1)
@@ -306,7 +308,14 @@ enum DebugSelfTest {
         if PraiseGarden.flower(for: december, calendar: cal) != PraiseGarden.flower(for: december, calendar: cal) { return "garden: same date differs" }
         if PraiseGarden.flower(for: day(2026, 12, 1, 0), calendar: cal) != PraiseGarden.flower(for: day(2026, 12, 31, 23), calendar: cal) { return "garden: same month differs" }
         // 앱을 다시 켜도·기기를 바꿔도 같은 값이 나오는지 고정 값으로 확인 ((연×7 + 월-1) mod 12)
-        if PraiseGarden.flower(for: day(2026, 1, 1), calendar: cal) != .freesia { return "garden: 2026-01 is not freesia" }
+        if PraiseGarden.flower(for: day(2026, 1, 1), calendar: cal) != .carnation { return "garden: 2026-01 is not carnation" }
+        if PraiseGarden.flower(for: day(2026, 11, 1), calendar: cal) != .rose { return "garden: 2026-11 is not rose" }
+        if PraiseGarden.flower(for: day(2027, 1, 1), calendar: cal) != .cosmos { return "garden: 2027-01 is not cosmos" }
+        // 12종 이름이 모두 다르고, 지침 순서(벚꽃 … 동백)를 지킨다
+        let labels = GardenFlower.allCases.map(\.label)
+        if labels != ["벚꽃", "튤립", "해바라기", "데이지", "라벤더", "코스모스", "수국", "백일홍", "장미", "민들레", "카네이션", "동백"] {
+            return "garden: flower order \(labels)"
+        }
         if PraiseGarden.flower(for: december, calendar: cal) != .dandelion { return "garden: 2026-12 is not dandelion" }
 
         // 3) 해가 바뀌면 같은 1월이라도 다른 꽃
@@ -368,7 +377,117 @@ enum DebugSelfTest {
             return "garden: empty past year should show January"
         }
 
+        // 8) 칸 그림 단계: 0 흙 / 1 봉오리 / 2 조금 핀 꽃 / 3 활짝 + 반짝이 / 많을수록 크게·곁꽃
+        let looks = [0, 1, 2, 3, 4, 6, 20].map { GardenPlantLook(count: $0) }
+        let lookChecks: [(String, Bool)] = [
+            ("0 none", looks[0].bloom == .none && looks[0].headRadius == 0),
+            ("1 bud", looks[1].bloom == .bud && looks[1].openness == 0),
+            ("2 partly open", looks[2].bloom == .bloom && looks[2].openness > 0 && looks[2].openness < 1),
+            ("3 full sparkle", looks[3].bloom == .full && looks[3].openness == 1 && looks[3].sparkles >= 2 && looks[3].companions == 0),
+            ("sizes grow", looks[1].headRadius < looks[2].headRadius && looks[2].headRadius < looks[3].headRadius
+                && looks[3].headRadius < looks[4].headRadius && looks[4].headRadius <= looks[5].headRadius),
+            ("companions", looks[4].companions == 1 && looks[5].companions == 2),
+            ("max size", looks[6].headRadius <= 14 && looks[6].headRadius == looks[5].headRadius),
+        ]
+        if let failed = lookChecks.first(where: { !$0.1 }) { return "garden look: \(failed.0)" }
+
+        // 9) 꽃 색: 12종이 서로 다르고, 테마를 바꾸면 꽃잎·잎·흙 색이 바뀐다
+        let lilacPetals = GardenFlower.allCases.map { TCFlowerPalette.paint(for: $0, theme: .lilac).petal }
+        if Set(lilacPetals.map { "\($0)" }).count != 12 { return "garden: flower colors repeat" }
+        for flower in GardenFlower.allCases {
+            if TCFlowerPalette.paint(for: flower, theme: .lilac).petal == TCFlowerPalette.paint(for: flower, theme: .mint).petal {
+                return "garden: \(flower) petal ignores theme"
+            }
+        }
+        if TCFlowerPalette.garden(theme: .lilac).leaf == TCFlowerPalette.garden(theme: .pink).leaf
+            || TCFlowerPalette.garden(theme: .lilac).soil == TCFlowerPalette.garden(theme: .mint).soil {
+            return "garden: leaf/soil ignore theme"
+        }
+
         print("SELFTEST garden ok")
+        return nil
+    }
+
+    // MARK: - 분기 · 나에게 주는 꽃다발
+
+    private static func bouquetChecks() -> String? {
+        let cal = Calendar.praise
+        func day(_ year: Int, _ month: Int, _ day: Int, _ hour: Int = 12) -> Date {
+            cal.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
+        }
+        let now = day(2026, 12, 16)
+
+        // 1) 분기 구간: 10~12월, 지난 분기 7~9월, 2월이면 1~3월
+        guard let q4 = SummaryPeriod.quarter.interval(offset: 0, calendar: cal, now: now),
+              let q3 = SummaryPeriod.quarter.interval(offset: -1, calendar: cal, now: now),
+              let q1 = SummaryPeriod.quarter.interval(offset: 0, calendar: cal, now: day(2026, 2, 28)),
+              let lastQ4 = SummaryPeriod.quarter.interval(offset: -4, calendar: cal, now: now),
+              let year = SummaryPeriod.year.interval(offset: 0, calendar: cal, now: now)
+        else { return "bouquet: no intervals" }
+        let quarterChecks: [(String, Bool)] = [
+            ("q4 start", q4.start == day(2026, 10, 1, 0)),
+            ("q4 end", q4.end == day(2027, 1, 1, 0)),
+            ("q3", q3.start == day(2026, 7, 1, 0) && q3.end == day(2026, 10, 1, 0)),
+            ("q1", q1.start == day(2026, 1, 1, 0) && q1.end == day(2026, 4, 1, 0)),
+            ("last year q4", lastQ4.start == day(2025, 10, 1, 0)),
+            ("label \(SummaryPeriod.quarter.label(for: q4, calendar: cal))",
+             SummaryPeriod.quarter.label(for: q4, calendar: cal) == "2026년 4분기"),
+        ]
+        if let failed = quarterChecks.first(where: { !$0.1 }) { return "bouquet quarter: \(failed.0)" }
+
+        // 2) 4분기 꽃다발: 10월 많이(9) · 11월 조금(2) · 12월 0개 (+ 구간 밖 기록은 빠진다)
+        var entries: [PraiseEntry] = []
+        for index in 0..<9 { entries.append(PraiseEntry(content: "점검 10월 \(index)", createdAt: day(2026, 10, 1 + index))) }
+        entries.append(PraiseEntry(content: "점검 11월 a", createdAt: day(2026, 11, 3)))
+        entries.append(PraiseEntry(content: "점검 11월 b", createdAt: day(2026, 11, 30, 23)))
+        entries.append(PraiseEntry(content: "점검 9월 (밖)", createdAt: day(2026, 9, 30, 23)))
+        entries.append(PraiseEntry(content: "점검 1월 (밖)", createdAt: day(2027, 1, 1, 0)))
+        let bouquet = PraiseBouquet(interval: q4, entries: entries, calendar: cal)
+        let layout = bouquet.layout()
+        let flowerPlacements = layout.filter { if case .flower = $0.kind { return true } else { return false } }
+        let leafPlacements = layout.filter { $0.kind == .leaf }
+        let bunchChecks: [(String, Bool)] = [
+            ("months \(bouquet.bunches.map(\.month))", bouquet.bunches.map(\.month) == [10, 11, 12]),
+            ("flowers", bouquet.bunches.map(\.flower) == [GardenFlower.of(year: 2026, month: 10),
+                                                         GardenFlower.of(year: 2026, month: 11),
+                                                         GardenFlower.of(year: 2026, month: 12)]),
+            ("counts \(bouquet.bunches.map(\.count))", bouquet.bunches.map(\.count) == [9, 2, 0]),
+            ("blooms \(bouquet.bunches.map(\.blooms))", bouquet.bunches.map(\.blooms) == [3, 1, 0]),
+            ("scale", bouquet.bunches[0].scale > bouquet.bunches[1].scale && bouquet.bunches[2].scale == 0),
+            ("total", bouquet.total == 11 && !bouquet.isEmpty && bouquet.bloomCount == 4),
+            ("flower placements \(flowerPlacements.count)", flowerPlacements.count == 4),
+            ("leaves \(leafPlacements.count)", leafPlacements.count == 5),
+            ("sprout", layout.contains { $0.kind == .sprout }),
+            ("inside", layout.allSatisfy { (0...1).contains($0.point.x) && (0...1).contains($0.point.y) }),
+            ("same every time", bouquet.layout() == layout),
+            ("big flower first", flowerPlacements.first.map { $0.kind == .flower(bouquet.bunches[0].flower) } ?? false),
+            ("title", PraiseBouquet.title(isYear: false, start: q4.start, calendar: cal) == "4분기의 뿌듯 꽃다발"),
+            ("year title", PraiseBouquet.title(isYear: true, start: year.start, calendar: cal) == "2026년의 나에게 주는 꽃다발"),
+        ]
+        if let failed = bunchChecks.first(where: { !$0.1 }) { return "bouquet: \(failed.0)" }
+
+        // 3) 연간 꽃다발: 12달, 빈 기간은 빈 상태
+        let yearly = PraiseBouquet(interval: year, entries: entries, calendar: cal)
+        if yearly.bunches.count != 12 || Set(yearly.bunches.map(\.flower)).count != 12 { return "bouquet: year months" }
+        if yearly.total != 11 { return "bouquet: year total \(yearly.total)" }
+        let empty = PraiseBouquet(interval: q3, entries: entries, calendar: cal)
+        if !empty.isEmpty || empty.bloomCount != 0 || empty.bunches.count != 3 { return "bouquet: empty quarter" }
+        // 송이 규칙: 가장 많은 달 대비 비율
+        if PraiseBouquet.blooms(count: 1, maxCount: 1) != 1 || PraiseBouquet.blooms(count: 2, maxCount: 3) != 2
+            || PraiseBouquet.blooms(count: 0, maxCount: 5) != 0 || PraiseBouquet.blooms(count: 30, maxCount: 30) != 3 {
+            return "bouquet: bloom rule"
+        }
+
+        // 4) 꽃다발 카드 그림 크기: 1080 × 1350
+        let size: CGSize? = MainActor.assumeIsolated {
+            let renderer = ImageRenderer(content: BouquetShareCard(bouquet: bouquet, title: "점검"))
+            renderer.scale = 3
+            guard let image = renderer.uiImage else { return nil }
+            return CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
+        }
+        if size != CGSize(width: 1080, height: 1350) { return "bouquet card size \(String(describing: size))" }
+
+        print("SELFTEST bouquet ok")
         return nil
     }
 }

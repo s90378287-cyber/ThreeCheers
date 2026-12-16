@@ -32,6 +32,10 @@ let package = Package(
             ],
             supportedInterfaceOrientations: [
                 .portrait
+            ],
+            capabilities: [
+                // 꽃다발·올해의 뿌듯 카드를 사진 앱에 저장
+                .photoLibraryAdd(purposeString: "뿌듯 카드를 사진 앱에 저장하려면 사진 추가 권한이 필요해요.")
             ]
             // 음성 기록을 구현할 때 Swift Playgrounds 의 앱 설정 > 기능(Capabilities)에서
             // 마이크·음성 인식 권한을 추가한다. (손으로 쓰지 말고 앱 설정 화면을 쓰면 정확한 형식으로 들어간다)

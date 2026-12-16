@@ -44,6 +44,16 @@ enum LaunchOptions {
         return .week
     }
 
+    /// DEBUG 꽃 그림 모음: 12종 꽃(0·1·2·3·5개), 정원, 분기·연간 꽃다발을 테마별 PNG 로 남긴다.
+    /// 자동 사용 테스트만 `-renderFlowerGallery YES` 로 켠다. 그림용 예시 개수는 저장하지 않고 화면 기록에도 넣지 않는다.
+    static var rendersFlowerGallery: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "renderFlowerGallery")
+        #else
+        return false
+        #endif
+    }
+
     static var opensComposer: Bool {
         #if DEBUG
         return UserDefaults.standard.bool(forKey: "openComposer")

@@ -14,6 +14,29 @@ final class PraiseFlowUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
+        // 앱이 만든 카드·꽃 그림(PNG)도 캡처 폴더에 함께 남긴다 (DEBUG 빌드 전용 기능)
+        if let dir = ProcessInfo.processInfo.environment["UITEST_SCREENSHOT_DIR"], !dir.isEmpty {
+            app.launchEnvironment["PPUDUT_EXPORT_DIR"] = dir
+        }
+    }
+
+    /// 꽃 그림 모음: 라일락·연핑크·연두 테마마다 12종 꽃 단계(0·1·2·3·5개), 꽃머리, 정원,
+    /// 분기(많은 달·적은 달·0개)·연간·빈 꽃다발, 꽃다발 카드(1080×1350)를 그림 파일로 남긴다.
+    func testFlowerGalleryRendersAllThemes() throws {
+        app.launchArguments = ["-renderFlowerGallery", "YES"]
+        app.launch()
+        let status = element("gallery.status")
+        XCTAssertTrue(status.waitForExistence(timeout: 10), "꽃 그림 모음 화면이 없어요")
+        XCTAssertTrue(waitForLabel(status, "그림 21장을 남겼어요", timeout: 180), "꽃 그림을 모두 그리지 못했어요: \(status.label)")
+        let failed = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "그리지 못했어요")).firstMatch
+        XCTAssertFalse(failed.exists, "그리지 못한 그림이 있어요: \(failed.label)")
+        if ProcessInfo.processInfo.environment["UITEST_SCREENSHOT_DIR"] != nil {
+            let missing = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "파일 없음")).firstMatch
+            XCTAssertFalse(missing.exists, "그림 파일을 남기지 못했어요: \(missing.label)")
+        }
+        let card = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "g7-bouquet-card-lilac 1080x1350")).firstMatch
+        XCTAssertTrue(card.exists, "꽃다발 카드가 1080×1350 이 아니에요")
+        shot("flower-gallery")
     }
 
     func testWriteRelaunchViewAndDeletePraise() throws {
@@ -264,7 +287,48 @@ final class PraiseFlowUITests: XCTestCase {
         scrollTo(element("summary.ranking"))
         shot("chips-summary-week")
 
+        // 3-2) 분기: 정원 대신 「나에게 주는 꽃다발」. 이번 달 꽃 + 기록 없는 달은 잎
+        let calendar = Calendar(identifier: .gregorian)
+        let today = Date()
+        let thisMonth = calendar.component(.month, from: today)
+        let quarterNumber = (thisMonth - 1) / 3 + 1
+        scrollBackTo(app.buttons["분기"].firstMatch).tap()
+        let bouquetTitle = element("summary.bouquet.title")
+        XCTAssertTrue(bouquetTitle.waitForExistence(timeout: 5), "분기 결산에 꽃다발이 없어요")
+        XCTAssertEqual(bouquetTitle.label, "\(quarterNumber)분기의 뿌듯 꽃다발")
+        XCTAssertFalse(element("summary.garden").exists, "분기 결산에 한 달 정원이 남아 있어요")
+        let monthFlower = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == %@ AND label BEGINSWITH %@", "summary.bouquet.month", "\(thisMonth)월 "))
+            .firstMatch
+        XCTAssertTrue(monthFlower.waitForExistence(timeout: 3), "꽃다발에 이번 달 꽃이 없어요")
+        XCTAssertTrue(monthFlower.label.contains("뿌듯 "), "이번 달 꽃에 개수가 없어요: \(monthFlower.label)")
+        let leafMonth = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == %@ AND label ENDSWITH %@", "summary.bouquet.month", "잎으로 채웠어요"))
+            .firstMatch
+        XCTAssertTrue(leafMonth.exists, "기록 없는 달이 잎으로 채워지지 않았어요")
+        XCTAssertTrue(element("summary.bouquet.art").exists, "꽃다발 그림이 없어요")
+        shot("summary-bouquet-quarter")
+
+        // 3-3) 나에게 꽃다발 선물하기 → 1080×1350 카드 미리보기 + 공유
+        let gift = element("summary.bouquet.gift")
+        XCTAssertTrue(gift.waitForExistence(timeout: 3), "꽃다발 선물하기 버튼이 없어요")
+        scrollTo(gift)
+        gift.tap()
+        let preview = element("share.preview")
+        XCTAssertTrue(preview.waitForExistence(timeout: 10), "꽃다발 카드 미리보기가 없어요")
+        XCTAssertEqual(preview.value as? String, "1080 × 1350 그림", "꽃다발 카드 크기가 달라요")
+        XCTAssertTrue(element("share.link").exists, "공유 버튼이 없어요")
+        XCTAssertTrue(element("share.save").exists, "사진 저장 버튼이 없어요")
+        shot("bouquet-gift-sheet")
+        element("share.close").tap()
+        XCTAssertTrue(gift.waitForExistence(timeout: 5), "선물 시트를 닫은 뒤 결산으로 돌아오지 않았어요")
+
+        // 3-4) 연간: 올해의 꽃다발
         scrollBackTo(app.buttons["연간"].firstMatch).tap()
+        XCTAssertTrue(waitForLabel(bouquetTitle, "\(calendar.component(.year, from: today))년의 나에게 주는 꽃다발", timeout: 5),
+                      "연간 꽃다발 제목이 달라요: \(bouquetTitle.label)")
+        shot("summary-bouquet-year")
+
         XCTAssertTrue(element("summary.ranking").waitForExistence(timeout: 5), "연간 결산에 랭킹이 없어요")
         shot("chips-summary-year")
         scrollTo(element("summary.ranking"))

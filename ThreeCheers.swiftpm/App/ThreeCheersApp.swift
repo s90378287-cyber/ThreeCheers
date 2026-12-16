@@ -21,19 +21,31 @@ struct ThreeCheersApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootTabView()
-                .environment(store)
-                .environment(ThemeManager.shared)
-                // 다크 모드 대응 전까지 라이트 모드로 고정
-                .preferredColorScheme(.light)
-                .onChange(of: scenePhase) { _, phase in
-                    // 다음 날 다시 열면 "그때의 뿌듯"을 새로 고른다.
-                    if phase == .active { store.refreshPastPraiseIfNewDay() }
-                }
-                .task {
-                    // 켜 둔 '기록 알림'이 있으면 예약을 다시 맞춘다. (권한을 새로 묻지 않음)
-                    await ReminderSettings.shared.activateOnLaunch()
-                }
+            #if DEBUG
+            if LaunchOptions.rendersFlowerGallery {
+                DebugFlowerGallery()
+            } else {
+                mainView
+            }
+            #else
+            mainView
+            #endif
         }
+    }
+
+    private var mainView: some View {
+        RootTabView()
+            .environment(store)
+            .environment(ThemeManager.shared)
+            // 다크 모드 대응 전까지 라이트 모드로 고정
+            .preferredColorScheme(.light)
+            .onChange(of: scenePhase) { _, phase in
+                // 다음 날 다시 열면 "그때의 뿌듯"을 새로 고른다.
+                if phase == .active { store.refreshPastPraiseIfNewDay() }
+            }
+            .task {
+                // 켜 둔 '기록 알림'이 있으면 예약을 다시 맞춘다. (권한을 새로 묻지 않음)
+                await ReminderSettings.shared.activateOnLaunch()
+            }
     }
 }

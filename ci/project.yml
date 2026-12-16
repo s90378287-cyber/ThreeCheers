@@ -44,6 +44,8 @@ targets:
         UIAppFonts:
           - NanumSquareRoundEB.ttf
           - NanumSquareRoundB.ttf
+        # 꽃다발·올해의 뿌듯 카드를 사진 앱에 저장할 때 (Package.swift 의 .photoLibraryAdd 와 같은 문구)
+        NSPhotoLibraryAddUsageDescription: 뿌듯 카드를 사진 앱에 저장하려면 사진 추가 권한이 필요해요.
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false

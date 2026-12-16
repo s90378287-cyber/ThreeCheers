@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-/// 기간 안의 흐름 막대 그래프: 주간·월간은 날별, 연간은 달별.
+/// 기간 안의 흐름 막대 그래프: 주간·월간·분기는 날별, 연간은 달별.
 /// 가장 많이 기록한 막대는 진한 라벤더로 강조한다.
 struct TrendChartCard: View {
     let statistics: PraiseStatistics
@@ -11,6 +11,7 @@ struct TrendChartCard: View {
         switch period {
         case .week: return "하루하루의 뿌듯"
         case .month: return "날짜별 뿌듯"
+        case .quarter: return "석 달의 뿌듯"
         case .year: return "달별 뿌듯"
         }
     }
@@ -28,7 +29,7 @@ struct TrendChartCard: View {
     private var summaryLine: String? {
         guard let busiest = statistics.busiestBucket else { return nil }
         switch period {
-        case .week, .month:
+        case .week, .month, .quarter:
             return "\(TCDateFormat.monthDay(busiest.start))에 가장 많이 남겼어요 · \(busiest.count)개"
         case .year:
             let month = statistics.calendar.component(.month, from: busiest.start)
@@ -56,7 +57,7 @@ struct TrendChartCard: View {
                         y: .value("뿌듯", bucket.count)
                     )
                     .foregroundStyle(bucket.start == busiestStart ? TCColor.chartBarHighlight : TCColor.chartBar)
-                    .cornerRadius(period == .month ? 2 : 4)
+                    .cornerRadius(period == .month || period == .quarter ? 1.5 : 4)
                     .accessibilityLabel(accessibilityName(for: bucket.start))
                     .accessibilityValue("\(bucket.count)개")
                 }
@@ -93,6 +94,16 @@ struct TrendChartCard: View {
                     .font(TCFont.micro)
                     .foregroundStyle(TCColor.inkSecondary)
             }
+        case .quarter:
+            AxisMarks(values: .stride(by: .month)) { value in
+                AxisValueLabel {
+                    if let date = value.as(Date.self) {
+                        Text("\(statistics.calendar.component(.month, from: date))월")
+                    }
+                }
+                .font(TCFont.micro)
+                .foregroundStyle(TCColor.inkSecondary)
+            }
         case .year:
             AxisMarks(values: .stride(by: .month)) { value in
                 AxisValueLabel(centered: true) {
@@ -108,7 +119,7 @@ struct TrendChartCard: View {
 
     private func accessibilityName(for date: Date) -> String {
         switch period {
-        case .week, .month: return TCDateFormat.monthDay(date)
+        case .week, .month, .quarter: return TCDateFormat.monthDay(date)
         case .year: return "\(statistics.calendar.component(.month, from: date))월"
         }
     }
