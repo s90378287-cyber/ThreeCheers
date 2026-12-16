@@ -42,7 +42,7 @@ jobs:
           import json
           data = json.load(open("schemes.json"))
           schemes = (data.get("workspace") or data.get("project") or {}).get("schemes", [])
-          preferred = [s for s in schemes if s == "칭찬셋"]
+          preferred = [s for s in schemes if s in ("칭찬노트", "칭찬셋")]
           print((preferred or schemes or [""])[0])
           EOF
           )
@@ -69,6 +69,8 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP/Info.plist" || true
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
           ls -la "$APP" | head -20
+          echo "Fonts in app bundle (title font NanumSquareRound):"
+          find "$APP" -name "*.ttf" | sed "s|$APP/||" || true
 
       - name: Launch in iPhone simulator and capture screens
         run: |
@@ -96,6 +98,7 @@ jobs:
           echo "::group::SwiftData self-test (save, reopen, edit, delete in a throwaway store)"
           SELFTEST=$(perl -e 'alarm shift; exec @ARGV' 180 xcrun simctl launch --console-pty "$UDID" "$BUNDLE" -runPersistenceSelfTest YES 2>&1 || true)
           echo "$SELFTEST" | tail -20
+          echo "Font registration: $(echo "$SELFTEST" | grep '\[font\]' | tr '\n' ' ')"
           echo "::endgroup::"
           if ! echo "$SELFTEST" | grep -q "SELFTEST PASS"; then
             echo "::error::SwiftData self-test did not pass"
@@ -186,7 +189,7 @@ jobs:
               steps.append((names.get(key, key), f))
           status = {"success": "✅ 통과", "failure": "❌ 실패", "skipped": "⏭️ 건너뜀"}.get(outcome, outcome or "-")
           lines = [
-              "# 칭찬셋 화면 캡처", "",
+              "# 칭찬노트 화면 캡처", "",
               f"- 커밋: [`{sha[:7]}`](https://github.com/{repo}/commit/{sha})",
               f"- 기기: {device} 시뮬레이터 (GitHub Actions)",
               f"- 시각: {now} (한국 시간)", "",
