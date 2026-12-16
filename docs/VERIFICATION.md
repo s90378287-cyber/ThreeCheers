@@ -26,7 +26,7 @@
 | 항목 | 상태 | 비고 |
 |---|---|---|
 | ZIP 다운로드 → ThreeCheers.swiftpm 열기 | ⬜ | |
-| 실행 (▶︎) | ❌ | 2026-12-16 "Prewarm failed": Documents 폴더에 CurrentUser.txt 저장 권한 없음 (Playgrounds 파일 권한 문제로 추정, 앱 코드는 시뮬레이터에서 정상 실행) |
+| 실행 (▶︎) | ❌ | 2026-12-16 "Prewarm failed" (Documents 에 CurrentUser.txt 저장 권한 없음). Playgrounds 가 새로 만든 빈 앱도 iCloud·나의 iPad 모두에서 같은 오류 → 앱 코드가 아닌 Swift Playgrounds 쪽 문제. iPadOS 27 + Swift Playgrounds 4.7 의 알려진 버그라는 사용자 보고 있음 (Apple 공식 확인 없음) |
 | 5개 탭 이동 | ⬜ | |
 | 텍스트 기록 → 홈 목록·개수 반영 | ⬜ | |
 | 캘린더 점 표시, 결산 집계 | ⬜ | |
