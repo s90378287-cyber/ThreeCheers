@@ -10,7 +10,7 @@ struct HomeHeaderSection: View {
                 Text("TODAY")
                     .font(TCFont.eyebrow)
                     .tracking(TCFont.eyebrowTracking)
-                    .foregroundStyle(TCColor.lavenderDeep)
+                    .foregroundStyle(TCColor.accent)
                 Spacer()
                 Text(TCDateFormat.dayWithWeekday(date))
                     .font(TCFont.caption)

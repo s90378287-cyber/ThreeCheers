@@ -16,7 +16,7 @@ struct PraiseCalendarView: View {
                         Text("CALENDAR")
                             .font(TCFont.eyebrow)
                             .tracking(TCFont.eyebrowTracking)
-                            .foregroundStyle(TCColor.lavenderDeep)
+                            .foregroundStyle(TCColor.accent)
                         Text("뿌듯 캘린더")
                             .font(TCFont.display)
                             .foregroundStyle(TCColor.ink)
@@ -63,7 +63,7 @@ struct PraiseCalendarView: View {
             }
             .accessibilityLabel("다음 달")
         }
-        .foregroundStyle(TCColor.lavenderDeep)
+        .foregroundStyle(TCColor.accent)
     }
 
     private var weekdayHeader: some View {
@@ -148,13 +148,13 @@ private struct DayCell: View {
                     .foregroundStyle(isSelected ? .white : TCColor.ink)
                     .frame(width: 34, height: 34)
                     .background(
-                        Circle().fill(isSelected ? TCColor.lavenderDeep : Color.clear)
+                        Circle().fill(isSelected ? TCColor.accent : Color.clear)
                     )
                     .overlay(
-                        Circle().stroke(isToday && !isSelected ? TCColor.lavender : Color.clear, lineWidth: 1.5)
+                        Circle().stroke(isToday && !isSelected ? TCColor.accentMid : Color.clear, lineWidth: 1.5)
                     )
                 Circle()
-                    .fill(hasEntries ? TCColor.peachDeep : Color.clear)
+                    .fill(hasEntries ? TCColor.secondaryStrong : Color.clear)
                     .frame(width: 5, height: 5)
             }
             .frame(maxWidth: .infinity, minHeight: 44)

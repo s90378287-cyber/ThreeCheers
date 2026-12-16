@@ -13,7 +13,7 @@ struct ComposeView: View {
                         Text("RECORD")
                             .font(TCFont.eyebrow)
                             .tracking(TCFont.eyebrowTracking)
-                            .foregroundStyle(TCColor.lavenderDeep)
+                            .foregroundStyle(TCColor.accent)
                         Text("뿌듯 기록하기")
                             .font(TCFont.display)
                             .foregroundStyle(TCColor.ink)

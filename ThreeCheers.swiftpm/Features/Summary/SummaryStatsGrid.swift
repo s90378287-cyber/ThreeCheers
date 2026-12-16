@@ -10,14 +10,14 @@ struct SummaryStatsGrid: View {
 
         LazyVGrid(columns: columns, spacing: TCSpacing.sm) {
             StatTile(title: "뿌듯 수", value: "\(statistics.total)", unit: "개",
-                     caption: nil, tone: TCColor.lavenderSoft)
+                     caption: nil, tone: TCColor.accentSoft)
             StatTile(title: "기록한 날", value: "\(statistics.recordedDays)", unit: "일",
                      caption: statistics.elapsedDays > 0 ? "\(statistics.elapsedDays)일 중" : nil,
-                     tone: TCColor.peachSoft)
+                     tone: TCColor.secondarySoft)
             StatTile(title: "최장 연속", value: "\(statistics.longestStreak)", unit: "일",
-                     caption: "하루도 빠짐없이", tone: TCColor.peachSoft)
+                     caption: "하루도 빠짐없이", tone: TCColor.secondarySoft)
             StatTile(title: "하루 평균", value: average, unit: "개",
-                     caption: "기록한 날 기준", tone: TCColor.lavenderSoft)
+                     caption: "기록한 날 기준", tone: TCColor.accentSoft)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("summary.stats")

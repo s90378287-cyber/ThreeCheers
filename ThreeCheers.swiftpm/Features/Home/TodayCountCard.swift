@@ -9,7 +9,7 @@ struct TodayCountCard: View {
     }
 
     var body: some View {
-        TCCard(background: TCColor.lavenderSoft) {
+        TCCard(background: TCColor.accentSoft) {
             HStack(alignment: .center, spacing: TCSpacing.md) {
                 VStack(alignment: .leading, spacing: TCSpacing.xxs) {
                     Text("오늘의 뿌듯")
@@ -18,7 +18,7 @@ struct TodayCountCard: View {
                     HStack(alignment: .firstTextBaseline, spacing: TCSpacing.xxs) {
                         Text("\(count)")
                             .font(TCFont.number)
-                            .foregroundStyle(TCColor.lavenderDeep)
+                            .foregroundStyle(TCColor.accent)
                             .contentTransition(.numericText())
                         Text("개")
                             .font(TCFont.headline)
@@ -31,7 +31,7 @@ struct TodayCountCard: View {
                 Spacer(minLength: 0)
                 Image(systemName: "sparkles")
                     .font(.system(size: 36, weight: .light))
-                    .foregroundStyle(TCColor.lavender)
+                    .foregroundStyle(TCColor.accentMid)
                     .accessibilityHidden(true)
             }
         }

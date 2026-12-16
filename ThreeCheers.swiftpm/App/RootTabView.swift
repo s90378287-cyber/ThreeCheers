@@ -27,6 +27,8 @@ struct RootTabView: View {
                 .tabItem { Label(AppTab.settings.title, systemImage: AppTab.settings.systemImage) }
                 .tag(AppTab.settings)
         }
+        // 선택한 테마의 진한 포인트 색. View 본문에서 읽어야 테마를 바꿀 때 바로 반영된다.
+        .tint(TCColor.accent)
         .alert(
             "문제가 생겼어요",
             isPresented: Binding(

@@ -4,19 +4,19 @@ import SwiftUI
 /// `isComingSoon` 이 true 면 비활성화되고 "준비 중" 배지가 붙는다.
 struct TCActionButton: View {
     enum Tone {
-        case lavender, peach
+        case primary, secondary
 
         var fill: Color {
             switch self {
-            case .lavender: return TCColor.lavenderSoft
-            case .peach: return TCColor.peachSoft
+            case .primary: return TCColor.accentSoft
+            case .secondary: return TCColor.secondarySoft
             }
         }
 
         var accent: Color {
             switch self {
-            case .lavender: return TCColor.lavenderDeep
-            case .peach: return TCColor.peachDeep
+            case .primary: return TCColor.accent
+            case .secondary: return TCColor.secondaryStrong
             }
         }
     }
@@ -24,7 +24,7 @@ struct TCActionButton: View {
     let title: String
     let subtitle: String
     let systemImage: String
-    var tone: Tone = .lavender
+    var tone: Tone = .primary
     var isComingSoon: Bool = false
     let action: () -> Void
 
@@ -75,7 +75,7 @@ struct TCPrimaryButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(
                 RoundedRectangle(cornerRadius: TCRadius.button, style: .continuous)
-                    .fill(isEnabled ? TCColor.lavenderDeep : TCColor.inkDisabled)
+                    .fill(isEnabled ? TCColor.accent : TCColor.inkDisabled)
             )
             .opacity(configuration.isPressed ? 0.85 : 1)
     }

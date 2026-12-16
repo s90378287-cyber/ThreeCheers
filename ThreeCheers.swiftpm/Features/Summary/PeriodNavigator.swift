@@ -37,9 +37,9 @@ struct PeriodNavigator: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(TCFont.headline)
-                .foregroundStyle(enabled ? TCColor.lavenderDeep : TCColor.inkDisabled)
+                .foregroundStyle(enabled ? TCColor.accent : TCColor.inkDisabled)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(enabled ? TCColor.lavenderSoft : TCColor.surfaceMuted))
+                .background(Circle().fill(enabled ? TCColor.accentSoft : TCColor.surfaceMuted))
         }
         .buttonStyle(.plain)
         .disabled(!enabled)

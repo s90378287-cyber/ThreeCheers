@@ -11,7 +11,7 @@ struct TCEmptyState: View {
         VStack(spacing: TCSpacing.sm) {
             Image(systemName: systemImage)
                 .font(.system(size: 32, weight: .regular))
-                .foregroundStyle(TCColor.lavender)
+                .foregroundStyle(TCColor.accentMid)
                 .padding(.bottom, TCSpacing.xxs)
             Text(title)
                 .font(TCFont.headline)

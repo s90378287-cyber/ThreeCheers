@@ -43,7 +43,7 @@ struct YearHighlightsCard: View {
     }
 
     var body: some View {
-        TCCard(background: TCColor.peachSoft) {
+        TCCard(background: TCColor.secondarySoft) {
             VStack(alignment: .leading, spacing: TCSpacing.md) {
                 VStack(alignment: .leading, spacing: TCSpacing.xs) {
                     Text("\(yearName)의 뿌듯 결산")
@@ -59,7 +59,7 @@ struct YearHighlightsCard: View {
                         HStack(spacing: TCSpacing.sm) {
                             Image(systemName: item.systemImage)
                                 .font(TCFont.callout)
-                                .foregroundStyle(TCColor.peachDeep)
+                                .foregroundStyle(TCColor.secondaryStrong)
                                 .frame(width: 28, height: 28)
                                 .background(Circle().fill(TCColor.surface))
                                 .accessibilityHidden(true)
@@ -80,7 +80,7 @@ struct YearHighlightsCard: View {
                     VStack(alignment: .leading, spacing: TCSpacing.xxs) {
                         Text("\(yearName) 첫 뿌듯 · \(TCDateFormat.monthDay(first.createdAt))")
                             .font(TCFont.caption.weight(.semibold))
-                            .foregroundStyle(TCColor.peachDeep)
+                            .foregroundStyle(TCColor.secondaryStrong)
                         Text(first.content)
                             .font(TCFont.callout)
                             .foregroundStyle(TCColor.ink)

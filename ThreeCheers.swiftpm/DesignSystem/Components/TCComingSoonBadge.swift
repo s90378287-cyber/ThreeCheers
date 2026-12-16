@@ -23,7 +23,7 @@ struct TCNoticeBanner: View {
     var body: some View {
         HStack(alignment: .top, spacing: TCSpacing.xs) {
             Image(systemName: systemImage)
-                .foregroundStyle(TCColor.peachDeep)
+                .foregroundStyle(TCColor.secondaryStrong)
             Text(message)
                 .font(TCFont.caption)
                 .foregroundStyle(TCColor.ink)
@@ -33,7 +33,7 @@ struct TCNoticeBanner: View {
         .padding(TCSpacing.sm)
         .background(
             RoundedRectangle(cornerRadius: TCRadius.chip, style: .continuous)
-                .fill(TCColor.peachSoft)
+                .fill(TCColor.secondarySoft)
         )
         .accessibilityElement(children: .combine)
     }

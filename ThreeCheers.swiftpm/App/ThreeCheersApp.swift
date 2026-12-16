@@ -23,7 +23,7 @@ struct ThreeCheersApp: App {
         WindowGroup {
             RootTabView()
                 .environment(store)
-                .tint(TCColor.lavenderDeep)
+                .environment(ThemeManager.shared)
                 // 다크 모드 대응 전까지 라이트 모드로 고정
                 .preferredColorScheme(.light)
                 .onChange(of: scenePhase) { _, phase in

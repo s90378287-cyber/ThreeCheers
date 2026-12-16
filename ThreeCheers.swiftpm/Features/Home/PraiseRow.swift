@@ -39,11 +39,11 @@ struct CategoryChip: View {
     var body: some View {
         Label(category.label, systemImage: category.systemImage)
             .font(TCFont.caption.weight(.semibold))
-            .foregroundStyle(isSelected ? TCColor.peachDeep : TCColor.inkSecondary)
+            .foregroundStyle(isSelected ? TCColor.secondaryStrong : TCColor.inkSecondary)
             .padding(.horizontal, TCSpacing.xs)
             .padding(.vertical, TCSpacing.xxs)
             .background(
-                Capsule().fill(isSelected ? TCColor.peachSoft : TCColor.surfaceMuted)
+                Capsule().fill(isSelected ? TCColor.secondarySoft : TCColor.surfaceMuted)
             )
     }
 }

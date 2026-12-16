@@ -21,11 +21,11 @@ struct PastPraiseCard: View {
     }
 
     var body: some View {
-        TCCard(background: TCColor.peachSoft) {
+        TCCard(background: TCColor.secondarySoft) {
             VStack(alignment: .leading, spacing: TCSpacing.sm) {
                 HStack(spacing: TCSpacing.xs) {
                     Image(systemName: "clock.arrow.circlepath")
-                        .foregroundStyle(TCColor.peachDeep)
+                        .foregroundStyle(TCColor.secondaryStrong)
                         .accessibilityHidden(true)
                     Text("그때의 뿌듯")
                         .font(TCFont.title)
@@ -33,7 +33,7 @@ struct PastPraiseCard: View {
                     Spacer(minLength: 0)
                     Text(howLongAgo)
                         .font(TCFont.caption.weight(.semibold))
-                        .foregroundStyle(TCColor.peachDeep)
+                        .foregroundStyle(TCColor.secondaryStrong)
                 }
 
                 Text(entry.content)

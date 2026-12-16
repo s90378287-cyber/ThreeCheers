@@ -87,7 +87,7 @@ struct PraiseEditorSheet: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: TCRadius.card, style: .continuous)
-                    .stroke(isEditorFocused ? TCColor.lavender : TCColor.divider, lineWidth: 1)
+                    .stroke(isEditorFocused ? TCColor.accentMid : TCColor.divider, lineWidth: 1)
             )
 
             HStack {

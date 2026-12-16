@@ -11,7 +11,7 @@ struct RecordActionSection: View {
                 title: "텍스트 기록",
                 subtitle: "글로 오늘의 뿌듯함을 남겨요",
                 systemImage: "square.and.pencil",
-                tone: .lavender,
+                tone: .primary,
                 action: onTextRecord
             )
             .accessibilityIdentifier("record.text")
@@ -20,7 +20,7 @@ struct RecordActionSection: View {
                 title: "음성 기록",
                 subtitle: FeatureFlags.voiceRecording ? "목소리로 뿌듯함을 남겨요" : "곧 목소리로 남길 수 있어요",
                 systemImage: "mic",
-                tone: .peach,
+                tone: .secondary,
                 isComingSoon: !FeatureFlags.voiceRecording,
                 action: {
                     // TODO: VoiceRecordingService 구현 후 녹음 화면으로 이동

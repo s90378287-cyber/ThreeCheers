@@ -83,7 +83,7 @@ struct SummaryView: View {
             Text("SUMMARY")
                 .font(TCFont.eyebrow)
                 .tracking(TCFont.eyebrowTracking)
-                .foregroundStyle(TCColor.lavenderDeep)
+                .foregroundStyle(TCColor.accent)
             Text("나의 뿌듯 결산")
                 .font(TCFont.display)
                 .foregroundStyle(TCColor.ink)
