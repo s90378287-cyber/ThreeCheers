@@ -1,9 +1,9 @@
-# CLAUDE.md — ThreeCheers (앱 이름: 칭찬셋)
+# CLAUDE.md — ThreeCheers (앱 이름: 칭찬노트)
 
 > 이 파일은 초안이다. 별도로 작성한 "마스터 지침"이 있으면 이 내용을 그것으로 교체하거나 합친다.
 
 ## 프로젝트 개요
-- 프로젝트명: **ThreeCheers** / 앱 표시 이름: **칭찬셋**
+- 프로젝트명: **ThreeCheers** / 앱 표시 이름: **칭찬노트**
 - 하루의 나를 칭찬하는 기록을 남기는 iOS 네이티브 앱 (SwiftUI)
 - 최소 지원: iOS 17 (SwiftData, Observation 사용)
 - 저장: SwiftData 로 기기에 저장 (iCloud 동기화는 아직 끔). 열지 못하면 메모리 저장으로 대신 실행하고 "임시 저장" 안내를 보여 준다.
@@ -49,7 +49,7 @@ docs/               검증 체크리스트 등 문서
 
 ## 디자인 방향
 - 따뜻한 크림색 배경, 라벤더·피치 포인트 컬러
-- 미니멀, 둥근 모서리 카드, 감성적인 세리프 제목
+- 미니멀, 둥근 모서리 카드, 감성적인 둥근 고딕 제목 (나눔스퀘어라운드 ExtraBold / Bold — `ThreeCheers.swiftpm/Resources`, OFL 라이선스 `docs/fonts/NanumSquareRound-OFL.txt`)
 - iPhone 세로 화면 기준, 현재는 라이트 모드 고정 (다크 모드는 토큰만 분리해 둠)
 
 ## Swift Playgrounds 호환 규칙

@@ -11,11 +11,18 @@ struct SettingsView: View {
         return "\(version) (\(build))"
     }
 
+    /// Info.plist 의 표시 이름. 앱 이름을 바꾸면 이 화면도 함께 바뀐다.
+    private var appName: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
+            ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
+            ?? "칭찬노트"
+    }
+
     var body: some View {
         NavigationStack {
             Form {
                 Section("앱 정보") {
-                    LabeledContent("앱 이름", value: "칭찬셋")
+                    LabeledContent("앱 이름", value: appName)
                     LabeledContent("버전", value: appVersion)
                 }
 

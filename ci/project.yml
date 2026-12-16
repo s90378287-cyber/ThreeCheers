@@ -31,13 +31,19 @@ targets:
       - ../ThreeCheers.swiftpm/Features
       - ../ThreeCheers.swiftpm/Models
       - ../ThreeCheers.swiftpm/Services
+      # 제목용 둥근 고딕 폰트(.ttf). XcodeGen 이 리소스로 복사한다.
+      - ../ThreeCheers.swiftpm/Resources
     info:
       path: Generated/Info.plist
       properties:
-        CFBundleDisplayName: 칭찬셋
+        CFBundleDisplayName: 칭찬노트
         CFBundleDevelopmentRegion: ko
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # 제목용 둥근 고딕(나눔스퀘어라운드). 코드에서도 TCFontLoader 로 한 번 더 등록한다.
+        UIAppFonts:
+          - NanumSquareRoundEB.ttf
+          - NanumSquareRoundB.ttf
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false

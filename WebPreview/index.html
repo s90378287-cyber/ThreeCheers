@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>칭찬셋 디자인 미리보기</title>
-<meta name="claude:search" content="칭찬셋(ThreeCheers) iOS 앱의 화면을 브라우저에서 살펴보는 디자인 미리보기예요. 아이폰 모양 프레임 안에서 홈, 캘린더, 기록하기, 결산, 설정 탭을 오가고 텍스트 칭찬을 임시로 남겨 볼 수 있어요. 크림색 배경에 라벤더와 피치 포인트 컬러, 둥근 카드로 꾸민 앱 목업이에요.">
+<title>칭찬노트 디자인 미리보기</title>
+<meta name="claude:search" content="칭찬노트(ThreeCheers) iOS 앱의 화면을 브라우저에서 살펴보는 디자인 미리보기예요. 아이폰 모양 프레임 안에서 홈, 캘린더, 기록하기, 결산, 설정 탭을 오가고 텍스트 칭찬을 임시로 남겨 볼 수 있어요. 크림색 배경에 라벤더와 피치 포인트 컬러, 둥근 카드로 꾸민 앱 목업이에요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<!-- 앱과 같은 제목용 둥근 고딕(나눔스퀘어라운드) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/innks/NanumSquareRound@master/nanumsquareround.css">
 <style>
 :root{color-scheme:light dark;
   --page:light-dark(#f3ece1,#1b1922);--pageInk:light-dark(#3d3a4b,#ece8f4);--pageSub:light-dark(#6f6a7d,#a9a3b8);
@@ -29,8 +31,8 @@ body{margin:0;background:var(--page);color:var(--pageInk);font:16px/1.55 "Noto S
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:2px;color:var(--lavDeep)}
 .row{display:flex;align-items:center;gap:8px}.sp{flex:1}
 .date{font-size:13px;color:var(--sub)}
-.display{font:700 32px/1.2 "Noto Serif KR",serif;margin:6px 0 4px}
-.title{font:600 20px/1.3 "Noto Serif KR",serif;margin:0}
+.display{font:800 34px/1.25 "NanumSquareRound","Noto Sans KR",sans-serif;margin:6px 0 4px}
+.title{font:700 20px/1.3 "NanumSquareRound","Noto Sans KR",sans-serif;margin:0}
 .subtle{color:var(--sub)}.cap{font-size:13px}
 .stack{display:grid;gap:20px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 4px 12px rgba(61,58,75,.06)}
@@ -92,7 +94,7 @@ textarea:focus{outline:none;border-color:var(--lav)}
 <body>
 <div class="wrap">
   <section class="intro">
-    <h1>칭찬셋 화면 미리보기</h1>
+    <h1>칭찬노트 화면 미리보기</h1>
     <p>ThreeCheers 앱의 SwiftUI 코드와 같은 색상·구성으로 만든 브라우저 목업이에요. 오른쪽 화면에서 탭을 오가고, 텍스트 칭찬을 남겨 보세요.</p>
     <ul>
       <li>처음에는 기록이 비어 있어요. 가짜 기록은 넣지 않았어요.</li>
@@ -102,7 +104,7 @@ textarea:focus{outline:none;border-color:var(--lav)}
     <span class="note">디자인 확인용이에요. 실제 SwiftUI 실행이나 iOS 빌드가 아니에요.</span>
   </section>
 
-  <div class="phone" aria-label="칭찬셋 앱 화면 미리보기">
+  <div class="phone" aria-label="칭찬노트 앱 화면 미리보기">
     <div class="status"></div>
     <main class="screen" id="screen"></main>
     <nav class="tabbar" id="tabbar" role="tablist"></nav>
@@ -185,8 +187,8 @@ const views={
   <div class="card"><p class="title" style="margin-bottom:12px">카테고리별</p><div class="bars">${counts.map(r=>`<div class="bar"><span>${r[0]}</span><div style="width:${Math.max(4,r[1]/max*100)}%"></div><b class="subtle" style="text-align:right">${r[1]}</b></div>`).join("")}</div></div>`
   :empty("▮",`${label} 기록이 아직 없어요`,"칭찬을 남기면 여기에서 모아 볼 수 있어요.")}</div>`},
  settings(){const row=(t,i)=>`<div><span>${i}</span><span class="subtle">${t}</span><span class="sp"></span><span class="badge">준비 중</span></div>`;
-  return `<div class="stack"><h2 class="display" style="font-family:'Noto Sans KR',sans-serif">설정</h2>
-  <div><p class="ghead">앱 정보</p><div class="form"><div>앱 이름<span class="sp"></span><span class="subtle">칭찬셋</span></div><div>버전<span class="sp"></span><span class="subtle">0.1.0 (1)</span></div></div></div>
+  return `<div class="stack"><h2 class="display">설정</h2>
+  <div><p class="ghead">앱 정보</p><div class="form"><div>앱 이름<span class="sp"></span><span class="subtle">칭찬노트</span></div><div>버전<span class="sp"></span><span class="subtle">0.1.0 (1)</span></div></div></div>
   <div><p class="ghead">데이터</p><div class="form"><div>저장 방식<span class="sp"></span><span class="subtle">기기에 저장</span></div></div></div>
   <div><p class="ghead">기능</p><div class="form">${row("iCloud 동기화","☁")}${row("기록 알림","🔔")}${row("홈 화면 위젯","▦")}${row("음성 기록","🎙")}</div></div></div>`}
 };
