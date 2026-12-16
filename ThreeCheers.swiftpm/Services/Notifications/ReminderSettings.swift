@@ -163,6 +163,13 @@ final class ReminderSettings {
     }
 
     private func requestAuthorizationIfNeeded() async -> Bool {
+        #if DEBUG
+        // 자동 UI 테스트용: 시스템 권한 대화상자 없이 '허용'으로 둔다.
+        // (대화상자에서 직접 '허용'을 눌러 켜지는 동작은 2026-12-16 실행 49790475411 에서 확인했다.
+        //  실제 알림이 오는지는 기기에서 확인해야 한다.)
+        if UserDefaults.standard.bool(forKey: "grantNotifications") { return true }
+        #endif
+
         let settings = await center.notificationSettings()
         switch settings.authorizationStatus {
         case .authorized, .provisional, .ephemeral:

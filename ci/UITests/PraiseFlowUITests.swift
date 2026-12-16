@@ -171,6 +171,9 @@ final class PraiseFlowUITests: XCTestCase {
     /// 빠른 칩으로 기록 → 캘린더 배지·개수 → 결산 Top 3(주간·연간) → 설정의 기록 알림 스위치.
     /// 테스트가 남긴 기록은 마지막에 홈에서 지우고, 알림 설정도 꺼 둔다.
     func testQuickChipsCalendarBadgesSummaryRankingAndReminder() throws {
+        // 알림 권한 대화상자는 자동 테스트에서 다루기 어려워, 실행 인자로 '허용' 상태를 준다.
+        // (스위치를 직접 켜고 끄는 화면 동작과 시간 저장은 그대로 확인한다)
+        app.launchArguments = ["-grantNotifications", "YES"]
         app.launch()
         let start = try todayCount()
         shot("chips-home-empty")
@@ -295,28 +298,30 @@ final class PraiseFlowUITests: XCTestCase {
     }
 
     /// '기록 알림' 스위치를 원하는 상태로 만든다.
-    /// SwiftUI 스위치는 행 가운데를 눌러도 바뀌지 않을 때가 있어, 스위치 자체 → 오른쪽 끝 좌표 → 행 순서로 시도한다.
+    /// SwiftUI 스위치의 접근성 요소는 행 전체라서, 행 오른쪽 끝(스위치 위치)을 먼저 누르고
+    /// 그래도 안 되면 스위치 자체·행 순서로 시도한다.
     @discardableResult
     private func setReminderSwitch(_ on: Bool) -> Bool {
         let expected = on ? "1" : "0"
         XCTAssertTrue(reminderToggle().waitForExistence(timeout: 5), "기록 알림 스위치가 없어요")
         if (reminderToggle().value as? String) == expected { return true }
 
+        func tapSwitchCoordinate() {
+            reminderToggle().coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        }
         func tapInnerSwitch() {
             let inner = reminderToggle().switches.firstMatch
             if inner.exists && inner.isHittable { inner.tap() }
-        }
-        func tapSwitchCoordinate() {
-            // 행 오른쪽 끝(스위치 위치)을 누른다
-            reminderToggle().coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         }
         func tapRow() {
             reminderToggle().tap()
         }
 
-        for (index, tap) in [tapInnerSwitch, tapSwitchCoordinate, tapRow].enumerated() {
+        for (index, tap) in [tapSwitchCoordinate, tapInnerSwitch, tapRow].enumerated() {
             tap()
-            if on { allowNotificationsIfAsked(timeout: index == 0 ? 12 : 6) }
+            // 실행 인자로 권한을 줘 둔 경우에는 대화상자가 뜨지 않는다.
+            let waitsForAlert = !app.launchArguments.contains("-grantNotifications")
+            if on, waitsForAlert { allowNotificationsIfAsked(timeout: index == 0 ? 12 : 6) }
             if waitForValue(reminderToggle(), expected, timeout: index == 0 ? 4 : 5) { return true }
         }
 
