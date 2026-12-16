@@ -28,7 +28,9 @@ struct TodayPraiseListSection: View {
                     )
                 }
             } else {
-                LazyVStack(spacing: TCSpacing.sm) {
+                // 홈·결산은 화면이 길어져도 행이 바로 찾을 수 있게 일반 스택을 쓴다.
+                // (하루 기록은 보통 몇 개라 성능 부담이 없다)
+                VStack(spacing: TCSpacing.sm) {
                     ForEach(entries) { entry in
                         PraiseRow(entry: entry)
                             .contextMenu {

@@ -24,6 +24,8 @@ struct ComposeView: View {
 
                     RecordActionSection(onTextRecord: { isComposing = true })
 
+                    QuickPraiseChipsSection()
+
                     TCCard {
                         VStack(alignment: .leading, spacing: TCSpacing.xs) {
                             Text("뿌듯함이 잘 안 떠오를 땐")

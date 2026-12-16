@@ -1,0 +1,211 @@
+import Foundation
+import Observation
+import UserNotifications
+
+/// '기록 알림' 설정과 실제 알림 예약.
+///
+/// - 매일 정한 시각(기본 밤 9시 30분)에 하루 한 번 로컬 알림을 띄운다.
+///   "오늘 물 한 잔 마신 것도 뿌듯해요. 10초만 눌러 볼까요?"
+/// - 서버 없이 기기 안에서만 예약한다(`UNCalendarNotificationTrigger`, repeats: true).
+/// - 알림 권한은 사용자가 설정에서 스위치를 켤 때 한 번만 요청한다. (앱을 열 때 묻지 않음)
+///   거부되었으면 스위치를 다시 끄고, 설정 앱에서 켜는 방법을 안내한다.
+///
+/// 값은 `UserDefaults` 에 저장되어 앱을 다시 켜도 유지된다.
+/// 화면·테스트에서는 `ReminderSettings.shared` 를 쓴다.
+@Observable
+final class ReminderSettings {
+    static let shared = ReminderSettings()
+
+    /// 예약하는 알림의 식별자 (다시 예약할 때 같은 것을 지우고 새로 넣는다)
+    static let requestIdentifier = "ppudut.reminder.daily"
+
+    /// 알림 권한 상태
+    enum Authorization {
+        case unknown
+        case granted
+        case denied
+    }
+
+    private enum Key {
+        static let enabled = "ppudut.reminder.enabled"
+        static let hour = "ppudut.reminder.hour"
+        static let minute = "ppudut.reminder.minute"
+    }
+
+    private(set) var isEnabled: Bool
+    private(set) var hour: Int
+    private(set) var minute: Int
+    private(set) var authorization: Authorization = .unknown
+    /// 사용자에게 보여 줄 안내 (권한이 꺼져 있거나 예약에 실패했을 때)
+    private(set) var warning: String?
+    /// 권한 요청·예약이 진행 중인지
+    private(set) var isBusy = false
+
+    private let center: UNUserNotificationCenter
+    private let defaults: UserDefaults
+
+    init(center: UNUserNotificationCenter = .current(), defaults: UserDefaults = .standard) {
+        self.center = center
+        self.defaults = defaults
+
+        var enabled = defaults.bool(forKey: Key.enabled)
+        var hour = ReminderTime.defaultHour
+        var minute = ReminderTime.defaultMinute
+        if defaults.object(forKey: Key.hour) != nil {
+            hour = min(max(defaults.integer(forKey: Key.hour), 0), 23)
+        }
+        if defaults.object(forKey: Key.minute) != nil {
+            minute = min(max(defaults.integer(forKey: Key.minute), 0), 59)
+        }
+
+        // 모든 저장 속성을 채운다.
+        isEnabled = enabled
+        self.hour = hour
+        self.minute = minute
+    }
+
+    /// "오후 9:30"
+    var timeText: String {
+        ReminderTime.text(hour: hour, minute: minute)
+    }
+
+    /// 시간 선택 화면에 보여 줄 Date
+    func timeAsDate() -> Date {
+        ReminderTime.date(hour: hour, minute: minute)
+    }
+
+    // MARK: - 앱 시작
+
+    /// 앱을 켤 때 부른다. 권한 상태만 새로 읽고, 이미 켜 둔 알림이 있으면 예약을 다시 맞춘다.
+    /// (권한을 새로 묻지 않는다 — 묻는 것은 사용자가 스위치를 켤 때뿐)
+    @MainActor
+    func activateOnLaunch() async {
+        await refreshAuthorization()
+        if isEnabled, authorization == .granted {
+            try? await schedule()
+        }
+    }
+
+    // MARK: - 설정 변경
+
+    @MainActor
+    func setEnabled(_ enabled: Bool) async {
+        guard !isBusy else { return }
+
+        guard enabled else {
+            isEnabled = false
+            warning = nil
+            persistEnabled(false)
+            center.removePendingNotificationRequests(withIdentifiers: [Self.requestIdentifier])
+            return
+        }
+
+        isBusy = true
+        defer { isBusy = false }
+
+        let granted = await requestAuthorizationIfNeeded()
+        guard granted else {
+            authorization = .denied
+            isEnabled = false
+            persistEnabled(false)
+            warning = "알림 권한이 꺼져 있어요. 아이폰 설정 앱 > 뿌듯 > 알림에서 허용해 주세요."
+            return
+        }
+
+        authorization = .granted
+        warning = nil
+        isEnabled = true
+        persistEnabled(true)
+
+        do {
+            try await schedule()
+        } catch {
+            warning = "알림을 예약하지 못했어요. 잠시 후 다시 시도해 주세요."
+        }
+    }
+
+    @MainActor
+    func setTime(hour: Int, minute: Int) async {
+        guard (0...23).contains(hour), (0...59).contains(minute) else { return }
+        self.hour = hour
+        self.minute = minute
+        defaults.set(hour, forKey: Key.hour)
+        defaults.set(minute, forKey: Key.minute)
+        guard isEnabled else { return }
+        do {
+            try await schedule()
+        } catch {
+            warning = "알림을 예약하지 못했어요. 잠시 후 다시 시도해 주세요."
+        }
+    }
+
+    /// 시스템 설정에서 권한을 껐는지 다시 확인한다. (설정 화면을 열 때 부른다)
+    @MainActor
+    func refreshAuthorization() async {
+        let settings = await center.notificationSettings()
+        authorization = Self.authorization(of: settings.authorizationStatus)
+        if authorization == .denied {
+            warning = isEnabled ? "알림 권한이 꺼져 있어요. 아이폰 설정 앱 > 뿌듯 > 알림에서 허용해 주세요." : nil
+        } else if authorization == .granted {
+            warning = nil
+        }
+    }
+
+    /// 지금 예약되어 있는 알림 요청 (디버그 확인용)
+    func pendingRequests() async -> [UNNotificationRequest] {
+        await center.pendingNotificationRequests()
+    }
+
+    // MARK: - 내부
+
+    private func persistEnabled(_ enabled: Bool) {
+        defaults.set(enabled, forKey: Key.enabled)
+    }
+
+    private func requestAuthorizationIfNeeded() async -> Bool {
+        let settings = await center.notificationSettings()
+        switch settings.authorizationStatus {
+        case .authorized, .provisional, .ephemeral:
+            return true
+        case .denied:
+            return false
+        default:
+            do {
+                return try await center.requestAuthorization(options: [.alert, .sound])
+            } catch {
+                return false
+            }
+        }
+    }
+
+    private func schedule() async throws {
+        let content = UNMutableNotificationContent()
+        content.title = "오늘의 뿌듯"
+        content.body = "오늘 물 한 잔 마신 것도 뿌듯해요. 10초만 눌러 볼까요?"
+        content.sound = .default
+
+        let trigger = UNCalendarNotificationTrigger(
+            dateMatching: ReminderTime.dateComponents(hour: hour, minute: minute),
+            repeats: true
+        )
+        let request = UNNotificationRequest(
+            identifier: Self.requestIdentifier,
+            content: content,
+            trigger: trigger
+        )
+
+        center.removePendingNotificationRequests(withIdentifiers: [Self.requestIdentifier])
+        try await center.add(request)
+    }
+
+    private static func authorization(of status: UNAuthorizationStatus) -> Authorization {
+        switch status {
+        case .authorized, .provisional, .ephemeral:
+            return .granted
+        case .denied:
+            return .denied
+        default:
+            return .unknown
+        }
+    }
+}

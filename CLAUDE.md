@@ -32,7 +32,7 @@ ThreeCheers.swiftpm/  Swift Playgrounds 앱 패키지 (iPad Playgrounds·Mac Xco
   Data/           PraiseRepository 프로토콜, 구현체, PraiseStore(@Observable), PersistenceController
     SwiftData/    PraiseRecord(@Model), SwiftDataPraiseRepository — 기본 저장소
   Features/       화면별 폴더 (Home, Calendar, Compose, Summary, Settings)
-  Services/       음성 녹음·음성 인식·iCloud 동기화 프로토콜 (구현은 추후)
+  Services/       음성 녹음·음성 인식·iCloud 동기화 프로토콜 (구현은 추후), 기록 알림(Notifications/ReminderSettings.swift)
 ThreeCheersWidget/  WidgetKit 확장 자리 (Playgrounds 불가 → Mac 필요)
 WebPreview/         브라우저용 디자인 미리보기 (실제 SwiftUI 아님)
 docs/               검증 체크리스트 등 문서

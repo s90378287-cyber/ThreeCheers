@@ -30,6 +30,10 @@ struct ThreeCheersApp: App {
                     // 다음 날 다시 열면 "그때의 뿌듯"을 새로 고른다.
                     if phase == .active { store.refreshPastPraiseIfNewDay() }
                 }
+                .task {
+                    // 켜 둔 '기록 알림'이 있으면 예약을 다시 맞춘다. (권한을 새로 묻지 않음)
+                    await ReminderSettings.shared.activateOnLaunch()
+                }
         }
     }
 }

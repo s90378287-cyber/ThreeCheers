@@ -49,11 +49,14 @@ struct PraiseEntry: Identifiable, Hashable, Codable {
 enum EntrySource: String, Codable, CaseIterable {
     case text
     case voice
+    /// '빠른 뿌듯 칩'을 눌러 남긴 기록 (rawValue 는 저장 값이라 바꾸지 않는다)
+    case quick
 
     var label: String {
         switch self {
         case .text: return "텍스트"
         case .voice: return "음성"
+        case .quick: return "빠른 기록"
         }
     }
 
@@ -61,6 +64,7 @@ enum EntrySource: String, Codable, CaseIterable {
         switch self {
         case .text: return "pencil"
         case .voice: return "mic"
+        case .quick: return "bolt.fill"
         }
     }
 }

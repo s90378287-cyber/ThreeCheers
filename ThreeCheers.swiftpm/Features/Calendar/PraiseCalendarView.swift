@@ -27,6 +27,7 @@ struct PraiseCalendarView: View {
                             monthHeader
                             weekdayHeader
                             dayGrid
+                            monthSummary
                         }
                     }
 
@@ -88,15 +89,37 @@ struct PraiseCalendarView: View {
                         dayNumber: calendar.component(.day, from: day),
                         isToday: calendar.isDateInToday(day),
                         isSelected: calendar.isDate(day, inSameDayAs: selectedDate),
-                        hasEntries: store.hasEntries(on: day)
+                        entryCount: store.entryCount(on: day)
                     ) {
                         selectedDate = day
                     }
                 } else {
-                    Color.clear.frame(height: 44)
+                    Color.clear.frame(height: 46)
                 }
             }
         }
+    }
+
+    /// "이번 달 12일 동안 뿌듯 34개" — 한 달을 모아 보는 맛을 더한다.
+    private var monthSummary: some View {
+        let entries = store.entries(in: monthInterval)
+        let recordedDays = Set(entries.map { calendar.startOfDay(for: $0.createdAt) }).count
+        let isThisMonth = calendar.isDate(displayedMonth, equalTo: .now, toGranularity: .month)
+        let name = isThisMonth ? "이번 달" : "\(calendar.component(.month, from: displayedMonth))월"
+        let text = entries.isEmpty
+            ? "\(name)에는 아직 기록이 없어요"
+            : "\(name) \(recordedDays)일 동안 뿌듯 \(entries.count)개"
+
+        return Text(text)
+            .font(TCFont.caption)
+            .foregroundStyle(TCColor.inkSecondary)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .accessibilityIdentifier("calendar.monthSummary")
+    }
+
+    private var monthInterval: DateInterval {
+        calendar.dateInterval(of: .month, for: displayedMonth)
+            ?? DateInterval(start: displayedMonth, duration: 0)
     }
 
     private var selectedDaySection: some View {
@@ -112,7 +135,7 @@ struct PraiseCalendarView: View {
                     TCEmptyState(
                         systemImage: "calendar",
                         title: "이날은 기록이 없어요",
-                        message: "뿌듯을 남긴 날에는 날짜 아래에 점이 표시돼요."
+                        message: "뿌듯을 남긴 날에는 날짜 아래 배지가 채워져요."
                     )
                 }
             } else {
@@ -137,12 +160,14 @@ private struct DayCell: View {
     let dayNumber: Int
     let isToday: Bool
     let isSelected: Bool
-    let hasEntries: Bool
+    let entryCount: Int
     let action: () -> Void
+
+    private var level: DayBadgeLevel { DayBadgeLevel(count: entryCount) }
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 3) {
+            VStack(spacing: 2) {
                 Text("\(dayNumber)")
                     .font(TCFont.callout.weight(isToday ? .bold : .regular))
                     .foregroundStyle(isSelected ? .white : TCColor.ink)
@@ -153,16 +178,25 @@ private struct DayCell: View {
                     .overlay(
                         Circle().stroke(isToday && !isSelected ? TCColor.accentMid : Color.clear, lineWidth: 1.5)
                     )
-                Circle()
-                    .fill(hasEntries ? TCColor.secondaryStrong : Color.clear)
-                    .frame(width: 5, height: 5)
+                DayBadge(level: level)
             }
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: 46)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(dayNumber)일\(isToday ? ", 오늘" : "")\(hasEntries ? ", 뿌듯 기록 있음" : "")")
+        .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    /// UI 테스트가 "뿌듯 기록 있음" 이라는 말을 찾는다. 형식을 바꾸지 않는다.
+    private var accessibilityLabel: String {
+        var parts = ["\(dayNumber)일"]
+        if isToday { parts.append("오늘") }
+        if entryCount > 0 {
+            parts.append("뿌듯 기록 있음")
+            parts.append("\(entryCount)개")
+        }
+        return parts.joined(separator: ", ")
     }
 }
 

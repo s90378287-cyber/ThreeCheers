@@ -18,6 +18,9 @@ struct HomeView: View {
 
                     TodayCountCard(count: store.todayEntries.count)
 
+                    // 글을 쓰지 않아도 탭 한 번으로 오늘의 뿌듯을 남긴다.
+                    QuickPraiseChipsSection()
+
                     RecordActionSection(onTextRecord: { isComposing = true })
 
                     if !store.isPersistent {

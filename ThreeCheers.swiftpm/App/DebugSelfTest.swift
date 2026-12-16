@@ -1,4 +1,5 @@
 import Foundation
+import UserNotifications
 
 #if DEBUG
 /// GitHub Actions 에서 실제 iOS 시뮬레이터로 저장 기능을 점검하는 자체 테스트 (DEBUG 전용).
@@ -15,7 +16,13 @@ import Foundation
 enum DebugSelfTest {
     static func runIfRequested() {
         guard UserDefaults.standard.bool(forKey: "runPersistenceSelfTest") else { return }
-        let failure = persistenceRoundTrip() ?? statisticsChecks() ?? pastPraiseChecks()
+        let failure = persistenceRoundTrip()
+            ?? statisticsChecks()
+            ?? pastPraiseChecks()
+            ?? quickChipChecks()
+            ?? rankingChecks()
+            ?? calendarBadgeChecks()
+            ?? reminderChecks()
         if let failure {
             print("SELFTEST FAIL \(failure)")
             exit(1)
@@ -168,6 +175,111 @@ enum DebugSelfTest {
         } catch {
             return "past: error \(error)"
         }
+    }
+
+    // MARK: - 빠른 뿌듯 칩
+
+    private static func quickChipChecks() -> String? {
+        let repository = InMemoryPraiseRepository()
+        let store = PraiseStore(repository: repository, calendar: calendar)
+        guard let water = QuickPraiseChip.chip(id: "water") else { return "chip: water chip missing" }
+        guard let rest = QuickPraiseChip.chip(id: "rest") else { return "chip: rest chip missing" }
+
+        // 탭 한 번 = 기록 1개 (두 번 누르면 2개)
+        guard store.add(water), store.add(water), store.add(rest) else { return "chip: add failed" }
+        guard store.todayEntries.count == 3 else { return "chip: today count \(store.todayEntries.count)" }
+
+        let waterEntries = store.todayEntries.filter { $0.content == water.title }
+        guard waterEntries.count == 2 else { return "chip: repeated tap \(waterEntries.count)" }
+        guard waterEntries.allSatisfy({ $0.category == water.category }) else { return "chip: category mismatch" }
+        guard store.todayEntries.allSatisfy({ $0.source == .quick }) else { return "chip: source not quick" }
+        guard store.todayEntries.allSatisfy({ !$0.content.isEmpty }) else { return "chip: empty content" }
+
+        print("SELFTEST quickChip ok")
+        return nil
+    }
+
+    // MARK: - 가장 많이 한 뿌듯 Top 3
+
+    private static func rankingChecks() -> String? {
+        let entries = [
+            PraiseEntry(content: "물 한 잔 마심", category: .selfCare, createdAt: date(2025, 3, 1, 9)),
+            PraiseEntry(content: " 물 한 잔 마심 ", category: .selfCare, createdAt: date(2025, 3, 2, 9)),
+            PraiseEntry(content: "제때  쉼", category: .rest, createdAt: date(2025, 3, 3, 9)),
+            PraiseEntry(content: "제때 쉼", category: .rest, createdAt: date(2025, 3, 4, 9)),
+            PraiseEntry(content: "제때 쉼", category: .rest, createdAt: date(2025, 3, 5, 20)),
+            PraiseEntry(content: "운동·산책함", category: .effort, createdAt: date(2025, 3, 6, 9)),
+            PraiseEntry(content: "   ", category: nil, createdAt: date(2025, 3, 7, 9)),   // 빈 내용은 순위에서 뺀다
+        ]
+
+        let top = PraiseRanking.top(3, from: entries)
+        guard top.count == 3 else { return "ranking: \(top.count) items" }
+        guard top[0].title == "제때 쉼", top[0].count == 3 else { return "ranking: first \(top[0].title) \(top[0].count)" }
+        guard top[0].category == .rest else { return "ranking: first category \(String(describing: top[0].category))" }
+        guard top[1].title == "물 한 잔 마심", top[1].count == 2 else { return "ranking: second \(top[1].title) \(top[1].count)" }
+        guard top[2].title == "운동·산책함", top[2].count == 1 else { return "ranking: third \(top[2].title) \(top[2].count)" }
+
+        // 개수가 같으면 최근에 남긴 것이 앞
+        let tie = PraiseRanking.top(2, from: [
+            PraiseEntry(content: "가", createdAt: date(2025, 3, 1, 9)),
+            PraiseEntry(content: "나", createdAt: date(2025, 3, 2, 9)),
+        ])
+        guard tie.map(\.title) == ["나", "가"] else { return "ranking: tie order \(tie.map(\.title))" }
+
+        // 기간 안 기록이 없으면 빈 순위
+        guard PraiseRanking.top(3, from: []).isEmpty else { return "ranking: not empty for no entries" }
+
+        print("SELFTEST ranking ok")
+        return nil
+    }
+
+    // MARK: - 캘린더 배지
+
+    private static func calendarBadgeChecks() -> String? {
+        let cases: [(Int, DayBadgeLevel)] = [(0, .none), (1, .one), (2, .two), (3, .many), (7, .many)]
+        for item in cases {
+            let level = DayBadgeLevel(count: item.0)
+            guard level == item.1 else { return "badge: \(item.0) → \(level)" }
+        }
+        guard !DayBadgeLevel(count: 0).hasBadge, DayBadgeLevel(count: 3).hasBadge else { return "badge: hasBadge" }
+        print("SELFTEST calendarBadge ok")
+        return nil
+    }
+
+    // MARK: - 기록 알림
+
+    private static func reminderChecks() -> String? {
+        guard ReminderTime.defaultHour == 21, ReminderTime.defaultMinute == 30 else {
+            return "reminder: default time"
+        }
+
+        let text = ReminderTime.text(hour: 21, minute: 30)
+        guard text.contains("9"), text.contains("30") else { return "reminder: time text \(text)" }
+
+        // 매일 밤 9시 30분에 울리는 반복 알림인지 트리거 계산으로 확인 (알림을 실제로 보내지 않음)
+        let trigger = UNCalendarNotificationTrigger(
+            dateMatching: ReminderTime.dateComponents(hour: 21, minute: 30),
+            repeats: true
+        )
+        guard trigger.repeats else { return "reminder: trigger does not repeat" }
+        guard let next = trigger.nextTriggerDate() else { return "reminder: no next trigger date" }
+        let components = calendar.dateComponents([.hour, .minute], from: next)
+        guard components.hour == 21, components.minute == 30 else { return "reminder: next \(next)" }
+        guard next > .now else { return "reminder: next is in the past \(next)" }
+
+        // 저장 값이 없는 새 저장소에서는 꺼진 상태 + 기본 시간(밤 9시 30분)으로 시작해야 한다
+        let suiteName = "ppudut.selftest.reminder"
+        guard let suite = UserDefaults(suiteName: suiteName) else { return "reminder: no test suite" }
+        suite.removePersistentDomain(forName: suiteName)
+        let settings = ReminderSettings(defaults: suite)
+        guard !settings.isEnabled else { return "reminder: default is enabled" }
+        guard settings.hour == 21, settings.minute == 30 else {
+            return "reminder: default \(settings.hour):\(settings.minute)"
+        }
+        guard !settings.timeText.isEmpty else { return "reminder: empty time text" }
+
+        print("SELFTEST reminder ok")
+        return nil
     }
 }
 #endif

@@ -14,6 +14,6 @@ enum FeatureFlags {
     static let iCloudSync = false
     /// 홈 화면 위젯 (WidgetKit 확장 타깃 필요)
     static let widgets = false
-    /// 기록 알림 (UserNotifications)
-    static let reminders = false
+    /// 기록 알림 (UserNotifications, 2026-12-16 켬 — 매일 밤 9시 30분 로컬 알림, 설정에서 켜고 시간 변경)
+    static let reminders = true
 }

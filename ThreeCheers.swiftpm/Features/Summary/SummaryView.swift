@@ -98,6 +98,12 @@ struct SummaryView: View {
 
         SummaryStatsGrid(statistics: statistics)
 
+        // 가장 많이 한 뿌듯 Top 3 (이번 주 / 이번 달 / 올해)
+        let ranking = PraiseRanking.top(3, from: statistics.entries)
+        if !ranking.isEmpty {
+            RankingCard(items: ranking, periodName: periodName)
+        }
+
         TrendChartCard(statistics: statistics, period: period)
 
         if period == .year {

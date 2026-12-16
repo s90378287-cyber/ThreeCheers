@@ -40,14 +40,15 @@ final class PraiseFlowUITests: XCTestCase {
         save.tap()
 
         // 3) 홈에 반영
-        XCTAssertTrue(row(containing: token).waitForExistence(timeout: 5), "저장한 칭찬이 홈 목록에 없어요")
+        let savedRow = scrollToRow(containing: token)
+        XCTAssertTrue(savedRow.exists, "저장한 칭찬이 홈 목록에 없어요")
         XCTAssertEqual(try todayCount(), startCount + 1, "오늘의 칭찬 개수가 1 늘지 않았어요")
         shot("home-saved")
 
         // 4) 앱을 완전히 종료했다가 다시 켜도 남아 있는지 (SwiftData 저장 확인)
         app.terminate()
         app.launch()
-        XCTAssertTrue(row(containing: token).waitForExistence(timeout: 5), "앱을 다시 켜니 칭찬이 사라졌어요")
+        XCTAssertTrue(scrollToRow(containing: token).exists, "앱을 다시 켜니 칭찬이 사라졌어요")
         XCTAssertEqual(try todayCount(), startCount + 1, "다시 켠 뒤 개수가 달라요")
         shot("home-after-relaunch")
 
@@ -103,9 +104,9 @@ final class PraiseFlowUITests: XCTestCase {
 
         // 7) 홈에서 길게 눌러 삭제
         tapTab("홈")
-        let savedRow = row(containing: token)
-        XCTAssertTrue(savedRow.waitForExistence(timeout: 5))
-        savedRow.press(forDuration: 1.2)
+        let target = scrollToRow(containing: token)
+        XCTAssertTrue(target.exists)
+        target.press(forDuration: 1.2)
         let deleteButton = app.buttons["삭제"].firstMatch
         XCTAssertTrue(deleteButton.waitForExistence(timeout: 5), "삭제 메뉴가 나오지 않았어요")
         deleteButton.tap()
@@ -164,6 +165,81 @@ final class PraiseFlowUITests: XCTestCase {
         shot("theme-settings-restored")
     }
 
+    // MARK: - 빠른 뿌듯 칩 · 캘린더 배지 · 랭킹 · 기록 알림
+
+    /// 하루콩 감성으로 더한 네 가지를 실제로 눌러서 확인한다.
+    /// 빠른 칩으로 기록 → 캘린더 배지·개수 → 결산 Top 3(주간·연간) → 설정의 기록 알림 스위치.
+    /// 테스트가 남긴 기록은 마지막에 홈에서 지우고, 알림 설정도 꺼 둔다.
+    func testQuickChipsCalendarBadgesSummaryRankingAndReminder() throws {
+        app.launch()
+        let start = try todayCount()
+        shot("chips-home-empty")
+
+        // 1) 빠른 뿌듯 칩: 탭 한 번으로 오늘의 뿌듯이 저장된다
+        let water = element("quickChip.water")
+        XCTAssertTrue(water.waitForExistence(timeout: 5), "홈에 빠른 뿌듯 칩이 없어요")
+        water.tap()
+        XCTAssertTrue(element("quickChip.feedback").waitForExistence(timeout: 2), "칩을 눌렀을 때 '+1' 표시가 없어요")
+        shot("chips-home-one")
+        XCTAssertEqual(try todayCount(), start + 1, "칩을 눌렀는데 오늘 개수가 늘지 않았어요")
+        XCTAssertTrue(row(containing: "물 한 잔 마심").waitForExistence(timeout: 5), "칩으로 남긴 기록이 홈 목록에 없어요")
+
+        // 같은 칩을 또 누르면 한 개 더 (결산 순위에 쌓인다)
+        water.tap()
+        element("quickChip.rest").tap()
+        XCTAssertEqual(try todayCount(), start + 3, "칩 세 번을 눌렀는데 개수가 3 늘지 않았어요")
+        shot("chips-home-three")
+
+        // 2) 캘린더: 날짜 아래 배지 + 그날 개수
+        tapTab("캘린더")
+        let markedDay = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "뿌듯 기록 있음")).firstMatch
+        XCTAssertTrue(markedDay.waitForExistence(timeout: 5), "캘린더에 기록한 날 배지가 없어요")
+        XCTAssertTrue(markedDay.label.contains("3개"), "배지에 그날 개수가 없어요: \(markedDay.label)")
+        XCTAssertTrue(element("calendar.monthSummary").exists, "이번 달 모아 보기 요약이 없어요")
+        shot("chips-calendar")
+
+        // 3) 결산: 가장 많이 한 뿌듯 Top 3 (주간 · 연간)
+        tapTab("결산")
+        XCTAssertTrue(element("summary.ranking").waitForExistence(timeout: 5), "결산에 '가장 많이 한 뿌듯 Top 3'가 없어요")
+        let firstRank = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == %@ AND label BEGINSWITH %@", "summary.ranking.row", "1위"))
+            .firstMatch
+        XCTAssertTrue(firstRank.waitForExistence(timeout: 3), "랭킹 1위 줄이 없어요")
+        XCTAssertTrue(firstRank.label.contains("물 한 잔 마심"), "1위가 가장 많이 누른 칩이 아니에요: \(firstRank.label)")
+        XCTAssertTrue(firstRank.label.contains("2개"), "1위 개수가 2개가 아니에요: \(firstRank.label)")
+        shot("chips-summary-week")
+
+        app.buttons["연간"].firstMatch.tap()
+        XCTAssertTrue(element("summary.ranking").waitForExistence(timeout: 5), "연간 결산에 랭킹이 없어요")
+        shot("chips-summary-year")
+
+        // 4) 설정: 기록 알림 스위치 + 시간
+        tapTab("설정")
+        let toggle = reminderToggle()
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5), "설정에 기록 알림 스위치가 없어요")
+        XCTAssertEqual(toggle.value as? String, "0", "기록 알림이 처음부터 켜져 있어요")
+        shot("settings-reminder-off")
+
+        toggle.tap()
+        allowNotificationsIfAsked()
+        XCTAssertTrue(waitForValue(toggle, "1", timeout: 10), "기록 알림 스위치가 켜지지 않았어요: \(String(describing: toggle.value))")
+        XCTAssertTrue(element("settings.reminderTime").waitForExistence(timeout: 5), "알림 시간 선택이 나타나지 않았어요")
+        shot("settings-reminder-on")
+
+        // 되돌리기: 알림 끄기
+        toggle.tap()
+        XCTAssertTrue(waitForValue(toggle, "0", timeout: 5), "기록 알림을 다시 끄지 못했어요")
+        XCTAssertTrue(waitForDisappearance(of: element("settings.reminderTime")), "알림을 껐는데 시간 선택이 남아 있어요")
+
+        // 5) 테스트로 남긴 기록 지우기 (다음 테스트·캡처에 영향을 주지 않도록)
+        tapTab("홈")
+        deleteRow(containing: "물 한 잔 마심")
+        deleteRow(containing: "물 한 잔 마심")
+        deleteRow(containing: "제때 쉼")
+        XCTAssertEqual(try todayCount(), start, "테스트로 남긴 기록을 지우지 못했어요")
+        shot("chips-home-cleaned")
+    }
+
     // MARK: - 도우미
 
     private func isThemeSelected(_ identifier: String) -> Bool {
@@ -179,6 +255,13 @@ final class PraiseFlowUITests: XCTestCase {
         app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "praise.row", text))
             .firstMatch
+    }
+
+    /// 설정의 '기록 알림' 스위치. 스위치 요소로 먼저 찾고, 없으면 식별자로 찾는다.
+    private func reminderToggle() -> XCUIElement {
+        let switchElement = app.switches["settings.reminderToggle"].firstMatch
+        if switchElement.waitForExistence(timeout: 3) { return switchElement }
+        return element("settings.reminderToggle")
     }
 
     /// "오늘의 뿌듯 N개" 에서 N 을 읽는다.
@@ -212,6 +295,53 @@ final class PraiseFlowUITests: XCTestCase {
     private func waitForDisappearance(of element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
         let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    private func waitForValue(_ element: XCUIElement, _ value: String, timeout: TimeInterval) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    /// 알림 권한 시스템 알림이 뜨면 '허용'을 누른다. (안 뜨면 그냥 넘어간다)
+    private func allowNotificationsIfAsked() {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        for title in ["허용", "Allow"] {
+            let button = springboard.buttons[title]
+            if button.waitForExistence(timeout: 5) {
+                button.tap()
+                return
+            }
+        }
+        for title in ["허용", "Allow"] {
+            if app.buttons[title].exists {
+                app.buttons[title].tap()
+                return
+            }
+        }
+    }
+
+    /// 기록 한 줄을 길게 눌러 지운다.
+    private func deleteRow(containing text: String) {
+        let target = scrollToRow(containing: text)
+        XCTAssertTrue(target.exists, "지울 기록이 없어요: \(text)")
+        target.press(forDuration: 1.2)
+        let deleteButton = app.buttons["삭제"].firstMatch
+        XCTAssertTrue(deleteButton.waitForExistence(timeout: 5), "삭제 메뉴가 나오지 않았어요")
+        deleteButton.tap()
+        _ = waitForDisappearance(of: target)
+    }
+
+    /// 목록이 화면 아래에 있으면 화면을 올려서 그 줄을 보이게 한다.
+    @discardableResult
+    private func scrollToRow(containing text: String, maxSwipes: Int = 5) -> XCUIElement {
+        var target = row(containing: text)
+        var swipes = 0
+        while !(target.exists && target.isHittable) && swipes < maxSwipes {
+            app.swipeUp()
+            target = row(containing: text)
+            swipes += 1
+        }
+        return target
     }
 
     private func shot(_ name: String) {

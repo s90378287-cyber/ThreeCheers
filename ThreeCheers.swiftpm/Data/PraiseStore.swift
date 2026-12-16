@@ -51,6 +51,11 @@ final class PraiseStore {
         entries.contains { calendar.isDate($0.createdAt, inSameDayAs: date) }
     }
 
+    /// 그날 남긴 기록 수. 캘린더 배지의 크기를 정하는 데 쓴다.
+    func entryCount(on date: Date) -> Int {
+        entries.reduce(0) { $0 + (calendar.isDate($1.createdAt, inSameDayAs: date) ? 1 : 0) }
+    }
+
     // MARK: - 쓰기
 
     func reload() {
@@ -101,6 +106,12 @@ final class PraiseStore {
             errorMessage = error.localizedDescription
             return false
         }
+    }
+
+    /// '빠른 뿌듯 칩'을 눌렀을 때. 칩의 문구와 카테고리 그대로 오늘의 기록으로 저장한다.
+    @discardableResult
+    func add(_ chip: QuickPraiseChip) -> Bool {
+        add(content: chip.title, category: chip.category, source: .quick)
     }
 
     func delete(_ entry: PraiseEntry) {

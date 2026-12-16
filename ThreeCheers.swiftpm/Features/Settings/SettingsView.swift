@@ -5,6 +5,9 @@ struct SettingsView: View {
     @Environment(PraiseStore.self) private var store
     @Environment(ThemeManager.self) private var theme
 
+    /// 기록 알림 설정 (기기에 저장되는 실제 예약)
+    private var reminder: ReminderSettings { ReminderSettings.shared }
+
     private var appVersion: String {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "-"
@@ -56,9 +59,36 @@ struct SettingsView: View {
                     }
                 }
 
+                Section {
+                    Toggle(isOn: reminderEnabledBinding) {
+                        Label("기록 알림", systemImage: "bell")
+                            .foregroundStyle(TCColor.ink)
+                    }
+                    .tint(TCColor.accent)
+                    .accessibilityIdentifier("settings.reminderToggle")
+
+                    if reminder.isEnabled {
+                        DatePicker(
+                            "알림 시간",
+                            selection: reminderTimeBinding,
+                            displayedComponents: .hourAndMinute
+                        )
+                        .accessibilityIdentifier("settings.reminderTime")
+                    }
+
+                    if let warning = reminder.warning {
+                        Text(warning)
+                            .font(TCFont.caption)
+                            .foregroundStyle(TCColor.secondaryStrong)
+                    }
+                } header: {
+                    Text("알림")
+                } footer: {
+                    Text("매일 \(reminder.timeText)에 오늘의 뿌듯을 10초만 되짚어 보는 알림을 보내 드려요. 알림은 이 기기에서만 울려요.")
+                }
+
                 Section("기능") {
                     ComingSoonRow(title: "iCloud 동기화", systemImage: "icloud", isReady: FeatureFlags.iCloudSync)
-                    ComingSoonRow(title: "기록 알림", systemImage: "bell", isReady: FeatureFlags.reminders)
                     ComingSoonRow(title: "홈 화면 위젯", systemImage: "square.grid.2x2", isReady: FeatureFlags.widgets)
                     ComingSoonRow(title: "음성 기록", systemImage: "mic", isReady: FeatureFlags.voiceRecording)
                 }
@@ -66,7 +96,37 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .tcScreenBackground()
             .navigationTitle("설정")
+            .task {
+                // 시스템 설정에서 알림 권한을 바꿨을 수 있으니 열 때마다 확인한다.
+                await reminder.refreshAuthorization()
+            }
         }
+    }
+
+    // MARK: - 알림 설정 연결
+
+    private var reminderEnabledBinding: Binding<Bool> {
+        Binding(
+            get: { reminder.isEnabled },
+            set: { enabled in
+                Task { await reminder.setEnabled(enabled) }
+            }
+        )
+    }
+
+    private var reminderTimeBinding: Binding<Date> {
+        Binding(
+            get: { reminder.timeAsDate() },
+            set: { date in
+                let components = Calendar.praise.dateComponents([.hour, .minute], from: date)
+                Task {
+                    await reminder.setTime(
+                        hour: components.hour ?? ReminderTime.defaultHour,
+                        minute: components.minute ?? ReminderTime.defaultMinute
+                    )
+                }
+            }
+        )
     }
 }
 
