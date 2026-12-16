@@ -21,6 +21,7 @@
 |---|---|---|
 | `ThreeCheers.swiftpm` 시뮬레이터용 빌드 (서명 없음) | ✅ | 2026-12-16, Xcode 16.4 / macOS 15 러너, 커밋 71643f7. BUILD SUCCEEDED, 칭찬셋.app 생성, 코드 경고 없음. https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49761016768 |
 | iPhone 시뮬레이터 실행 (15초 후 충돌 없음) | ✅ | 2026-12-16, 커밋 7b57377. 실행 프로세스 확인, 충돌 보고서 없음. 화면 확인은 아님. https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49762915940 |
+| 6개 화면 시뮬레이터 캡처 (빈 상태) | ✅ | 2026-12-16, iPhone 17 Pro / iOS 26.2 시뮬레이터, 커밋 db8f714. 홈·캘린더·기록하기·작성 시트·결산·설정 모두 표시, 충돌 없음. https://github.com/s90378287-cyber/ThreeCheers/tree/screenshots |
 
 ## 3. iPad Swift Playgrounds
 | 항목 | 상태 | 비고 |
