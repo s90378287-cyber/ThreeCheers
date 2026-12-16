@@ -176,25 +176,32 @@ final class PraiseFlowUITests: XCTestCase {
         shot("chips-home-empty")
 
         // 1) 빠른 뿌듯 칩: 탭 한 번으로 오늘의 뿌듯이 저장된다
-        let water = element("quickChip.water")
-        XCTAssertTrue(water.waitForExistence(timeout: 5), "홈에 빠른 뿌듯 칩이 없어요")
-        water.tap()
+        tapChip("water")
         XCTAssertTrue(element("quickChip.feedback").waitForExistence(timeout: 2), "칩을 눌렀을 때 '+1' 표시가 없어요")
         shot("chips-home-one")
         XCTAssertEqual(try todayCount(), start + 1, "칩을 눌렀는데 오늘 개수가 늘지 않았어요")
         XCTAssertTrue(row(containing: "물 한 잔 마심").waitForExistence(timeout: 5), "칩으로 남긴 기록이 홈 목록에 없어요")
 
         // 같은 칩을 또 누르면 한 개 더 (결산 순위에 쌓인다)
-        water.tap()
-        element("quickChip.rest").tap()
+        // 칩 1개 → 2개 → 3개일 때 캘린더 배지가 어떻게 바뀌는지도 차례로 확인한다.
+        tapTab("캘린더")
+        XCTAssertTrue(markedDay(1).waitForExistence(timeout: 5), "캘린더에 1개 배지가 없어요")
+        shot("chips-calendar-one")
+
+        tapTab("홈")
+        tapChip("water")
+        tapTab("캘린더")
+        XCTAssertTrue(markedDay(2).waitForExistence(timeout: 5), "캘린더에 2개 배지가 없어요")
+        shot("chips-calendar-two")
+
+        tapTab("홈")
+        tapChip("rest")
         XCTAssertEqual(try todayCount(), start + 3, "칩 세 번을 눌렀는데 개수가 3 늘지 않았어요")
         shot("chips-home-three")
 
         // 2) 캘린더: 날짜 아래 배지 + 그날 개수
         tapTab("캘린더")
-        let markedDay = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "뿌듯 기록 있음")).firstMatch
-        XCTAssertTrue(markedDay.waitForExistence(timeout: 5), "캘린더에 기록한 날 배지가 없어요")
-        XCTAssertTrue(markedDay.label.contains("3개"), "배지에 그날 개수가 없어요: \(markedDay.label)")
+        XCTAssertTrue(markedDay(3).waitForExistence(timeout: 5), "캘린더에 3개 배지가 없어요")
         XCTAssertTrue(element("calendar.monthSummary").exists, "이번 달 모아 보기 요약이 없어요")
         shot("chips-calendar")
 
@@ -232,6 +239,7 @@ final class PraiseFlowUITests: XCTestCase {
                 .filter { $0.contains("알림") || $0.contains("권한") }
             print("[UI test] 설정 화면 알림 문구: \(texts)")
             print("[UI test] 스위치 값: \(String(describing: toggle.value))")
+            print("[UI test] 알림 시간 선택 존재: \(element("settings.reminderTime").exists)")
         }
         XCTAssertTrue(becameOn, "기록 알림 스위치가 켜지지 않았어요")
         XCTAssertTrue(element("settings.reminderTime").waitForExistence(timeout: 5), "알림 시간 선택이 나타나지 않았어요")
@@ -266,6 +274,25 @@ final class PraiseFlowUITests: XCTestCase {
         app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "praise.row", text))
             .firstMatch
+    }
+
+    /// 캘린더에서 그날 기록 개수가 적힌 날짜 칸을 찾는다. (예: "뿌듯 기록 있음, 2개")
+    private func markedDay(_ count: Int) -> XCUIElement {
+        app.buttons
+            .matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "뿌듯 기록 있음", "\(count)개"))
+            .firstMatch
+    }
+
+    /// 빠른 칩을 누른다. 화면이 바뀌는 중이면 잠깐 기다린다.
+    private func tapChip(_ id: String) {
+        let chip = element("quickChip.\(id)")
+        XCTAssertTrue(chip.waitForExistence(timeout: 5), "빠른 칩이 없어요: \(id)")
+        var attempts = 0
+        while !chip.isHittable && attempts < 10 {
+            usleep(200_000)
+            attempts += 1
+        }
+        chip.tap()
     }
 
     /// 설정의 '기록 알림' 스위치. 스위치 요소로 먼저 찾고, 없으면 식별자로 찾는다.
@@ -322,7 +349,8 @@ final class PraiseFlowUITests: XCTestCase {
 
         while Date() < deadline {
             for title in ["허용", "Allow"] {
-                for host in [springboard, app] {
+                let hosts: [XCUIApplication] = [springboard, app]
+                for host in hosts {
                     let button = host.buttons[title]
                     if button.exists && button.isHittable {
                         button.tap()
