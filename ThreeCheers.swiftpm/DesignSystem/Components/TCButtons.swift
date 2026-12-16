@@ -19,6 +19,14 @@ struct TCActionButton: View {
             case .secondary: return TCColor.secondaryStrong
             }
         }
+
+        /// 카드가 바탕에 묻히지 않도록 두르는 테마 색 테두리
+        var border: Color {
+            switch self {
+            case .primary: return TCColor.accentBorder
+            case .secondary: return TCColor.cardBorder
+            }
+        }
     }
 
     let title: String
@@ -56,6 +64,10 @@ struct TCActionButton: View {
             .background(
                 RoundedRectangle(cornerRadius: TCRadius.card, style: .continuous)
                     .fill(isComingSoon ? TCColor.surfaceMuted : tone.fill)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: TCRadius.card, style: .continuous)
+                    .stroke(isComingSoon ? TCColor.cardBorder : tone.border, lineWidth: 1.5)
             )
         }
         .buttonStyle(TCPressableStyle())

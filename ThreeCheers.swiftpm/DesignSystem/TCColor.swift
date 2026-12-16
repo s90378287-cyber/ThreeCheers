@@ -18,6 +18,7 @@ enum TCColor {
     static var accentSoft: Color { palette.accentSoft }      // 카드 채움
     static var accentMid: Color { palette.accentMid }        // 장식 아이콘·그래프 기본 막대
     static var accentBorder: Color { palette.accentBorder }  // 선택 테두리
+    static var cardBorder: Color { palette.cardBorder }      // 바탕과 비슷한 카드의 테두리
 
     // 보조 포인트
     static var secondary: Color { palette.secondary }

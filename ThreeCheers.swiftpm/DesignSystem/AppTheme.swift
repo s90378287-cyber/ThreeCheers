@@ -33,6 +33,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 accentSoft: Color(hex: 0xECE5FF),
                 accentMid: Color(hex: 0xB5A4F0),
                 accentBorder: Color(hex: 0xDCD2F7),
+                cardBorder: Color(hex: 0xD3C4F4),
                 secondary: Color(hex: 0xD9805C),
                 secondarySoft: Color(hex: 0xFDEDE4),
                 secondaryStrong: Color(hex: 0xA0522D),
@@ -57,6 +58,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 accentSoft: Color(hex: 0xFDF0F3),
                 accentMid: Color(hex: 0xD688A2),
                 accentBorder: Color(hex: 0xF3D2DC),
+                cardBorder: Color(hex: 0xECBDCE),
                 secondary: Color(hex: 0xD98F63),
                 secondarySoft: Color(hex: 0xFDEEE4),
                 secondaryStrong: Color(hex: 0x9E5A34),
@@ -81,6 +83,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 accentSoft: Color(hex: 0xECF4FC),
                 accentMid: Color(hex: 0x6B9AD6),
                 accentBorder: Color(hex: 0xCFE2F5),
+                cardBorder: Color(hex: 0xBED5EF),
                 secondary: Color(hex: 0xD9805C),
                 secondarySoft: Color(hex: 0xFDEDE4),
                 secondaryStrong: Color(hex: 0xA0522D),
@@ -105,6 +108,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 accentSoft: Color(hex: 0xEEF6F0),
                 accentMid: Color(hex: 0x72AB8A),
                 accentBorder: Color(hex: 0xD3E6DA),
+                cardBorder: Color(hex: 0xBFDCC9),
                 secondary: Color(hex: 0xCE8A5D),
                 secondarySoft: Color(hex: 0xFCEFE0),
                 secondaryStrong: Color(hex: 0x9E5A34),
@@ -128,6 +132,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 accentSoft: Color(hex: 0xFFF9E6),
                 accentMid: Color(hex: 0xC9A23F),
                 accentBorder: Color(hex: 0xF1E3B8),
+                cardBorder: Color(hex: 0xE7D195),
                 secondary: Color(hex: 0xD27A5A),
                 secondarySoft: Color(hex: 0xFDEFE8),
                 secondaryStrong: Color(hex: 0x9E5239),
@@ -161,6 +166,8 @@ struct TCThemePalette {
     let accentMid: Color
     /// 선택 테두리·옅은 선
     let accentBorder: Color
+    /// 바탕과 비슷한 카드(비활성·보조 표면)에 두르는 테두리 — 테마 색에 맞춘다
+    let cardBorder: Color
     /// 보조 포인트 (그때의 뿌듯·안내 배너 등)
     let secondary: Color
     let secondarySoft: Color
