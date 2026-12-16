@@ -41,7 +41,7 @@ enum TCColor {
     /// 그래프 눈금선
     static var chartGrid: Color { palette.chartGrid }
 
-    /// 한 해 뿌듯 지도 칸 색 (0 = 기록 없음 → 4 = 많음)
+    /// 한 해 뿌듯 지도 칸 색 (0 = 기록 없음, 1개, 2개, 3개 이상)
     static var heatLevels: [Color] { palette.heatLevels }
     /// 아직 오지 않은 날
     static var heatFuture: Color { palette.heatFuture }

@@ -41,7 +41,6 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 heatFuture: Color(hex: 0xF5F3FA),
                 heatLevels: [
                     Color(hex: 0xF1EEF9),
-                    Color(hex: 0xDDD3F8),
                     Color(hex: 0xC4B4F5),
                     Color(hex: 0x9B83E6),
                     Color(hex: 0x6B52D6),
@@ -66,7 +65,6 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 heatFuture: Color(hex: 0xFDF7F9),
                 heatLevels: [
                     Color(hex: 0xFDF4F6),
-                    Color(hex: 0xFAE0E7),
                     Color(hex: 0xF5CAD6),
                     Color(hex: 0xE3A2B8),
                     Color(hex: 0xA4526F),
@@ -91,7 +89,6 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 heatFuture: Color(hex: 0xF5F9FD),
                 heatLevels: [
                     Color(hex: 0xF5FAFE),
-                    Color(hex: 0xDCECFB),
                     Color(hex: 0xBFD9F4),
                     Color(hex: 0x8FB4E4),
                     Color(hex: 0x3A6CB8),
@@ -116,7 +113,6 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 heatFuture: Color(hex: 0xF5FAF7),
                 heatLevels: [
                     Color(hex: 0xF3F9F5),
-                    Color(hex: 0xD9EEE1),
                     Color(hex: 0xB8DCC6),
                     Color(hex: 0x8EC1A5),
                     Color(hex: 0x407859),
@@ -140,7 +136,6 @@ enum AppTheme: String, CaseIterable, Identifiable {
                 heatFuture: Color(hex: 0xFCFAF1),
                 heatLevels: [
                     Color(hex: 0xFFFCF0),
-                    Color(hex: 0xFFF4C8),
                     Color(hex: 0xFFE99A),
                     Color(hex: 0xEDCB65),
                     Color(hex: 0x8F6800),
@@ -173,5 +168,7 @@ struct TCThemePalette {
     let divider: Color
     let chartGrid: Color
     let heatFuture: Color
+    /// 한 해 뿌듯 지도 칸 색 [기록 없음, 1개, 2개, 3개 이상].
+    /// 하루 1개만 남겨도 잘 보이도록 1단계부터 중간 톤을 쓴다.
     let heatLevels: [Color]
 }
