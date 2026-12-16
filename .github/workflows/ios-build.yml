@@ -146,6 +146,8 @@ jobs:
             -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/uitest.log" \
             | grep -E "Test Case|error:|XCTAssert|\*\* TEST|\*\* BUILD" || true
+          echo "UI test app bundle:"; ls -la "$RUNNER_TEMP/dd-ui/Build/Products/Debug-iphonesimulator/ThreeCheers.app" | head -15 || true
+          echo "Swift files compiled for UI test app: $(grep -cE '^SwiftCompile .*ThreeCheers\.swiftpm/.*\.swift' "$RUNNER_TEMP/uitest.log" || true)"
           ls -la "$RUNNER_TEMP/shots/uitest" || true
           grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/uitest.log"
 
