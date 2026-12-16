@@ -1,0 +1,378 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild build -scheme ThreeCheers -destination "generic/platform=iOS Simulator" -derivedDataPath /Users/runner/work/_temp/dd CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  ThreeCheers: /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (1 target)
+    Target '칭찬노트' in project 'ThreeCheers' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources/AppPlaygroundDefaultAssetCatalog.xcassets
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+Build description signature: afdbbdc30b3231672a5c645f204567be
+Build description path: /Users/runner/work/_temp/dd/Build/Intermediates.noindex/XCBuildData/afdbbdc30b3231672a5c645f204567be.xcbuilddata
+ClangStatCache /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -o /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/_temp/dd/Build/Products
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    builtin-create-build-directory /Users/runner/work/_temp/dd/Build/Products
+
+CreateBuildDirectory /Users/runner/work/_temp/dd/Build/Intermediates.noindex
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    builtin-create-build-directory /Users/runner/work/_temp/dd/Build/Intermediates.noindex
+
+CreateBuildDirectory /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    builtin-create-build-directory /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator
+
+CreateBuildDirectory /Users/runner/work/_temp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    builtin-create-build-directory /Users/runner/work/_temp/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+CreateBuildDirectory /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    builtin-create-build-directory /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/칭찬노트-DebugDylibPath-normal-arm64.txt (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/칭찬노트-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/칭찬노트.DependencyStaticMetadataFileList (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/칭찬노트.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/칭찬노트.DependencyMetadataFileList (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/칭찬노트.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/칭찬노트-DebugDylibPath-normal-x86_64.txt (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/칭찬노트-DebugDylibPath-normal-x86_64.txt
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/칭찬노트-DebugDylibInstallName-normal-x86_64.txt (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/칭찬노트-DebugDylibInstallName-normal-x86_64.txt
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/칭찬노트-DebugDylibInstallName-normal-arm64.txt (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/칭찬노트-DebugDylibInstallName-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/empty-칭찬노트.plist (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/empty-칭찬노트.plist
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트_const_extract_protocols.json (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트.SwiftFileList (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트.SwiftConstValuesFileList (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트.LinkFileList (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트-OutputFileMap.json (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/칭찬노트_const_extract_protocols.json (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/칭찬노트_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/칭찬노트.SwiftFileList (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/칭찬노트.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/칭찬노트.SwiftConstValuesFileList (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/칭찬노트.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/칭찬노트.LinkFileList (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/칭찬노트.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/칭찬노트-OutputFileMap.json (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    write-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/칭찬노트-OutputFileMap.json
+
+MkDir /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/칭찬노트.app (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    /bin/mkdir -p /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/칭찬노트.app
+
+GenerateAppPlaygroundAssetCatalog /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources/AppPlaygroundDefaultAssetCatalog.xcassets (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/appleProductTypesTool -generatePlaceholderAppIconAsset -placeholderAppIconEnumName heart -appIconAssetName __PlaceholderAppIcon -generateAccentColorAsset -accentColorPresetName purple -accentColorAssetName __PresetAccentColor -output /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources/AppPlaygroundDefaultAssetCatalog.xcassets
+
+Ld /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/Binary/__preview.dylib normal x86_64 (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target x86_64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -install_name @rpath/칭찬노트.debug.dylib -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트_dependency_info.dat -o /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/Binary/__preview.dylib
+
+MkDir /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/assetcatalog_output/unthinned (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    /bin/mkdir -p /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/assetcatalog_output/unthinned
+
+Ld /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/Binary/__preview.dylib normal arm64 (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -dynamiclib -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -O0 -L/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -install_name @rpath/칭찬노트.debug.dylib -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/칭찬노트_dependency_info.dat -o /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/Binary/__preview.dylib
+
+MkDir /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/assetcatalog_output/thinned (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    /bin/mkdir -p /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/assetcatalog_output/thinned
+
+CpResource /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/칭찬노트.app/NanumSquareRoundEB.ttf /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Resources/NanumSquareRoundEB.ttf (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Resources/NanumSquareRoundEB.ttf /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/칭찬노트.app
+
+CpResource /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/칭찬노트.app/NanumSquareRoundB.ttf /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Resources/NanumSquareRoundB.ttf (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Resources/NanumSquareRoundB.ttf /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/칭찬노트.app
+
+CompileAssetCatalogVariant thinned /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/칭찬노트.app /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources/AppPlaygroundDefaultAssetCatalog.xcassets (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources/AppPlaygroundDefaultAssetCatalog.xcassets --compile /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/assetcatalog_generated_info.plist_thinned --app-icon __PlaceholderAppIcon --accent-color __PresetAccentColor --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --target-device ipad --minimum-deployment-target 17.0 --platform iphonesimulator
+/* com.apple.actool.compilation-results */
+/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/assetcatalog_output/thinned/Assets.car
+/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/assetcatalog_output/thinned/__PlaceholderAppIcon60x60@2x.png
+/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/assetcatalog_output/thinned/__PlaceholderAppIcon76x76@2x~ipad.png
+
+
+CreateUniversalBinary /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/칭찬노트.app/__preview.dylib normal arm64\ x86_64 (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm
+    /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo -create /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/Binary/__preview.dylib /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/Binary/__preview.dylib -output /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/칭찬노트.app/__preview.dylib
+
+SwiftDriver 칭찬노트 normal arm64 com.apple.xcode.tools.swift.compiler (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name 칭찬노트 -Onone -enforce-exclusivity\=checked @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/칭찬노트.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/_temp/dd/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j5 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/칭찬노트-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/칭찬노트.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/dd/ModuleCache.noindex/Session.modulevalidation -package-name threecheers_swiftpm -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/칭찬노트_const_extract_protocols.json -Xcc -I/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -working-directory /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftDriver 칭찬노트 normal x86_64 com.apple.xcode.tools.swift.compiler (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name 칭찬노트 -Onone -enforce-exclusivity\=checked @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target x86_64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/_temp/dd/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j5 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/dd/ModuleCache.noindex/Session.modulevalidation -package-name threecheers_swiftpm -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트_const_extract_protocols.json -Xcc -I/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -working-directory /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+SwiftCompile normal arm64 Compiling\ TCFont.swift,\ TCFontLoader.swift,\ TCLayout.swift,\ MonthGrid.swift,\ PraiseCalendarView.swift,\ ComposeView.swift,\ PraiseEditorSheet.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCFont.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCFontLoader.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCLayout.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Calendar/MonthGrid.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Calendar/PraiseCalendarView.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Compose/ComposeView.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Compose/PraiseEditorSheet.swift (in target '칭찬노트' from project 'ThreeCheers')
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCFont.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCFontLoader.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+/Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCFontLoader.swift:39:33: error: type 'Bundle' has no member 'module'
+            if let url = Bundle.module.url(forResource: name, withExtension: "ttf") {
+                         ~~~~~~ ^~~~~~
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCLayout.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Calendar/MonthGrid.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Calendar/PraiseCalendarView.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Compose/ComposeView.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Compose/PraiseEditorSheet.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+Failed frontend command:
+/Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/App/AppTab.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/App/DebugSelfTest.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/App/LaunchOptions.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/App/RootTabView.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/App/ThreeCheersApp.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/InMemoryPraiseRepository.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/PersistenceController.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/PraiseRepository.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/PraiseStore.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/SwiftData/PraiseRecord.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/SwiftData/SwiftDataPraiseRepository.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCButtons.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCCard.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCComingSoonBadge.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCEmptyState.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCColor.swift -primary-file /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCFont.swift -primary-file /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCFontLoader.swift -primary-file /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCLayout.swift -primary-file /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Calendar/MonthGrid.swift -primary-file /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Calendar/PraiseCalendarView.swift -primary-file /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Compose/ComposeView.swift -primary-file /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Compose/PraiseEditorSheet.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/HomeHeaderSection.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/HomeView.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/PraiseRow.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/RecordActionSection.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/TodayCountCard.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/TodayPraiseListSection.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Settings/SettingsView.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Summary/SummaryView.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Models/PraiseCategory.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Models/PraiseEntry.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Services/Audio/VoiceRecordingService.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Services/FeatureFlags.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Services/Speech/SpeechRecognitionService.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Services/Sync/CloudSyncService.swift -supplementary-output-file-map /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/supplementaryOutputs-5 -target arm64-apple-ios17.0-simulator -Xllvm -aarch64-use-tbi -enable-objc-interop -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -I /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -no-color-diagnostics -enable-testing -g -debug-info-format\=dwarf -dwarf-version\=4 -module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -swift-version 5 -enforce-exclusivity\=checked -Onone -D SWIFT_PACKAGE -D DEBUG -D Xcode -serialize-debugging-options -const-gather-protocols-file /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/칭찬노트_const_extract_protocols.json -enable-experimental-feature DebugDescriptionMacro -empty-abi-descriptor -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode -resource-dir /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift -enable-anonymous-context-mangled-names -file-compilation-dir /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -Xcc -I/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -module-name 칭찬노트 -package-name threecheers_swiftpm -frontend-parseable-output -disable-clang-spi -target-sdk-version 18.5 -target-sdk-name iphonesimulator18.5 -external-plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/lib/swift/host/plugins\#/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server -external-plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/local/lib/swift/host/plugins\#/Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/usr/bin/swift-plugin-server -in-process-plugin-server-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/local/lib/swift/host/plugins -o /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/TCFont.o -o /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/TCFontLoader.o -o /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/TCLayout.o -o /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/MonthGrid.o -o /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/PraiseCalendarView.o -o /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/ComposeView.o -o /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/PraiseEditorSheet.o -index-unit-output-path /ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/TCFont.o -index-unit-output-path /ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/TCFontLoader.o -index-unit-output-path /ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/TCLayout.o -index-unit-output-path /ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/MonthGrid.o -index-unit-output-path /ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/PraiseCalendarView.o -index-unit-output-path /ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/ComposeView.o -index-unit-output-path /ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/arm64/PraiseEditorSheet.o -index-store-path /Users/runner/work/_temp/dd/Index.noindex/DataStore -index-system-modules
+SwiftCompile normal arm64 Compiling\ PraiseStore.swift,\ PraiseRecord.swift,\ SwiftDataPraiseRepository.swift,\ TCButtons.swift,\ TCCard.swift,\ TCComingSoonBadge.swift,\ TCEmptyState.swift,\ TCColor.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/PraiseStore.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/SwiftData/PraiseRecord.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/SwiftData/SwiftDataPraiseRepository.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCButtons.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCCard.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCComingSoonBadge.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCEmptyState.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCColor.swift (in target '칭찬노트' from project 'ThreeCheers')
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/PraiseStore.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/SwiftData/PraiseRecord.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/SwiftData/SwiftDataPraiseRepository.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCButtons.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCCard.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCComingSoonBadge.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCEmptyState.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCColor.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ 칭찬노트 (in target '칭찬노트' from project 'ThreeCheers')
+
+EmitSwiftModule normal arm64 (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftEmitModule normal x86_64 Emitting\ module\ for\ 칭찬노트 (in target '칭찬노트' from project 'ThreeCheers')
+
+EmitSwiftModule normal x86_64 (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal x86_64 Compiling\ SummaryView.swift,\ PraiseCategory.swift,\ PraiseEntry.swift,\ VoiceRecordingService.swift,\ FeatureFlags.swift,\ SpeechRecognitionService.swift,\ CloudSyncService.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Summary/SummaryView.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Models/PraiseCategory.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Models/PraiseEntry.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Services/Audio/VoiceRecordingService.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Services/FeatureFlags.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Services/Speech/SpeechRecognitionService.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Services/Sync/CloudSyncService.swift (in target '칭찬노트' from project 'ThreeCheers')
+SwiftCompile normal x86_64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Summary/SummaryView.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Models/PraiseCategory.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Models/PraiseEntry.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Services/Audio/VoiceRecordingService.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Services/FeatureFlags.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Services/Speech/SpeechRecognitionService.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Services/Sync/CloudSyncService.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 Compiling\ HomeHeaderSection.swift,\ HomeView.swift,\ PraiseRow.swift,\ RecordActionSection.swift,\ TodayCountCard.swift,\ TodayPraiseListSection.swift,\ SettingsView.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/HomeHeaderSection.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/HomeView.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/PraiseRow.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/RecordActionSection.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/TodayCountCard.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/TodayPraiseListSection.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Settings/SettingsView.swift (in target '칭찬노트' from project 'ThreeCheers')
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/HomeHeaderSection.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/HomeView.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/PraiseRow.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/RecordActionSection.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/TodayCountCard.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Home/TodayPraiseListSection.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Settings/SettingsView.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal x86_64 Compiling\ PraiseStore.swift,\ PraiseRecord.swift,\ SwiftDataPraiseRepository.swift,\ TCButtons.swift,\ TCCard.swift,\ TCComingSoonBadge.swift,\ TCEmptyState.swift,\ TCColor.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/PraiseStore.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/SwiftData/PraiseRecord.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/SwiftData/SwiftDataPraiseRepository.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCButtons.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCCard.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCComingSoonBadge.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCEmptyState.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCColor.swift (in target '칭찬노트' from project 'ThreeCheers')
+
+SwiftCompile normal x86_64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/PraiseStore.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/SwiftData/PraiseRecord.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Data/SwiftData/SwiftDataPraiseRepository.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCButtons.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCCard.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCComingSoonBadge.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/Components/TCEmptyState.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftCompile normal x86_64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCColor.swift (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for 칭찬노트 (in target '칭찬노트' from project 'ThreeCheers')
+
+SwiftDriverJobDiscovery normal x86_64 Emitting module for 칭찬노트 (in target '칭찬노트' from project 'ThreeCheers')
+
+SwiftDriver\ Compilation\ Requirements 칭찬노트 normal x86_64 com.apple.xcode.tools.swift.compiler (in target '칭찬노트' from project 'ThreeCheers')
+    cd /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name 칭찬노트 -Onone -enforce-exclusivity\=checked @/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DXcode -plugin-path /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk -target x86_64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/_temp/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/_temp/dd/Index.noindex/DataStore -swift-version 5 -I /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -I /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator18.5.sdk/Developer/Library/Frameworks -c -j5 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/_temp/dd/SDKStatCaches.noindex/iphonesimulator18.5-22F76-96ae0914227b19deccb34b33ba7b5dea.sdkstatcache -output-file-map /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/_temp/dd/ModuleCache.noindex/Session.modulevalidation -package-name threecheers_swiftpm -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/Objects-normal/x86_64/칭찬노트_const_extract_protocols.json -Xcc -I/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources-normal/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources/x86_64 -Xcc -I/Users/runner/work/_temp/dd/Build/Intermediates.noindex/ThreeCheers.build/Debug-iphonesimulator/칭찬노트.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -working-directory /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/.swiftpm/xcode -experimental-emit-module-separately -disable-cmo
+
+note: Disabling hardened runtime with ad-hoc codesigning. (in target '칭찬노트' from project 'ThreeCheers')
+** BUILD FAILED **
+
+
+The following build commands failed:
+	SwiftCompile normal arm64 /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCFontLoader.swift (in target '칭찬노트' from project 'ThreeCheers')
+	SwiftCompile normal arm64 Compiling\ TCFont.swift,\ TCFontLoader.swift,\ TCLayout.swift,\ MonthGrid.swift,\ PraiseCalendarView.swift,\ ComposeView.swift,\ PraiseEditorSheet.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCFont.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCFontLoader.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/DesignSystem/TCLayout.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Calendar/MonthGrid.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Calendar/PraiseCalendarView.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Compose/ComposeView.swift /Users/runner/work/ThreeCheers/ThreeCheers/ThreeCheers.swiftpm/Features/Compose/PraiseEditorSheet.swift (in target '칭찬노트' from project 'ThreeCheers')
+	Building workspace ThreeCheers with scheme ThreeCheers
+(3 failures)
