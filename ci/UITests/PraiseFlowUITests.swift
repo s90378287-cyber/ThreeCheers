@@ -125,27 +125,33 @@ final class PraiseFlowUITests: XCTestCase {
     // MARK: - 테마 색상
 
     /// 설정에서 테마를 바꾸면 모든 탭에 바로 적용되고, 앱을 껐다 켜도 기억하는지 확인한다.
+    /// 다섯 테마의 홈 화면(음성 기록 카드 테두리 포함)을 차례로 캡처한다.
     /// 다른 테스트에 영향이 없도록 끝에서 기본 테마(라일락)로 되돌린다.
     func testSwitchThemePersistsAndRestoresLilac() throws {
         app.launch()
         tapTab("설정")
 
         let lilac = element("theme.lilac")
-        let pink = element("theme.pink")
         XCTAssertTrue(lilac.waitForExistence(timeout: 5), "테마 색상 선택이 없어요")
         XCTAssertTrue(isThemeSelected("theme.lilac"), "처음 테마가 라일락이 아니에요")
         shot("theme-settings-default")
 
-        pink.tap()
+        for option in ["lilac", "pink", "blue", "mint", "lemon"] {
+            element("theme.\(option)").tap()
+            XCTAssertTrue(isThemeSelected("theme.\(option)"), "\(option) 테마가 선택되지 않았어요")
+            if option == "pink" { shot("theme-settings-pink") }
+
+            tapTab("홈")
+            XCTAssertTrue(element("home.todayCount").waitForExistence(timeout: 5), "홈이 열리지 않았어요")
+            shot("theme-\(option)-home")
+
+            tapTab("설정")
+            XCTAssertTrue(element("theme.\(option)").waitForExistence(timeout: 5), "설정이 열리지 않았어요")
+        }
+
+        // 앱을 완전히 종료했다가 다시 켜도 고른 테마가 유지되는지 (연핑크로 확인)
+        element("theme.pink").tap()
         XCTAssertTrue(isThemeSelected("theme.pink"), "연핑크 테마가 선택되지 않았어요")
-        shot("theme-settings-pink")
-
-        // 모든 탭에 바로 적용되는지 홈에서 확인
-        tapTab("홈")
-        XCTAssertTrue(element("home.todayCount").waitForExistence(timeout: 5), "홈이 열리지 않았어요")
-        shot("theme-pink-home")
-
-        // 앱을 완전히 종료했다가 다시 켜도 고른 테마가 유지되는지
         app.terminate()
         app.launch()
         tapTab("설정")
