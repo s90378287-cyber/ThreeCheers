@@ -23,6 +23,11 @@ struct WidgetSnapshot: Codable, Equatable {
     var leadingBlanks: Int
     /// 고른 테마 (`AppTheme.rawValue`)
     var themeRaw: String
+    /// 오늘 남긴 뿌듯 문장 (최근 것부터 최대 3개, '오늘의 기록 3줄' 위젯용). 기기 안 App Group 폴더에만 남는다.
+    var todayTexts: [String] = []
+
+    /// '오늘의 기록 3줄'에 보여 줄 문장 수
+    static let todayTextLimit = 3
 
     var monthTotal: Int { monthDayCounts.reduce(0, +) }
     var recordedDays: Int { monthDayCounts.filter { $0 > 0 }.count }
@@ -40,15 +45,24 @@ struct WidgetSnapshot: Codable, Equatable {
         let dayCount = calendar.range(of: .day, in: .month, for: now)?.count ?? 30
         var counts = Array(repeating: 0, count: dayCount)
         var today = 0
+        var todayEntries: [PraiseEntry] = []
         for entry in entries where entry.createdAt >= month.start && entry.createdAt < month.end {
             let day = calendar.component(.day, from: entry.createdAt)
             if (1...dayCount).contains(day) { counts[day - 1] += 1 }
-            if calendar.isDate(entry.createdAt, inSameDayAs: now) { today += 1 }
+            if calendar.isDate(entry.createdAt, inSameDayAs: now) {
+                today += 1
+                todayEntries.append(entry)
+            }
         }
+        let texts = todayEntries
+            .sorted { $0.createdAt > $1.createdAt }
+            .prefix(todayTextLimit)
+            .map(\.content)
         let weekday = calendar.component(.weekday, from: month.start)
         let blanks = (weekday - calendar.firstWeekday + 7) % 7
         return WidgetSnapshot(generatedAt: now, dayStart: dayStart, todayCount: today, monthStart: month.start,
-                              monthDayCounts: counts, leadingBlanks: blanks, themeRaw: themeRaw)
+                              monthDayCounts: counts, leadingBlanks: blanks, themeRaw: themeRaw,
+                              todayTexts: Array(texts))
     }
 
     /// 아무 기록이 없는 요약 (요약 파일이 아직 없을 때)
@@ -65,9 +79,24 @@ struct WidgetSnapshot: Codable, Equatable {
         if !calendar.isDate(dayStart, inSameDayAs: now) {
             copy.dayStart = calendar.startOfDay(for: now)
             copy.todayCount = 0
+            copy.todayTexts = []
         }
         return copy
     }
+
+    /// 위젯의 빠른 칩으로 하나 남겼을 때, 앱이 새 요약을 남기기 전까지 위젯이 바로 보여 줄 값
+    func recording(content: String, at now: Date, calendar: Calendar = .praise) -> WidgetSnapshot {
+        var copy = adjusted(to: now, calendar: calendar)
+        copy.generatedAt = now
+        copy.todayCount += 1
+        let day = calendar.component(.day, from: now)
+        if copy.monthDayCounts.indices.contains(day - 1) { copy.monthDayCounts[day - 1] += 1 }
+        copy.todayTexts = Array(([content] + copy.todayTexts).prefix(Self.todayTextLimit))
+        return copy
+    }
+
+    /// 이번 달 기록이 가장 많은 날의 개수 (이달의 꽃 크기)
+    var bestDayCount: Int { monthDayCounts.max() ?? 0 }
 
     /// 오늘 개수에 맞춘 짧은 응원
     static func cheer(todayCount: Int) -> String {
@@ -88,8 +117,8 @@ struct WidgetSnapshot: Codable, Equatable {
             .appendingPathComponent(fileName)
     }
 
-    static func load() -> WidgetSnapshot? {
-        guard let url = sharedFileURL, let data = try? Data(contentsOf: url) else { return nil }
+    static func load(from fileURL: URL? = sharedFileURL) -> WidgetSnapshot? {
+        guard let url = fileURL, let data = try? Data(contentsOf: url) else { return nil }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .secondsSince1970
         return try? decoder.decode(WidgetSnapshot.self, from: data)
@@ -97,11 +126,30 @@ struct WidgetSnapshot: Codable, Equatable {
 
     /// App Group 폴더에 쓴다. 폴더가 없으면 false.
     @discardableResult
-    func save() throws -> Bool {
-        guard let url = Self.sharedFileURL else { return false }
+    func save(to fileURL: URL? = sharedFileURL) throws -> Bool {
+        guard let url = fileURL else { return false }
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .secondsSince1970
         try encoder.encode(self).write(to: url, options: .atomic)
         return true
+    }
+}
+
+extension WidgetSnapshot {
+    private enum CodingKeys: String, CodingKey {
+        case generatedAt, dayStart, todayCount, monthStart, monthDayCounts, leadingBlanks, themeRaw, todayTexts
+    }
+
+    /// 예전 앱이 남긴 요약(todayTexts 없음)도 읽는다
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        generatedAt = try container.decode(Date.self, forKey: .generatedAt)
+        dayStart = try container.decode(Date.self, forKey: .dayStart)
+        todayCount = try container.decode(Int.self, forKey: .todayCount)
+        monthStart = try container.decode(Date.self, forKey: .monthStart)
+        monthDayCounts = try container.decode([Int].self, forKey: .monthDayCounts)
+        leadingBlanks = try container.decode(Int.self, forKey: .leadingBlanks)
+        themeRaw = try container.decode(String.self, forKey: .themeRaw)
+        todayTexts = try container.decodeIfPresent([String].self, forKey: .todayTexts) ?? []
     }
 }

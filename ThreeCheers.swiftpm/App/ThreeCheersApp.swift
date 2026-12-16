@@ -34,6 +34,8 @@ struct ThreeCheersApp: App {
     }
 
     private func publishWidgetSnapshot() {
+        // 위젯의 빠른 칩으로 남긴 뿌듯을 먼저 기록으로 옮긴다 (옮긴 게 있으면 entries 가 바뀌어 다시 불린다)
+        if store.importWidgetQuickPraises() > 0 { return }
         WidgetSnapshotPublisher.publish(entries: store.entries, theme: ThemeManager.shared.selected, calendar: store.calendar)
     }
 

@@ -160,20 +160,41 @@ final class PraiseFlowUITests: XCTestCase {
         XCTAssertTrue(widgetRow.waitForExistence(timeout: 5), "설정에 홈 화면 위젯 항목이 없어요")
         scrollTo(widgetRow)
         widgetRow.tap()
+
+        // 위젯 종류별 미리보기: 작은(오늘의 뿌듯 · 이달의 꽃) · 중간(오늘의 기록 3줄 · 빠른 뿌듯 · 이달의 정원) · 잠금 화면(원형 · 사각형)
         XCTAssertTrue(element("widget.preview.small").waitForExistence(timeout: 5), "작은 위젯 미리보기가 없어요")
-        XCTAssertTrue(element("widget.preview.medium").exists, "중간 위젯 미리보기가 없어요")
+        for (identifier, name) in [("widget.preview.gardenSmall", "이달의 꽃"), ("widget.preview.todayLines", "오늘의 기록 3줄"),
+                                   ("widget.preview.quick", "빠른 뿌듯"), ("widget.preview.medium", "이달의 정원"),
+                                   ("widget.preview.lockCircular", "잠금 화면 원형"), ("widget.preview.lockRectangular", "잠금 화면 사각형")] {
+            XCTAssertTrue(element(identifier).exists, "\(name) 미리보기가 없어요")
+        }
+        for section in ["widget.section.small", "widget.section.medium", "widget.section.lock"] {
+            XCTAssertTrue(element(section).exists, "위젯 종류 구역이 없어요: \(section)")
+        }
+        let hint = element("widget.editHint")
+        XCTAssertTrue(hint.exists, "위젯 편집 안내가 없어요")
+        XCTAssertTrue(hint.label.contains("'위젯 편집'을 누르면 색상과 빠른 칩을 바꿀 수 있어요"), "위젯 편집 안내 문구가 달라요: \(hint.label)")
+        XCTAssertTrue(hint.label.contains("앱 테마 따르기") && hint.label.contains("레몬"), "위젯 테마 선택지 안내가 없어요")
+        XCTAssertTrue(hint.label.contains("바로 쓰기") && hint.label.contains("이달의 정원"), "열릴 화면 선택지 안내가 없어요")
         let status = element("widget.status")
         XCTAssertTrue(status.exists, "위젯 상태 안내가 없어요")
         XCTAssertTrue(status.label.contains("위젯을 추가할 수 있어요"), "CI 빌드 앱에 위젯 확장이 들어 있지 않아요: \(status.label)")
         shot("settings-widget-preview")
+        let mediumSection = element("widget.section.medium")
+        scrollTo(mediumSection)
+        shot("settings-widget-preview-medium")
+        scrollTo(element("widget.status"))
+        shot("settings-widget-preview-lock")
 
-        let openNote = openDeepLink("ppudut://summary")
-        shot("deeplink-after-open")
-        XCTAssertTrue(waitForSelectedTab("결산", timeout: 10), "위젯 주소로 결산이 열리지 않았어요 [\(openNote)] [\(tabDiagnostics())]")
-        shot("deeplink-summary")
-        let homeNote = openDeepLink("ppudut://home")
-        XCTAssertTrue(waitForSelectedTab("홈", timeout: 10), "위젯 주소로 홈이 열리지 않았어요 [\(homeNote)] [\(tabDiagnostics())]")
-        XCTAssertTrue(element("home.todayCount").waitForExistence(timeout: 5), "위젯 주소로 연 홈에 오늘 개수가 없어요")
+        // 위젯을 누르면 여는 주소: 이달의 정원 → 결산, 바로 쓰기 → 기록하기, 홈 → 홈
+        for (address, tab) in [("ppudut://garden", "결산"), ("ppudut://write", "기록하기"), ("ppudut://home", "홈")] {
+            let note = openDeepLink(address, expectingTab: tab)
+            XCTAssertTrue(waitForSelectedTab(tab, timeout: 4), "위젯 주소 \(address) 로 \(tab) 탭이 열리지 않았어요 [\(note)] [\(tabDiagnostics())]")
+            if address == "ppudut://garden" {
+                XCTAssertTrue(element("summary.garden").waitForExistence(timeout: 5), "이달의 정원 주소로 연 결산에 정원이 없어요")
+                shot("deeplink-garden")
+            }
+        }
     }
 
     // MARK: - 음성 기록
@@ -560,19 +581,31 @@ final class PraiseFlowUITests: XCTestCase {
         return try XCTUnwrap(Int(digits), "개수를 읽지 못했어요: \(card.label)")
     }
 
-    /// 위젯이 여는 주소를 연다. 시스템이 "'뿌듯'에서 열까요?" 를 물으면 '열기' 를 누른다.
+    /// 위젯이 여는 주소를 연다. 먼저 시스템으로 연다 (홈 화면 위젯을 눌렀을 때와 같은 길).
+    /// 시스템이 "'뿌듯'에서 열까요?" 를 물으면 '열기' 를 누른다. 그래도 탭이 안 바뀌면 XCUIApplication.open 으로 한 번 더.
     /// 돌려주는 글은 실패했을 때 원인을 알 수 있도록 무엇을 보았는지 적은 것 (CI 로그에는 실패 문구만 남는다).
     @discardableResult
-    private func openDeepLink(_ address: String) -> String {
-        app.open(URL(string: address)!)
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    private func openDeepLink(_ address: String, expectingTab tab: String) -> String {
+        let url = URL(string: address)!
         var seen: [String] = []
-        let deadline = Date().addingTimeInterval(4)
+        XCUIDevice.shared.system.open(url)
+        seen.append("system.open")
+        tapOpenPromptIfShown(&seen)
+        if waitForSelectedTab(tab, timeout: 6) { return seen.joined(separator: "; ") }
+        app.open(url)
+        seen.append("app.open")
+        tapOpenPromptIfShown(&seen)
+        seen.append("앱 상태 \(app.state.rawValue)")
+        return seen.joined(separator: "; ")
+    }
+
+    private func tapOpenPromptIfShown(_ seen: inout [String]) {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let deadline = Date().addingTimeInterval(3)
         while Date() < deadline {
             let alert = springboard.alerts.firstMatch
             if alert.exists {
-                let labels = alert.buttons.allElementsBoundByIndex.map(\.label)
-                let note = "알림 '\(alert.label)' 버튼 \(labels)"
+                let note = "알림 '\(alert.label)' 버튼 \(alert.buttons.allElementsBoundByIndex.map(\.label))"
                 if !seen.contains(note) { seen.append(note) }
             }
             for title in ["열기", "Open"] {
@@ -580,13 +613,12 @@ final class PraiseFlowUITests: XCTestCase {
                 if button.exists && button.isHittable {
                     button.tap()
                     seen.append("'\(title)' 누름")
-                    return seen.joined(separator: "; ")
+                    return
                 }
             }
+            if app.state == .runningForeground && !alert.exists { return }
             usleep(300_000)
         }
-        seen.append("앱 상태 \(app.state.rawValue)")
-        return seen.joined(separator: "; ")
     }
 
     /// 지금 선택된 탭과 화면 제목 (실패 문구용)

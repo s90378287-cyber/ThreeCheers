@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 /// 결산 화면: 주간 / 월간 / 분기 / 연간 기록을 실제 데이터로 집계하고 그래프로 보여 준다.
@@ -78,6 +79,11 @@ struct SummaryView: View {
                     }
                     .pickerStyle(.segmented)
                     .onChange(of: period) { _, _ in offset = 0 }
+                    // 위젯 '이달의 정원'으로 열면 이번 달 정원(월간)을 보여 준다
+                    .onReceive(NotificationCenter.default.publisher(for: .ppudutShowGarden)) { _ in
+                        period = .month
+                        offset = 0
+                    }
 
                     if let interval {
                         PeriodNavigator(

@@ -115,6 +115,28 @@ final class PraiseStore {
         add(content: chip.title, category: chip.category, source: .quick)
     }
 
+    /// 홈 화면 위젯의 빠른 칩으로 남긴 뿌듯(App Group 우편함)을 실제 기록으로 옮긴다.
+    /// 위젯에서 누른 시각 그대로 저장하고, 옮긴 개수를 돌려준다. 우편함이 비었으면 0.
+    @discardableResult
+    func importWidgetQuickPraises(from inboxURL: URL? = WidgetQuickPraiseInbox.sharedFileURL) -> Int {
+        let pending = WidgetQuickPraiseInbox.drain(fileURL: inboxURL)
+        guard !pending.isEmpty else { return 0 }
+        var imported = 0
+        for item in pending {
+            guard let chip = QuickPraiseChip.chip(id: item.chipID) else { continue }
+            let entry = PraiseEntry(id: item.id, content: chip.title, category: chip.category,
+                                    source: .quick, createdAt: item.createdAt)
+            do {
+                try repository.insert(entry)
+                imported += 1
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+        reload()
+        return imported
+    }
+
     func delete(_ entry: PraiseEntry) {
         do {
             try repository.delete(id: entry.id)

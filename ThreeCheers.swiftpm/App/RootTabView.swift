@@ -29,9 +29,10 @@ struct RootTabView: View {
         }
         // 선택한 테마의 진한 포인트 색. View 본문에서 읽어야 테마를 바꿀 때 바로 반영된다.
         .tint(TCColor.accent)
-        // 홈 화면 위젯을 누르면 ppudut://home (작은 위젯) · ppudut://summary (중간 위젯) 으로 열린다
+        // 위젯을 누르면 ppudut://write · home · garden · summary 로 열린다 (위젯 편집에서 고른 화면)
         .onOpenURL { url in
             if let tab = AppTab(deepLink: url) { selectedTab = tab }
+            if AppTab.opensGarden(url) { NotificationCenter.default.post(name: .ppudutShowGarden, object: nil) }
         }
         .alert(
             "문제가 생겼어요",

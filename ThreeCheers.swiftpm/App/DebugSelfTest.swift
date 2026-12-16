@@ -20,7 +20,7 @@ enum DebugSelfTest {
         // ?? 를 길게 이으면 컴파일러가 타입을 늦게 계산하므로 목록으로 차례로 돌린다
         let checks: [() -> String?] = [
             persistenceRoundTrip, statisticsChecks, pastPraiseChecks, quickChipChecks, rankingChecks,
-            calendarBadgeChecks, reminderChecks, gardenChecks, bouquetChecks, voiceChecks, widgetChecks,
+            calendarBadgeChecks, reminderChecks, gardenChecks, bouquetChecks, voiceChecks, widgetChecks, widgetOptionChecks,
         ]
         var failure: String?
         for check in checks {
@@ -449,10 +449,90 @@ enum DebugSelfTest {
             ("deep link home", AppTab(deepLink: URL(string: "ppudut://home")!) == .home),
             ("deep link summary", AppTab(deepLink: URL(string: "ppudut://summary")!) == .summary),
             ("deep link other", AppTab(deepLink: URL(string: "https://summary")!) == nil),
+            ("deep link write", AppTab(deepLink: URL(string: "ppudut://write")!) == .compose),
+            ("deep link garden", AppTab(deepLink: URL(string: "ppudut://garden")!) == .summary
+                && AppTab.opensGarden(URL(string: "ppudut://garden")!) && !AppTab.opensGarden(URL(string: "ppudut://summary")!)),
+            ("today texts \(snapshot.todayTexts)", snapshot.todayTexts == ["점검 오늘 b", "점검 오늘 a"]),
+            ("next day clears texts", nextDay.todayTexts.isEmpty),
             ("flag", FeatureFlags.widgets),
         ]
         if let failed = checks.first(where: { !$0.1 }) { return "widget: \(failed.0)" }
         print("SELFTEST widget ok")
+        return nil
+    }
+
+    /// 위젯 종류 · 위젯 편집 · 빠른 뿌듯 우편함 (임시 폴더에서 App Group 대신 확인)
+    private static func widgetOptionChecks() -> String? {
+        let cal = Calendar.praise
+        func day(_ d: Int, _ hour: Int) -> Date { cal.date(from: DateComponents(year: 2026, month: 12, day: d, hour: hour))! }
+        let now = day(16, 15)
+
+        // 1) 위젯 편집 선택지
+        let defaults = WidgetChipDefaults.chips([WidgetChipDefaults.first, WidgetChipDefaults.second, WidgetChipDefaults.third]).map(\.id)
+        let fallback = WidgetChipDefaults.chips(["learn", "없는칩", "kind"]).map(\.id)
+        let optionChecks: [(String, Bool)] = [
+            ("theme app", WidgetThemeChoice.app.resolved(appThemeRaw: "mint") == .mint),
+            ("theme fixed", WidgetThemeChoice.pink.resolved(appThemeRaw: "mint") == .pink),
+            ("theme unknown", WidgetThemeChoice.app.resolved(appThemeRaw: "?") == .lilac),
+            ("theme count", WidgetThemeChoice.allCases.count == AppTheme.allCases.count + 1
+                && AppTheme.allCases.allSatisfy { WidgetThemeChoice(rawValue: $0.rawValue) != nil }),
+            ("tap urls", WidgetTapTarget.allCases.map(\.url.absoluteString) == ["ppudut://write", "ppudut://home", "ppudut://garden"]),
+            ("tap tabs", WidgetTapTarget.allCases.compactMap { AppTab(deepLink: $0.url) } == [.compose, .home, .summary]),
+            ("chip defaults \(defaults)", defaults == ["water", "task", "walk"]),
+            ("chip fallback \(fallback)", fallback == ["learn", "task", "kind"]),
+            ("eight chips", QuickPraiseChip.all.count == 8),
+            ("lock goal", PpudutLockRectangularView.shortCheer(todayCount: 3) != PpudutLockRectangularView.shortCheer(todayCount: 0)),
+        ]
+        if let failed = optionChecks.first(where: { !$0.1 }) { return "widgetOptions: \(failed.0)" }
+
+        // 2) 빠른 칩: 위젯 쪽 기록 → 요약 숫자 바로 증가 → 앱이 우편함을 실제 기록으로 옮김
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("selftest-widget-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let inbox = folder.appendingPathComponent(WidgetQuickPraiseInbox.fileName)
+        let snapshotFile = folder.appendingPathComponent(WidgetSnapshot.fileName)
+        let repository = InMemoryPraiseRepository()
+        try? repository.insert(PraiseEntry(content: "점검 위젯 앱 기록", createdAt: day(16, 9)))
+        let store = PraiseStore(repository: repository, calendar: cal)
+        store.reload()
+        let base = WidgetSnapshot.make(entries: store.entries, themeRaw: "lilac", now: now, calendar: cal)
+        if (try? base.save(to: snapshotFile)) != true { return "widgetOptions: snapshot file" }
+        if base.todayCount != 1 { return "widgetOptions: base \(base.todayCount)" }
+        let recorded1 = WidgetQuickPraiseInbox.record(chipID: "water", now: day(16, 16), calendar: cal, inboxURL: inbox, snapshotURL: snapshotFile)
+        let recorded2 = WidgetQuickPraiseInbox.record(chipID: "kind", now: day(16, 17), calendar: cal, inboxURL: inbox, snapshotURL: snapshotFile)
+        let unknown = WidgetQuickPraiseInbox.record(chipID: "없는칩", now: day(16, 17), calendar: cal, inboxURL: inbox, snapshotURL: snapshotFile)
+        let widgetView = WidgetSnapshot.load(from: snapshotFile)
+        let pending = WidgetQuickPraiseInbox.peek(fileURL: inbox)
+        let before = store.entries.count
+        let imported = store.importWidgetQuickPraises(from: inbox)
+        let importedEntries = store.entries.filter { $0.source == .quick }
+        let again = store.importWidgetQuickPraises(from: inbox)
+        let republished = WidgetSnapshot.make(entries: store.entries, themeRaw: "lilac", now: day(16, 18), calendar: cal)
+        let noGroup = WidgetQuickPraiseInbox.record(chipID: "water", inboxURL: nil, snapshotURL: nil)
+        let quickChecks: [(String, Bool)] = [
+            ("recorded", recorded1 && recorded2 && !unknown && !noGroup),
+            ("pending \(pending.count)", pending.map(\.chipID) == ["water", "kind"]),
+            ("widget count \(widgetView?.todayCount ?? -1)", widgetView?.todayCount == base.todayCount + 2),
+            ("widget day", widgetView?.monthDayCounts[15] == base.monthDayCounts[15] + 2),
+            ("widget texts \(widgetView?.todayTexts ?? [])", widgetView?.todayTexts.prefix(2) == ["친절했음", "물 한 잔 마심"]),
+            ("imported \(imported)", imported == 2 && store.entries.count == before + 2),
+            ("imported time", importedEntries.map(\.createdAt).sorted() == [day(16, 16), day(16, 17)]),
+            ("imported content", Set(importedEntries.map(\.content)) == ["물 한 잔 마심", "친절했음"]
+                && importedEntries.allSatisfy { $0.category != nil }),
+            ("inbox emptied", again == 0 && WidgetQuickPraiseInbox.peek(fileURL: inbox).isEmpty),
+            ("republished \(republished.todayCount)", republished.todayCount == widgetView?.todayCount
+                && republished.todayTexts == widgetView?.todayTexts),
+        ]
+        if let failed = quickChecks.first(where: { !$0.1 }) { return "widgetOptions: \(failed.0)" }
+
+        // 3) 예전 요약 파일(todayTexts 없음)도 읽힌다
+        let legacy = #"{"generatedAt":1,"dayStart":1,"todayCount":1,"monthStart":1,"monthDayCounts":[1],"leadingBlanks":0,"themeRaw":"pink"}"#
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .secondsSince1970
+        let old = try? decoder.decode(WidgetSnapshot.self, from: Data(legacy.utf8))
+        if old?.themeRaw != "pink" || old?.todayTexts != [] { return "widgetOptions: legacy snapshot" }
+
+        print("SELFTEST widgetOptions ok")
         return nil
     }
 
