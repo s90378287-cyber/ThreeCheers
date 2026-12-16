@@ -1,0 +1,50 @@
+# XcodeGen 설정 파일
+# Mac에서:  brew install xcodegen  →  프로젝트 폴더에서  xcodegen generate
+# 그러면 ThreeCheers.xcodeproj 가 생성된다. (.xcodeproj 는 .gitignore 대상)
+#
+# TODO(Mac): bundleIdPrefix 와 PRODUCT_BUNDLE_IDENTIFIER 를 본인 Apple 개발자 계정에 맞게 바꾼다.
+
+name: ThreeCheers
+options:
+  bundleIdPrefix: com.threecheers
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: ko
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  ThreeCheers:
+    type: application
+    platform: iOS
+    sources:
+      - path: ThreeCheers
+    info:
+      path: ThreeCheers/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: 칭찬셋
+        CFBundleDevelopmentRegion: ko
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        # 음성 기록을 구현할 때 추가:
+        # NSMicrophoneUsageDescription: 칭찬을 목소리로 기록하기 위해 마이크를 사용해요.
+        # NSSpeechRecognitionUsageDescription: 녹음한 칭찬을 글로 옮기기 위해 음성 인식을 사용해요.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.threecheers.app
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: NO
+
+  # WidgetKit 확장은 위젯 구현 단계에서 추가한다. (ThreeCheersWidget/README.md 참고)

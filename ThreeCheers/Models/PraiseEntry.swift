@@ -1,0 +1,66 @@
+import Foundation
+
+/// 칭찬 기록 한 건.
+///
+/// 지금은 순수 값 타입(struct)이다. SwiftData를 붙일 때는 이 구조체를 그대로 두고
+/// `@Model final class PraiseRecord` 를 따로 만들어 서로 변환한다.
+/// (View와 Store는 계속 `PraiseEntry` 만 다루므로 화면 코드를 고칠 필요가 없다.)
+///
+/// CloudKit 동기화 제약을 미리 지키기 위해:
+/// - 모든 필드는 기본값이 있거나 옵셔널이다.
+/// - unique 제약을 쓰지 않는다. (id 중복 방지는 저장소에서 처리)
+struct PraiseEntry: Identifiable, Hashable, Codable {
+    let id: UUID
+    var content: String
+    var category: PraiseCategory?
+    var source: EntrySource
+    /// 음성 기록일 때 앱 문서 폴더 안의 오디오 파일 이름 (음성 기록 구현 후 사용)
+    var audioFileName: String?
+    /// 음성 인식으로 얻은 원문 (음성 기록 구현 후 사용)
+    var transcript: String?
+    var createdAt: Date
+    var updatedAt: Date
+
+    init(
+        id: UUID = UUID(),
+        content: String,
+        category: PraiseCategory? = nil,
+        source: EntrySource = .text,
+        audioFileName: String? = nil,
+        transcript: String? = nil,
+        createdAt: Date = .now,
+        updatedAt: Date? = nil
+    ) {
+        self.id = id
+        self.content = content
+        self.category = category
+        self.source = source
+        self.audioFileName = audioFileName
+        self.transcript = transcript
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt ?? createdAt
+    }
+
+    /// 본문 최대 길이
+    static let maxContentLength = 500
+}
+
+/// 기록 방식
+enum EntrySource: String, Codable, CaseIterable {
+    case text
+    case voice
+
+    var label: String {
+        switch self {
+        case .text: return "텍스트"
+        case .voice: return "음성"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .text: return "pencil"
+        case .voice: return "mic"
+        }
+    }
+}

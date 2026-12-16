@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Xcode / SwiftPM
+.build/
+DerivedData/
+.swiftpm/
+*.xcuserstate
+xcuserdata/
+
+# XcodeGen 으로 Mac에서 생성하는 프로젝트 파일 (project.yml 이 원본)
+*.xcodeproj/
+*.xcworkspace/
+
+# Secrets
+.env
+.env.local
+Secrets.swift
