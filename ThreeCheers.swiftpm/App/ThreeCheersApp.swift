@@ -4,7 +4,11 @@ import SwiftUI
 @main
 struct ThreeCheersApp: App {
     /// 기본은 SwiftData(기기에 저장). 열지 못하면 임시 저장으로 대신 실행한다.
-    @State private var store = PraiseStore(repository: PersistenceController.makeRepository())
+    @State private var store = PraiseStore(
+        repository: PersistenceController.makeRepository(),
+        pastPraiseRule: LaunchOptions.pastPraiseRule
+    )
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         // 제목용 둥근 고딕(나눔스퀘어라운드)을 화면을 그리기 전에 등록한다.
@@ -22,6 +26,10 @@ struct ThreeCheersApp: App {
                 .tint(TCColor.lavenderDeep)
                 // 다크 모드 대응 전까지 라이트 모드로 고정
                 .preferredColorScheme(.light)
+                .onChange(of: scenePhase) { _, phase in
+                    // 다음 날 다시 열면 "그때의 뿌듯"을 새로 고른다.
+                    if phase == .active { store.refreshPastPraiseIfNewDay() }
+                }
         }
     }
 }

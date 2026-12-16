@@ -2,8 +2,8 @@ import XCTest
 
 /// 사람이 쓰듯 앱을 조작하는 자동 테스트 (GitHub Actions 의 iPhone 시뮬레이터에서 실행).
 ///
-/// 흐름: 텍스트 기록 → 저장 → 앱 재시작 후 유지 확인 → 캘린더·결산 반영 확인
-///       → 길게 눌러 삭제 → 재시작 후 삭제 유지 확인
+/// 흐름: 텍스트 기록 → 저장 → 앱 재시작 후 유지 확인 → "그때의 뿌듯" 카드 확인
+///       → 캘린더 → 결산(주간·월간·연간 그래프) → 길게 눌러 삭제 → 재시작 후 삭제 유지 확인
 ///
 /// - 테스트용 기록은 "[UI test]" 로 시작해 실제 기록과 구분되며, 테스트 마지막에 삭제한다.
 /// - 단계별 화면은 UITEST_SCREENSHOT_DIR 폴더(PNG)와 테스트 결과 첨부로 남긴다.
@@ -51,6 +51,23 @@ final class PraiseFlowUITests: XCTestCase {
         XCTAssertEqual(try todayCount(), startCount + 1, "다시 켠 뒤 개수가 달라요")
         shot("home-after-relaunch")
 
+        // 4-1) "그때의 뿌듯": 앱은 기록 30개 이상일 때 보여 주지만, 테스트에서는 실행 인자로
+        //      조건을 "1개 이상, 오늘 기록 포함"으로 낮춰 방금 남긴 실제 기록으로 카드를 확인한다.
+        app.terminate()
+        app.launchArguments = ["-pastPraiseMinimum", "1", "-pastPraiseIncludesToday", "YES"]
+        app.launch()
+        let pastCard = element("home.memory")
+        XCTAssertTrue(pastCard.waitForExistence(timeout: 5), "홈에 '그때의 뿌듯' 카드가 없어요")
+        XCTAssertTrue(pastCard.label.contains("그때의 뿌듯"), "카드 내용이 이상해요: \(pastCard.label)")
+        shot("home-past-praise")
+
+        // 기본 조건(30개 이상)으로 다시 켜면 기록이 1개뿐이라 카드가 나오지 않아야 한다.
+        app.terminate()
+        app.launchArguments = []
+        app.launch()
+        XCTAssertTrue(element("home.todayCount").waitForExistence(timeout: 10))
+        XCTAssertFalse(element("home.memory").exists, "기록이 30개가 안 되는데 '그때의 뿌듯' 카드가 나와요")
+
         // 5) 캘린더: 오늘 날짜에 기록 표시 + 오늘 목록에 칭찬
         tapTab("캘린더")
         let markedDay = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "뿌듯 기록 있음")).firstMatch
@@ -64,7 +81,25 @@ final class PraiseFlowUITests: XCTestCase {
             .matching(NSPredicate(format: "identifier == %@ AND label BEGINSWITH %@", "summary.category", "쉼 "))
             .firstMatch
         XCTAssertTrue(restRow.waitForExistence(timeout: 5), "결산에 '쉼' 카테고리 집계가 없어요")
+        XCTAssertTrue(element("summary.trend").exists, "주간 흐름 그래프가 없어요")
         shot("summary")
+
+        // 6-1) 월간
+        app.buttons["월간"].firstMatch.tap()
+        XCTAssertTrue(element("summary.trend").waitForExistence(timeout: 5), "월간 흐름 그래프가 없어요")
+        XCTAssertTrue(element("summary.pattern").exists, "월간 패턴 그래프가 없어요")
+        shot("summary-month")
+
+        // 6-2) 연간 결산: 하이라이트 · 달별 그래프 · 한 해의 뿌듯 지도 · 카테고리 · 패턴
+        app.buttons["연간"].firstMatch.tap()
+        XCTAssertTrue(element("summary.highlights").waitForExistence(timeout: 5), "연간 결산 하이라이트가 없어요")
+        XCTAssertTrue(element("summary.heatmap").exists, "한 해의 뿌듯 지도가 없어요")
+        XCTAssertTrue(restRow.exists, "연간 결산에 '쉼' 카테고리 집계가 없어요")
+        shot("summary-year")
+        app.swipeUp()
+        shot("summary-year-more")
+        app.swipeUp()
+        shot("summary-year-end")
 
         // 7) 홈에서 길게 눌러 삭제
         tapTab("홈")

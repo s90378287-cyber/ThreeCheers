@@ -25,6 +25,38 @@ enum TCColor {
     // 선·그림자
     static let divider = Color(hex: 0xEFE7DA)
     static let shadow = Color(hex: 0x3D3A4B).opacity(0.06)
+
+    // 그래프
+    /// 막대 그래프 기본 막대
+    static let chartBar = lavender
+    /// 가장 많은 막대 강조
+    static let chartBarHighlight = lavenderDeep
+    /// 그래프 눈금선
+    static let chartGrid = Color(hex: 0xE9E1D3)
+
+    /// 한 해 뿌듯 지도 칸 색 (0 = 기록 없음 → 4 = 많음)
+    static let heatLevels: [Color] = [
+        Color(hex: 0xF1E9DC),
+        Color(hex: 0xDCD3F1),
+        lavender,
+        Color(hex: 0x9C8AD6),
+        lavenderDeep,
+    ]
+    /// 아직 오지 않은 날
+    static let heatFuture = Color(hex: 0xF7F1E7)
+
+    /// 카테고리별 그래프 색
+    static func category(_ category: PraiseCategory?) -> Color {
+        switch category {
+        case .effort: return Color(hex: 0x9C8AD6)    // 라벤더
+        case .growth: return Color(hex: 0x8DBF9A)    // 세이지
+        case .kindness: return Color(hex: 0xEFA3A8)  // 로즈
+        case .courage: return Color(hex: 0xF0A77E)   // 살구
+        case .rest: return Color(hex: 0x8FB6DD)      // 하늘
+        case .selfCare: return Color(hex: 0xE8C468)  // 버터
+        case nil: return inkDisabled                 // 미분류
+        }
+    }
 }
 
 extension Color {

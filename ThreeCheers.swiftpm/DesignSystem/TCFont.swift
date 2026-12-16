@@ -27,4 +27,8 @@ enum TCFont {
     static let body = Font.system(.body)
     static let callout = Font.system(.callout)
     static let caption = Font.system(.caption)
+    /// 그래프 눈금·작은 범례
+    static let micro = Font.system(.caption2)
+    /// 결산 타일의 중간 크기 숫자
+    static let numberSmall = Font.system(.title2, design: .rounded, weight: .bold)
 }

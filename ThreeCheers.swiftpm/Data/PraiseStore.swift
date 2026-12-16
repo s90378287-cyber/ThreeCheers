@@ -10,13 +10,26 @@ final class PraiseStore {
     /// 저장·삭제 실패 시 사용자에게 보여 줄 메시지
     var errorMessage: String?
 
+    /// 홈의 "그때의 뿌듯"에 보여 줄 예전 기록. 앱을 열 때 한 번 무작위로 고른다.
+    /// 기록이 `pastPraiseRule.minimumEntries`(30개) 미만이면 nil.
+    private(set) var pastPraise: PraiseEntry?
+    /// 마지막으로 예전 기록을 고른 날
+    private var pastPraisePickedAt: Date?
+
     private let repository: any PraiseRepository
     let calendar: Calendar
+    private let pastPraiseRule: PastPraiseRule
 
-    init(repository: any PraiseRepository, calendar: Calendar = .praise) {
+    init(
+        repository: any PraiseRepository,
+        calendar: Calendar = .praise,
+        pastPraiseRule: PastPraiseRule = .standard
+    ) {
         self.repository = repository
         self.calendar = calendar
+        self.pastPraiseRule = pastPraiseRule
         reload()
+        pickPastPraise()
     }
 
     /// 기록이 앱 종료 후에도 남는지 여부
@@ -46,6 +59,27 @@ final class PraiseStore {
         } catch {
             errorMessage = error.localizedDescription
         }
+        // 보여 주던 예전 기록을 지웠다면 다른 기록으로 바꾼다 (조건이 안 되면 숨김).
+        if let shown = pastPraise {
+            if let updated = entries.first(where: { $0.id == shown.id }) {
+                pastPraise = updated
+            } else {
+                pickPastPraise()
+            }
+        }
+    }
+
+    /// 예전 기록 하나를 무작위로 고른다. 앱을 열 때 한 번 부른다.
+    func pickPastPraise() {
+        pastPraise = pastPraiseRule.candidates(from: entries, calendar: calendar).randomElement()
+        pastPraisePickedAt = .now
+    }
+
+    /// 앱이 다시 앞으로 나왔을 때 부른다. 마지막으로 고른 날과 날짜가 바뀌었으면 새로 고른다.
+    /// (iPhone 은 앱을 닫아도 메모리에 남아 있을 때가 많아서, 다음 날 열면 "처음 연 것"으로 본다.)
+    func refreshPastPraiseIfNewDay() {
+        if let pickedAt = pastPraisePickedAt, calendar.isDateInToday(pickedAt) { return }
+        pickPastPraise()
     }
 
     /// 새 칭찬을 저장한다. 성공하면 true.
@@ -101,6 +135,21 @@ enum TCDateFormat {
     /// 2026년 12월
     static func yearMonth(_ date: Date) -> String {
         date.formatted(.dateTime.year().month(.wide).locale(korean))
+    }
+
+    /// 12월 13일
+    static func monthDay(_ date: Date) -> String {
+        date.formatted(.dateTime.month().day().locale(korean))
+    }
+
+    /// 2026년 3월 2일 월요일
+    static func fullDate(_ date: Date) -> String {
+        date.formatted(.dateTime.year().month().day().weekday(.wide).locale(korean))
+    }
+
+    /// 2026년
+    static func year(_ date: Date) -> String {
+        date.formatted(.dateTime.year().locale(korean))
     }
 
     /// 오후 3:20

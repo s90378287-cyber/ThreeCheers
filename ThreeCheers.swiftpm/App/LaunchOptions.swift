@@ -18,6 +18,32 @@ enum LaunchOptions {
         return .home
     }
 
+    /// 홈 "그때의 뿌듯" 규칙. 자동 사용 테스트가 기록 1개로도 카드를 확인할 수 있게
+    /// `-pastPraiseMinimum 1 -pastPraiseIncludesToday YES` 로 조건을 낮춘다. (가짜 기록은 만들지 않음)
+    static var pastPraiseRule: PastPraiseRule {
+        #if DEBUG
+        let defaults = UserDefaults.standard
+        if defaults.object(forKey: "pastPraiseMinimum") != nil {
+            return PastPraiseRule(
+                minimumEntries: max(1, defaults.integer(forKey: "pastPraiseMinimum")),
+                includesToday: defaults.bool(forKey: "pastPraiseIncludesToday")
+            )
+        }
+        #endif
+        return .standard
+    }
+
+    /// 결산 화면 처음 기간 (캡처용) 예) -summaryPeriod year
+    static var initialSummaryPeriod: SummaryPeriod {
+        #if DEBUG
+        if let raw = UserDefaults.standard.string(forKey: "summaryPeriod"),
+           let period = SummaryPeriod(rawValue: raw) {
+            return period
+        }
+        #endif
+        return .week
+    }
+
     static var opensComposer: Bool {
         #if DEBUG
         return UserDefaults.standard.bool(forKey: "openComposer")

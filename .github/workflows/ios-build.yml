@@ -180,16 +180,19 @@ jobs:
               return out
           screens = [("홈", "1-home.png"), ("캘린더", "2-calendar.png"), ("기록하기", "3-compose.png"),
                      ("칭찬 작성", "4-compose-editor.png"), ("결산", "5-summary.png"), ("설정", "6-settings.png")]
-          names = {"home-start": "1. 시작", "editor-filled": "2. 작성", "home-saved": "3. 저장 후 홈",
-                   "home-after-relaunch": "4. 앱 재시작 후", "calendar": "5. 캘린더", "summary": "6. 결산",
-                   "home-deleted": "7. 삭제 후", "home-after-delete-relaunch": "8. 재시작 후 삭제 유지"}
+          names = {"home-start": "시작", "editor-filled": "작성", "home-saved": "저장 후 홈",
+                   "home-after-relaunch": "앱 재시작 후", "home-past-praise": "그때의 뿌듯",
+                   "calendar": "캘린더", "summary": "결산 · 주간", "summary-month": "결산 · 월간",
+                   "summary-year": "연간 결산", "summary-year-more": "연간 결산 (아래)",
+                   "summary-year-end": "연간 결산 (끝)",
+                   "home-deleted": "삭제 후", "home-after-delete-relaunch": "재시작 후 삭제 유지"}
           steps = []
-          for f in sorted(glob.glob("uitest/*.png")):
+          for i, f in enumerate(sorted(glob.glob("uitest/*.png")), 1):
               key = os.path.basename(f)[3:-4]
-              steps.append((names.get(key, key), f))
+              steps.append((f"{i}. {names.get(key, key)}", f))
           status = {"success": "✅ 통과", "failure": "❌ 실패", "skipped": "⏭️ 건너뜀"}.get(outcome, outcome or "-")
           lines = [
-              "# 칭찬노트 화면 캡처", "",
+              "# 뿌듯 화면 캡처", "",
               f"- 커밋: [`{sha[:7]}`](https://github.com/{repo}/commit/{sha})",
               f"- 기기: {device} 시뮬레이터 (GitHub Actions)",
               f"- 시각: {now} (한국 시간)", "",
@@ -197,7 +200,7 @@ jobs:
               "실제 SwiftUI 실행 화면이에요. 가짜 기록 없이 비어 있는 상태로 캡처해요.", "",
           ] + table(screens) + [
               f"## 자동 사용 테스트: {status}", "",
-              "앱을 사람처럼 조작해요: 텍스트 기록 → 저장 → 앱 재시작 → 캘린더·결산 확인 → 길게 눌러 삭제 → 재시작.",
+              "앱을 사람처럼 조작해요: 텍스트 기록 → 저장 → 앱 재시작 → 그때의 뿌듯 → 캘린더 → 결산(주간·월간·연간) → 길게 눌러 삭제 → 재시작.",
               "화면의 `[UI test …]` 기록은 테스트가 만들고 마지막에 지우는 테스트용 기록이에요.", "",
           ] + (table(steps, 4) if steps else ["(캡처 없음)"])
           open("README.md", "w").write("\n".join(lines) + "\n")
