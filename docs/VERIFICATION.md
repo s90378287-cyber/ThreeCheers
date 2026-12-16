@@ -55,7 +55,8 @@
 | 풍성한 꽃다발 (봉오리 0.55·중간 0.8·큰 꽃 1.0~1.15, 기록 수별 줄기 수, 초록 풀·유칼립투스·고사리, 앞뒤 포장지) | ✅ 컴파일 · ⬜ 점검·화면 | 2026-12-16, 커밋 6461a0f. `** BUILD SUCCEEDED **` https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49816071512 . 자체 점검이 앞쪽 정원 검사에서 멈춰 꽃다발 검사·4/17/50/100개 캡처(g10)는 아직 실행 안 됨 |
 | 꽃 24종 (프리지아·물망초·은방울꽃·목련·안개꽃·개나리·아네모네·작약·연꽃·나팔꽃·매화·유채꽃 추가) | ✅ 컴파일 · ❌ 점검 → 고침, ⬜ 재확인 | 같은 실행. `SELFTEST FAIL garden: flower colors repeat` — 예전 "꽃잎 색 12개" 검사가 24종에 그대로 쓰여서 생긴 검사 쪽 문제(24종 색 묶음 23개 이상 검사는 따로 있음). 8f2181e 에서 처음 12종만 보도록 고침. 24종 × 0·1·2·3·5개 시트(g1) 캡처는 아직 없음 |
 | 달마다 랜덤 꽃씨 (`MonthFlowerSeedStore`: 첫 진입 때 뽑아 영구 저장, 최근 12달 꽃 제외, 24종 다 쓰면 초기화) · 홈 '꽃씨 도착' 카드 | ✅ 컴파일 · ⬜ 점검·화면 | 같은 실행. 꽃씨 점검(같은 달 다시 열기 유지·최근 중복 방지·48달 뽑기)과 UI 테스트 `testAFlowerSeedArrivesOnceAndStays` 는 아직 실행 안 됨 |
-| GitHub Actions 실행 | ❌ | 2026-12-16 커밋 8f2181e 실행 49816654486: "The job was not started because recent account payments have failed or your spending limit needs to be increased." 비공개 저장소의 macOS 실행 시간 한도/결제 문제로 보임. 사용자가 GitHub 설정 > Billing 에서 해결해야 다시 돌아감 |
+| 나만의 빠른 뿌듯 칩 (홈·기록하기 `+ 추가` 점선 칩, 길게 눌러 수정·숨기기·삭제, 설정 > 빠른 뿌듯 칩 관리·기본 칩 복원, 15자·중복 방지, 최소 1개 유지, 위젯 편집에서 고르기) | ⬜ | 2026-12-16 커밋 fe7a487 에 구현. 자체 점검 `SELFTEST customChip`(만들기·검사·다시 열기·1탭 기록·Top 3·숨기기/삭제·복원·위젯 칩 고르기·우편함)과 UI 테스트 `testCustomQuickChipAddTapRelaunchRankAndDelete`(캡처 `custom-chip-*`)를 넣었지만, **GitHub Actions 가 결제 한도 문제로 시작되지 않아 컴파일도 아직 확인 못 함** (실행 49820398504). 실제 홈 화면 위젯에서 내 칩 고르기·누르기는 Mac + 실기기 필요 |
+| GitHub Actions 실행 | ❌ | 2026-12-16 커밋 8f2181e 실행 49816654486 · 96fdd3c 실행 49817027953 · fe7a487 실행 49820398504 모두: "The job was not started because recent account payments have failed or your spending limit needs to be increased." 비공개 저장소의 macOS 실행 시간 한도/결제 문제로 보임. 사용자가 GitHub 설정 > Billing 에서 해결해야 다시 돌아감 |
 
 ## 3. iPad Swift Playgrounds
 | 항목 | 상태 | 비고 |
