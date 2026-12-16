@@ -6,6 +6,7 @@
 ## 현재 상태 요약 (2026-12-16)
 - 개발 환경: Mac 없음. Windows·클라우드(Claude Code) → GitHub → iPad Swift Playgrounds → TestFlight → iPhone
 - 컴파일: ✅ GitHub Actions 에서 시뮬레이터용 빌드 성공 (아래 2번). 기기 실행은 아직 미확인
+- 이름·제목 폰트: 앱 이름 **칭찬노트**, 화면 제목은 **나눔스퀘어라운드 ExtraBold**(섹션 제목 Bold) — 2026-12-16 커밋 a16f996 에서 CI 로 확인 (아래 2번)
 - 실행 확인: 없음
 
 ## 1. Windows / 클라우드
@@ -15,6 +16,7 @@
 | 가짜 사용자 기록이 앱 실행 경로에 없음 | ⬜ | `#Preview` 도 빈 저장소만 사용 |
 | 미구현 기능이 FeatureFlags + "준비 중" 배지로 표시 | ⬜ | |
 | 웹 미리보기(WebPreview/index.html)로 디자인 확인 | ✅ | 2026-12-16 헤드리스 브라우저에서 5개 탭·칭찬 저장 동작 확인 (실제 SwiftUI 아님) |
+| 웹 미리보기 제목을 둥근 고딕으로 맞춤 | ⬜ | 2026-12-16 `WebPreview/index.html` 에 나눔스퀘어라운드 webfont(CDN) 적용. 브라우저에서 다시 열어 확인 필요 |
 
 ## 2. GitHub Actions (macOS 서버 컴파일)
 | 항목 | 상태 | 비고 |
@@ -23,11 +25,15 @@
 | iPhone 시뮬레이터 실행 (15초 후 충돌 없음) | ✅ | 2026-12-16, 커밋 7b57377. 실행 프로세스 확인, 충돌 보고서 없음. 화면 확인은 아님. https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49762915940 |
 | 6개 화면 시뮬레이터 캡처 (빈 상태) | ✅ | 2026-12-16, iPhone 17 Pro / iOS 26.2 시뮬레이터, 커밋 db8f714. 홈·캘린더·기록하기·작성 시트·결산·설정 모두 표시, 충돌 없음. https://github.com/s90378287-cyber/ThreeCheers/tree/screenshots |
 | SwiftData 저장 자체 점검 (저장 → 다시 열기 → 읽기 → 수정 → 삭제) | ✅ | 2026-12-16, iOS 26.2 시뮬레이터, 커밋 f9c77b4. `SELFTEST PASS`. 점검용 임시 저장 파일 사용 (실제 기록 아님). 매 push 마다 자동 실행 |
+| 제목 둥근 고딕(나눔스퀘어라운드) 반영 | ✅ | 2026-12-16, 커밋 a16f996. `** BUILD SUCCEEDED **`(Swift 84개 컴파일), 앱 번들에 `NanumSquareRoundEB.ttf`·`NanumSquareRoundB.ttf` 포함. 실행 로그 `[font] files found: 2` / `NanumSquareRoundEB registered` / `NanumSquareRoundB registered`. 홈 제목 "오늘의 나를 칭찬해"가 둥근 고딕 ExtraBold 로 렌더링(제목 잉크 폭 780px, 이전 741px / 글자 끝이 둥근 형태). https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49773441615 |
+| 앱 이름 칭찬노트 | ✅ | 2026-12-16, 같은 실행. `칭찬노트.app` 생성, 설정 화면 '앱 이름 칭찬노트' 표시 |
+| 6개 화면 캡처 + 자동 사용 테스트 | ✅ | 2026-12-16, 같은 실행. `testWriteRelaunchViewAndDeletePraise` 통과(45.5초). 스크린샷: https://github.com/s90378287-cyber/ThreeCheers/tree/screenshots |
 
 ## 3. iPad Swift Playgrounds
 | 항목 | 상태 | 비고 |
 |---|---|---|
 | ZIP 다운로드 → ThreeCheers.swiftpm 열기 | ⬜ | |
+| 제목 둥근 고딕 (iPad 실행 시) | ⬜ | Playgrounds Prewarm 실패로 미확인. 폰트는 앱 번들에서 찾고, 없으면 시스템 폰트로 그려져 실행에는 지장 없음 |
 | 실행 (▶︎) | ❌ | 2026-12-16 "Prewarm failed" (Documents 에 CurrentUser.txt 저장 권한 없음). Playgrounds 가 새로 만든 빈 앱도 iCloud·나의 iPad 모두에서 같은 오류 → 앱 코드가 아닌 Swift Playgrounds 쪽 문제. iPadOS 27 + Swift Playgrounds 4.7 의 알려진 버그라는 사용자 보고 있음 (Apple 공식 확인 없음) |
 | 5개 탭 이동 | ⬜ | |
 | 텍스트 기록 → 홈 목록·개수 반영 | ⬜ | |
