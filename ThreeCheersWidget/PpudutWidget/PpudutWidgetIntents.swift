@@ -37,21 +37,40 @@ enum WidgetTapOption: String, AppEnum {
     var target: WidgetTapTarget { WidgetTapTarget(rawValue: rawValue) ?? .write }
 }
 
-/// 빠른 뿌듯 칩 (QuickPraiseChip.all 의 8가지, 같은 순서·같은 id)
-enum WidgetChipOption: String, AppEnum {
-    case water, task, walk, rest, wake, held, kind, learn
-
+/// 빠른 뿌듯 칩 선택지. 기본 칩 + 사용자가 직접 만든 칩을 App Group 의 칩 목록(`QuickChipStore`)에서 그때그때 읽는다.
+struct QuickChipEntity: AppEntity {
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "빠른 칩"
-    static var caseDisplayRepresentations: [WidgetChipOption: DisplayRepresentation] = [
-        .water: "물 한 잔 마심",
-        .task: "할 일 1개 끝냄",
-        .walk: "운동·산책함",
-        .rest: "제때 쉼",
-        .wake: "일찍 일어남",
-        .held: "감정 참고 넘김",
-        .kind: "친절했음",
-        .learn: "새로 배움",
-    ]
+    static var defaultQuery = QuickChipEntityQuery()
+
+    var id: String
+    var title: String
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(title)")
+    }
+
+    init(id: String, title: String) {
+        self.id = id
+        self.title = title
+    }
+
+    init(chip: QuickPraiseChip) {
+        self.init(id: chip.id, title: chip.title)
+    }
+}
+
+/// '위젯 편집'의 빠른 칩 목록: 지금 보이는 칩 전부 (숨긴 칩은 빼고, 직접 만든 칩 포함)
+struct QuickChipEntityQuery: EntityQuery {
+    func entities(for identifiers: [QuickChipEntity.ID]) async throws -> [QuickChipEntity] {
+        let store = QuickChipStore()
+        return identifiers.compactMap { id in
+            store.chip(id: id).map(QuickChipEntity.init(chip:))
+        }
+    }
+
+    func suggestedEntities() async throws -> [QuickChipEntity] {
+        QuickChipStore().visibleChips.map(QuickChipEntity.init(chip:))
+    }
 }
 
 // MARK: - 위젯 편집
@@ -91,21 +110,24 @@ struct QuickWidgetIntent: PpudutConfigIntent {
     @Parameter(title: "위젯 테마", default: .app)
     var theme: WidgetThemeOption
 
-    @Parameter(title: "빠른 칩 1번", default: .water)
-    var chip1: WidgetChipOption
+    // 비워 두면 기본 칩(물 한 잔 마심 · 할 일 1개 끝냄 · 운동·산책함)을 쓴다
+    @Parameter(title: "빠른 칩 1번")
+    var chip1: QuickChipEntity?
 
-    @Parameter(title: "빠른 칩 2번", default: .task)
-    var chip2: WidgetChipOption
+    @Parameter(title: "빠른 칩 2번")
+    var chip2: QuickChipEntity?
 
-    @Parameter(title: "빠른 칩 3번", default: .walk)
-    var chip3: WidgetChipOption
+    @Parameter(title: "빠른 칩 3번")
+    var chip3: QuickChipEntity?
 
     @Parameter(title: "누를 때 열릴 화면", default: .write)
     var tap: WidgetTapOption
 
     var themeOption: WidgetThemeOption { theme }
     var tapOption: WidgetTapOption { tap }
-    var chipIDs: [String] { [chip1.rawValue, chip2.rawValue, chip3.rawValue] }
+    var chipIDs: [String] {
+        [chip1?.id ?? WidgetChipDefaults.first, chip2?.id ?? WidgetChipDefaults.second, chip3?.id ?? WidgetChipDefaults.third]
+    }
 }
 
 /// 이달의 정원 (작은 '이달의 꽃' · 중간)

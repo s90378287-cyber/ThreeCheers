@@ -85,6 +85,7 @@ targets:
       - path: ../ThreeCheers.swiftpm/Models/WidgetOptions.swift
       - path: ../ThreeCheers.swiftpm/Models/WidgetQuickPraiseInbox.swift
       - path: ../ThreeCheers.swiftpm/Models/QuickPraiseChip.swift
+      - path: ../ThreeCheers.swiftpm/Models/QuickChipStore.swift
       - path: ../ThreeCheers.swiftpm/Models/GardenFlower.swift
       - path: ../ThreeCheers.swiftpm/Models/PraiseCalendar.swift
       - path: ../ThreeCheers.swiftpm/Models/PraiseEntry.swift

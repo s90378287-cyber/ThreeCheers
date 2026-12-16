@@ -52,6 +52,7 @@ struct ThreeCheersApp: App {
                 if phase == .active {
                     // 새 달이면 이번 달 꽃씨를 받는다 (받으면 홈·결산에 '꽃씨 도착' 안내)
                     MonthFlowerSeedStore.shared.prepareMonth()
+                    QuickChipStore.shared.reload()
                     store.refreshPastPraiseIfNewDay()
                     publishWidgetSnapshot()
                 }
@@ -59,7 +60,10 @@ struct ThreeCheersApp: App {
             // 기록·테마가 바뀌면 홈 화면 위젯 요약을 새로 남긴다
             .onChange(of: store.entries, initial: true) { _, _ in publishWidgetSnapshot() }
             .onChange(of: ThemeManager.shared.selected) { _, _ in publishWidgetSnapshot() }
+            // 빠른 뿌듯 칩을 만들거나 고치면 위젯의 칩 선택지·빠른 뿌듯 위젯도 새로 그린다
+            .onChange(of: QuickChipStore.shared.chips) { _, _ in WidgetSnapshotPublisher.reloadWidgets() }
             .environment(MonthFlowerSeedStore.shared)
+            .environment(QuickChipStore.shared)
             .task {
                 // 켜 둔 '기록 알림'이 있으면 예약을 다시 맞춘다. (권한을 새로 묻지 않음)
                 await ReminderSettings.shared.activateOnLaunch()

@@ -76,4 +76,5 @@ struct ComposeView: View {
 #Preview {
     ComposeView()
         .environment(PraiseStore(repository: InMemoryPraiseRepository()))
+        .environment(QuickChipStore.shared)
 }

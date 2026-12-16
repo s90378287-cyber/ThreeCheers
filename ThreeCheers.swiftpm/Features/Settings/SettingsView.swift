@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(PraiseStore.self) private var store
     @Environment(ThemeManager.self) private var theme
+    @Environment(QuickChipStore.self) private var chipStore
 
     /// 기록 알림 설정 (기기에 저장되는 실제 예약)
     private var reminder: ReminderSettings { ReminderSettings.shared }
@@ -39,6 +40,26 @@ struct SettingsView: View {
                     Text("테마 색상")
                 } footer: {
                     Text("고른 색이 홈·캘린더·기록하기·결산 화면에 바로 적용돼요.")
+                }
+
+                Section {
+                    NavigationLink {
+                        QuickChipManageView()
+                    } label: {
+                        HStack {
+                            Label("빠른 뿌듯 칩 관리", systemImage: "square.grid.3x2")
+                                .foregroundStyle(TCColor.ink)
+                            Spacer()
+                            Text("\(chipStore.visibleChips.count)개")
+                                .font(TCFont.caption)
+                                .foregroundStyle(TCColor.inkSecondary)
+                        }
+                    }
+                    .accessibilityIdentifier("settings.quickChips")
+                } header: {
+                    Text("빠른 뿌듯")
+                } footer: {
+                    Text("나만의 칩을 만들고, 고치고, 숨기거나 지울 수 있어요. 홈 화면 '빠른 뿌듯' 위젯에서도 고를 수 있어요.")
                 }
 
                 Section("앱 정보") {
@@ -211,4 +232,5 @@ private struct ComingSoonRow: View {
     SettingsView()
         .environment(PraiseStore(repository: InMemoryPraiseRepository()))
         .environment(ThemeManager.shared)
+        .environment(QuickChipStore.shared)
 }

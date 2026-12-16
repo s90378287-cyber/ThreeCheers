@@ -123,8 +123,11 @@ final class PraiseStore {
         guard !pending.isEmpty else { return 0 }
         var imported = 0
         for item in pending {
-            guard let chip = QuickPraiseChip.chip(id: item.chipID) else { continue }
-            let entry = PraiseEntry(id: item.id, content: chip.title, category: chip.category,
+            // 누른 순간의 문구를 먼저 쓰고, 예전 우편함(문구 없음)은 칩 목록에서 찾는다
+            let known = QuickChipStore.shared.chip(id: item.chipID) ?? QuickPraiseChip.builtIn(id: item.chipID)
+            guard let title = item.title ?? known?.title else { continue }
+            let category = item.categoryRaw.flatMap(PraiseCategory.init(rawValue:)) ?? (item.title == nil ? known?.category : nil)
+            let entry = PraiseEntry(id: item.id, content: title, category: category,
                                     source: .quick, createdAt: item.createdAt)
             do {
                 try repository.insert(entry)

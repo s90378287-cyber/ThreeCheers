@@ -530,7 +530,162 @@ final class PraiseFlowUITests: XCTestCase {
         shot("chips-home-cleaned")
     }
 
+    // MARK: - 나만의 빠른 뿌듯 칩
+
+    /// 칩 만들기(+ 추가) → 15자 제한·중복 막기 → 1탭 기록 3번 → 다시 켜도 칩·기록 유지 → 결산 Top 3
+    /// → 설정 > 빠른 뿌듯 칩 관리(기본 칩 숨기기 · 기본 칩 복원) → 기록 지우기 → 칩 길게 눌러 삭제 → 다시 켜도 삭제 유지
+    func testCustomQuickChipAddTapRelaunchRankAndDelete() throws {
+        let token = String(UUID().uuidString.prefix(4)).lowercased()
+        let title = "Read 10p \(token)"          // 공백 포함 13자
+        app.launch()
+        let start = try todayCount()
+
+        // 1) 홈 칩 목록 끝의 '+ 추가'
+        let addChip = scrollTo(element("quickChip.add"))
+        XCTAssertTrue(addChip.waitForExistence(timeout: 5), "빠른 칩 목록에 '+ 추가'가 없어요")
+        shot("custom-chip-add-button")
+        addChip.tap()
+        let field = element("quickChipEditor.title")
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "칩 만들기 시트가 열리지 않았어요")
+        XCTAssertFalse(element("quickChipEditor.save").isEnabled, "문구가 비어 있는데 저장할 수 있어요")
+
+        // 1-1) 15자까지만 받는다
+        field.tap()
+        field.typeText("Drink water and stretch")       // 23자
+        dismissKeyboardTipIfShown()
+        let typed = (field.value as? String) ?? ""
+        XCTAssertEqual(typed.count, 15, "칩 문구가 15자에서 멈추지 않았어요: '\(typed)'")
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 20))
+
+        // 1-2) 문구 · 아이콘 · 색 고르고 저장
+        field.typeText(title)
+        element("quickChipEditor.symbol.book").tap()
+        element("quickChipEditor.tint.pink").tap()
+        XCTAssertTrue(element("quickChipEditor.save").isEnabled, "칩 저장 버튼이 꺼져 있어요")
+        shot("custom-chip-editor")
+        element("quickChipEditor.save").tap()
+        XCTAssertTrue(waitForDisappearance(of: field), "저장했는데 시트가 닫히지 않았어요")
+
+        let chip = customChip(title)
+        XCTAssertTrue(chip.waitForExistence(timeout: 5), "새로 만든 칩이 홈에 없어요: \(title)")
+
+        // 1-3) 같은 문구(대소문자만 다름)는 또 만들 수 없다
+        scrollTo(element("quickChip.add")).tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "칩 만들기 시트가 다시 열리지 않았어요")
+        field.tap()
+        field.typeText(title.uppercased())
+        XCTAssertTrue(element("quickChipEditor.error").waitForExistence(timeout: 3), "같은 문구인데 중복 안내가 없어요")
+        XCTAssertFalse(element("quickChipEditor.save").isEnabled, "같은 문구인데 저장할 수 있어요")
+        shot("custom-chip-duplicate")
+        element("quickChipEditor.cancel").tap()
+        XCTAssertTrue(waitForDisappearance(of: field), "취소했는데 시트가 닫히지 않았어요")
+
+        // 2) 1탭 기록 × 3 (빠른 기록)
+        for _ in 0..<3 {
+            let target = scrollTo(customChip(title))
+            XCTAssertTrue(target.waitForExistence(timeout: 5), "내 칩이 없어요")
+            target.tap()
+            usleep(400_000)
+        }
+        XCTAssertEqual(try todayCount(), start + 3, "내 칩을 세 번 눌렀는데 오늘 개수가 3 늘지 않았어요")
+        XCTAssertTrue(scrollToRow(containing: title).exists, "내 칩으로 남긴 기록이 홈 목록에 없어요")
+        scrollTo(customChip(title))
+        shot("custom-chip-home")
+
+        // 3) 다시 켜도 칩과 기록이 그대로
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(scrollTo(customChip(title)).waitForExistence(timeout: 5), "앱을 다시 켜니 내 칩이 사라졌어요")
+        XCTAssertEqual(try todayCount(), start + 3, "다시 켠 뒤 오늘 개수가 달라요")
+        shot("custom-chip-after-relaunch")
+
+        // 4) 결산 '가장 많이 한 뿌듯 Top 3'에 함께 집계
+        tapTab("결산")
+        XCTAssertTrue(element("summary.ranking").waitForExistence(timeout: 5), "결산에 Top 3 랭킹이 없어요")
+        scrollTo(element("summary.ranking"))
+        let rankRow = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "summary.ranking.row", title))
+            .firstMatch
+        XCTAssertTrue(rankRow.waitForExistence(timeout: 5), "Top 3 에 내 칩이 없어요")
+        XCTAssertTrue(rankRow.label.contains("3개"), "Top 3 의 내 칩 개수가 3개가 아니에요: \(rankRow.label)")
+        scrollTo(rankRow)
+        shot("custom-chip-ranking")
+
+        // 5) 설정 > 빠른 뿌듯 칩 관리
+        tapTab("설정")
+        let manage = scrollTo(element("settings.quickChips"))
+        XCTAssertTrue(manage.waitForExistence(timeout: 5), "설정에 '빠른 뿌듯 칩 관리'가 없어요")
+        manage.tap()
+        let manageRow = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label BEGINSWITH %@", "settings.chips.row.custom-", title))
+            .firstMatch
+        XCTAssertTrue(manageRow.waitForExistence(timeout: 5), "칩 관리에 내 칩이 없어요")
+        shot("custom-chip-manage")
+
+        // 5-1) 기본 칩 숨기기 → 숨긴 칩 목록 → 기본 칩 복원
+        let learnRow = scrollTo(element("settings.chips.row.learn"))
+        XCTAssertTrue(learnRow.waitForExistence(timeout: 5), "칩 관리에 '새로 배움'이 없어요")
+        learnRow.tap()
+        let remove = element("quickChipEditor.remove")
+        XCTAssertTrue(remove.waitForExistence(timeout: 5), "칩 수정 시트에 숨기기 버튼이 없어요")
+        scrollTo(remove).tap()
+        let hiddenLearn = scrollTo(element("settings.chips.hidden.learn"))
+        XCTAssertTrue(hiddenLearn.waitForExistence(timeout: 5), "숨긴 기본 칩이 '숨긴 칩'에 없어요")
+        shot("custom-chip-manage-hidden")
+        scrollTo(element("settings.chips.restore")).tap()
+        tapRestoreConfirmation()
+        XCTAssertTrue(waitForDisappearance(of: element("settings.chips.hidden.learn")), "기본 칩 복원 뒤에도 숨긴 칩이 남아 있어요")
+        XCTAssertTrue(scrollBackTo(element("settings.chips.row.learn")).exists, "기본 칩 복원 뒤 '새로 배움'이 돌아오지 않았어요")
+        XCTAssertTrue(manageRow.exists || scrollTo(manageRow).exists, "기본 칩 복원 뒤 내 칩이 사라졌어요")
+
+        // 6) 테스트 기록 지우기 → 칩 길게 눌러 삭제
+        tapTab("홈")
+        deleteRow(containing: title)
+        deleteRow(containing: title)
+        deleteRow(containing: title)
+        XCTAssertEqual(try todayCount(), start, "테스트로 남긴 기록을 지우지 못했어요")
+        let chipToDelete = scrollTo(customChip(title))
+        XCTAssertTrue(chipToDelete.waitForExistence(timeout: 5), "지울 내 칩이 없어요")
+        chipToDelete.press(forDuration: 1.2)
+        let deleteChip = app.buttons["칩 삭제"].firstMatch
+        XCTAssertTrue(deleteChip.waitForExistence(timeout: 5), "칩을 길게 눌렀는데 '칩 삭제'가 없어요")
+        shot("custom-chip-context-menu")
+        deleteChip.tap()
+        XCTAssertTrue(waitForDisappearance(of: customChip(title)), "칩을 지웠는데 남아 있어요")
+
+        // 7) 다시 켜도 지운 칩은 없고, 기본 칩은 그대로
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(scrollTo(element("quickChip.water")).waitForExistence(timeout: 5), "기본 칩이 없어요")
+        XCTAssertFalse(customChip(title).exists, "다시 켜니 지운 칩이 돌아왔어요")
+        shot("custom-chip-deleted")
+    }
+
     // MARK: - 도우미
+
+    /// 직접 만든 빠른 칩 (id 는 앱이 정하므로 문구로 찾는다)
+    private func customChip(_ title: String) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label == %@", "quickChip.custom-", title))
+            .firstMatch
+    }
+
+    /// '기본 칩 복원' 확인 버튼 (iPhone 에서는 아래에서 올라오는 선택 창)
+    private func tapRestoreConfirmation() {
+        let byID = element("settings.chips.restore.confirm")
+        if byID.waitForExistence(timeout: 3) {
+            byID.tap()
+            return
+        }
+        let inSheet = app.sheets.buttons["기본 칩 복원"].firstMatch
+        if inSheet.exists {
+            inSheet.tap()
+            return
+        }
+        let buttons = app.buttons.matching(NSPredicate(format: "label == %@", "기본 칩 복원"))
+        XCTAssertGreaterThan(buttons.count, 1, "기본 칩 복원 확인 창이 나오지 않았어요")
+        buttons.element(boundBy: buttons.count - 1).tap()
+    }
 
     private func isThemeSelected(_ identifier: String) -> Bool {
         let swatch = element(identifier)

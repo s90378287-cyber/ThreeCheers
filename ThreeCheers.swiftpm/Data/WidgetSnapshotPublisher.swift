@@ -33,6 +33,11 @@ enum WidgetSnapshotPublisher {
         #endif
     }
 
+    /// 요약은 그대로지만 위젯을 다시 그려야 할 때 (빠른 칩 목록이 바뀜 등)
+    static func reloadWidgets() {
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
     /// 이 앱 안에 위젯 확장(PpudutWidget.appex)이 들어 있는지
     static var isWidgetEmbedded: Bool {
         guard let plugIns = Bundle.main.builtInPlugInsURL,

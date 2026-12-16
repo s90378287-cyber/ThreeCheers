@@ -23,7 +23,7 @@ struct PpudutProvider<Config: PpudutConfigIntent>: AppIntentTimelineProvider {
     /// 위젯 갤러리 자리 표시: 기록이 없는 0개 화면 (예시 기록을 지어내지 않는다)
     func placeholder(in context: Context) -> PpudutEntry {
         PpudutEntry(date: .now, snapshot: .empty(), theme: .lilac, tap: .write,
-                    chips: WidgetChipDefaults.chips([WidgetChipDefaults.first, WidgetChipDefaults.second, WidgetChipDefaults.third]))
+                    chips: WidgetChipDefaults.chips(WidgetChipDefaults.ids, available: QuickPraiseChip.builtIns))
     }
 
     func snapshot(for configuration: Config, in context: Context) async -> PpudutEntry {
@@ -42,11 +42,12 @@ struct PpudutProvider<Config: PpudutConfigIntent>: AppIntentTimelineProvider {
     private func entry(at date: Date, configuration: Config) -> PpudutEntry {
         let snapshot = (WidgetSnapshot.load() ?? .empty(now: date)).adjusted(to: date)
         let theme = configuration.themeOption.choice.resolved(appThemeRaw: snapshot.themeRaw)
-        let chipIDs = configuration.chipIDs.isEmpty
-            ? [WidgetChipDefaults.first, WidgetChipDefaults.second, WidgetChipDefaults.third]
-            : configuration.chipIDs
+        let chipIDs = configuration.chipIDs.isEmpty ? WidgetChipDefaults.ids : configuration.chipIDs
+        // 앱에서 직접 만든·숨긴·고친 칩을 반영한다 (App Group 칩 목록을 새로 읽음)
+        let available = QuickChipStore().visibleChips
         return PpudutEntry(date: date, snapshot: snapshot, theme: theme,
-                           tap: configuration.tapOption.target, chips: WidgetChipDefaults.chips(chipIDs))
+                           tap: configuration.tapOption.target,
+                           chips: WidgetChipDefaults.chips(chipIDs, available: available))
     }
 }
 

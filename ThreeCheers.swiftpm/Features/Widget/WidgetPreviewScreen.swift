@@ -4,6 +4,7 @@ import SwiftUI
 /// 미리보기는 실제 위젯과 같은 화면(`PpudutWidgetViews.swift`)에 지금 기록과 지금 테마를 넣어 그린다.
 struct WidgetPreviewScreen: View {
     @Environment(PraiseStore.self) private var store
+    @Environment(QuickChipStore.self) private var chipStore
 
     var body: some View {
         let theme = ThemeManager.shared.selected
@@ -34,7 +35,7 @@ struct WidgetPreviewScreen: View {
                     }
                     preview(name: "빠른 뿌듯", note: "칩을 누르면 앱을 열지 않고 바로 저장", width: 338, identifier: "widget.preview.quick") {
                         PpudutQuickWidgetView(snapshot: snapshot, theme: theme,
-                                              chips: WidgetChipDefaults.chips([WidgetChipDefaults.first, WidgetChipDefaults.second, WidgetChipDefaults.third])) { chip in
+                                              chips: WidgetChipDefaults.chips(WidgetChipDefaults.ids, available: chipStore.visibleChips)) { chip in
                             PpudutChipLabel(chip: chip, theme: theme)
                         }
                     }
@@ -93,7 +94,7 @@ struct WidgetPreviewScreen: View {
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 4) {
                     hintRow("paintpalette", "위젯 테마: " + WidgetThemeChoice.allCases.map(\.title).joined(separator: " · "))
-                    hintRow("square.grid.3x1.below.line.grid.1x2", "빠른 칩 1 · 2 · 3번: 빠른 뿌듯 칩 \(QuickPraiseChip.all.count)가지 중에서")
+                    hintRow("square.grid.3x1.below.line.grid.1x2", "빠른 칩 1 · 2 · 3번: 기본 칩과 직접 만든 칩 \(chipStore.visibleChips.count)가지 중에서")
                     hintRow("hand.tap", "누를 때 열릴 화면: " + WidgetTapTarget.allCases.map(\.title).joined(separator: " · "))
                 }
             }

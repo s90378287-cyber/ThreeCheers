@@ -197,7 +197,7 @@ private struct WidgetKindsSheet: View {
             frame(width: 338) { PpudutTodayLinesView(snapshot: snapshot, theme: theme) }
             frame(width: 338) {
                 PpudutQuickWidgetView(snapshot: snapshot, theme: theme,
-                                      chips: WidgetChipDefaults.chips(["water", "kind", "learn"])) { chip in
+                                      chips: WidgetChipDefaults.chips(["water", "kind", "learn"], available: QuickPraiseChip.builtIns)) { chip in
                     PpudutChipLabel(chip: chip, theme: theme)
                 }
             }

@@ -19,7 +19,7 @@ enum DebugSelfTest {
         guard UserDefaults.standard.bool(forKey: "runPersistenceSelfTest") else { return }
         // ?? 를 길게 이으면 컴파일러가 타입을 늦게 계산하므로 목록으로 차례로 돌린다
         let checks: [() -> String?] = [
-            persistenceRoundTrip, statisticsChecks, pastPraiseChecks, quickChipChecks, rankingChecks,
+            persistenceRoundTrip, statisticsChecks, pastPraiseChecks, quickChipChecks, customChipChecks, rankingChecks,
             calendarBadgeChecks, reminderChecks, gardenChecks, flowerSeedChecks, bouquetChecks, voiceChecks, widgetChecks, widgetOptionChecks,
         ]
         var failure: String?
@@ -188,8 +188,8 @@ enum DebugSelfTest {
     private static func quickChipChecks() -> String? {
         let repository = InMemoryPraiseRepository()
         let store = PraiseStore(repository: repository, calendar: calendar)
-        guard let water = QuickPraiseChip.chip(id: "water") else { return "chip: water chip missing" }
-        guard let rest = QuickPraiseChip.chip(id: "rest") else { return "chip: rest chip missing" }
+        guard let water = QuickPraiseChip.builtIn(id: "water") else { return "chip: water chip missing" }
+        guard let rest = QuickPraiseChip.builtIn(id: "rest") else { return "chip: rest chip missing" }
 
         // 탭 한 번 = 기록 1개 (두 번 누르면 2개)
         guard store.add(water), store.add(water), store.add(rest) else { return "chip: add failed" }
@@ -419,6 +419,111 @@ enum DebugSelfTest {
         return nil
     }
 
+    /// 사용자 칩: 만들기(15자·중복 방지) → 누르면 빠른 기록 → 다시 열어도 유지 → 랭킹 → 숨기기·지우기(최소 1개) → 기본 칩 복원
+    /// → 위젯 칩 고르기 · 위젯 우편함 (점검용 UserDefaults·임시 폴더, 실제 칩 목록은 건드리지 않음)
+    private static func customChipChecks() -> String? {
+        let suite = "ppudut.selftest.customChips"
+        guard let defaults = UserDefaults(suiteName: suite) else { return "customChip: defaults" }
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let chips = QuickChipStore(defaults: defaults)
+        if chips.visibleChips.map(\.id) != QuickPraiseChip.builtIns.map(\.id) { return "customChip: starts with built-ins" }
+
+        // 1) 문구 검사
+        let problems: [(String, Bool)] = [
+            ("empty", chips.problem(with: "   ") == .empty),
+            ("15 ok", chips.problem(with: "가나다라마 바사아자 차카타파") == nil),          // 공백 포함 15자
+            ("16 too long", chips.problem(with: "가나다라마 바사아자 차카타파하") == .tooLong),
+            ("duplicate", chips.problem(with: " 물 한잔  마심 ") == .duplicate("물 한 잔 마심")),
+            ("case", chips.problem(with: "Water") == nil),
+            ("normalize", QuickChipStore.normalizedTitle("  책   10쪽 ") == "책 10쪽"),
+        ]
+        if let failed = problems.first(where: { !$0.1 }) { return "customChip: problem \(failed.0)" }
+
+        // 2) 만들기
+        guard case .success(let reading) = chips.add(title: " 책 10쪽 읽음 ", symbol: "book", tintRaw: "pink") else {
+            return "customChip: add failed"
+        }
+        if case .success = chips.add(title: "책 10쪽읽음") { return "customChip: duplicate added" }
+        if case .success = chips.add(title: String(repeating: "가", count: 16)) { return "customChip: long added" }
+        guard case .success(let english) = chips.add(title: "Read 10p") else { return "customChip: english add" }
+        if case .success = chips.add(title: "read 10P") { return "customChip: case duplicate added" }
+        let basic: [(String, Bool)] = [
+            ("title", reading.title == "책 10쪽 읽음"),
+            ("id", reading.id.hasPrefix("custom-") && !reading.isBuiltIn),
+            ("style", reading.systemImage == "book" && reading.tintTheme == .pink && reading.category == nil),
+            ("order", chips.visibleChips.suffix(2).map(\.id) == [reading.id, english.id]),
+            ("count", chips.chips.count == 10),
+        ]
+        if let failed = basic.first(where: { !$0.1 }) { return "customChip: \(failed.0)" }
+
+        // 3) 다시 열어도 그대로 (같은 저장소를 새로 읽기)
+        let reopened = QuickChipStore(defaults: defaults)
+        if reopened.chips != chips.chips { return "customChip: reopen" }
+
+        // 4) 누르면 빠른 기록 + 랭킹에 함께 집계
+        let cal = Calendar.praise
+        let store = PraiseStore(repository: InMemoryPraiseRepository(), calendar: cal)
+        guard store.add(reading), store.add(reading), store.add(reading), store.add(QuickPraiseChip.builtIns[0]) else {
+            return "customChip: tap failed"
+        }
+        let quick = store.todayEntries.filter { $0.content == "책 10쪽 읽음" }
+        if quick.count != 3 || !quick.allSatisfy({ $0.source == .quick && $0.category == nil }) { return "customChip: entries" }
+        let ranking = PraiseRanking.top(3, from: store.entries)
+        if ranking.first?.title != "책 10쪽 읽음" || ranking.first?.count != 3 { return "customChip: ranking \(ranking.map(\.title))" }
+
+        // 5) 고치기 (자기 문구 그대로는 중복 아님, 다른 칩 문구는 안 됨)
+        if case .failure = chips.update(id: reading.id, title: "책 10쪽 읽음", symbol: "leaf", tintRaw: nil) { return "customChip: update same" }
+        if case .success = chips.update(id: reading.id, title: "제때 쉼", symbol: nil, tintRaw: nil) { return "customChip: update duplicate" }
+        if chips.chip(id: reading.id)?.systemImage != "leaf" || chips.chip(id: reading.id)?.tintRaw != nil { return "customChip: update style" }
+
+        // 6) 숨기기·지우기: 기본 칩은 숨김, 내 칩은 삭제, 마지막 1개는 남김
+        if !chips.delete(id: "water") || chips.chip(id: "water")?.isHidden != true { return "customChip: built-in delete hides" }
+        if !chips.delete(id: english.id) || chips.chip(id: english.id) != nil { return "customChip: custom delete" }
+        for chip in chips.visibleChips.dropFirst() { chips.setHidden(true, id: chip.id) }
+        guard chips.visibleChips.count == 1, let last = chips.visibleChips.first else { return "customChip: hide many" }
+        if chips.setHidden(true, id: last.id) || chips.delete(id: last.id) || chips.visibleChips.count != 1 {
+            return "customChip: last chip removed"
+        }
+
+        // 7) 기본 칩 복원: 기본 8개를 처음 문구로 보이게, 내 칩은 남김
+        _ = chips.update(id: "task", title: "할 일 끝", symbol: nil, tintRaw: nil)
+        chips.restoreDefaults()
+        let restored: [(String, Bool)] = [
+            ("built-ins", Array(chips.chips.prefix(8)) == QuickPraiseChip.builtIns),
+            ("custom kept", chips.chip(id: reading.id) != nil),
+            ("task title", chips.chip(id: "task")?.title == "할 일 1개 끝냄"),
+        ]
+        if let failed = restored.first(where: { !$0.1 }) { return "customChip: restore \(failed.0)" }
+
+        if chips.chip(id: reading.id)?.isHidden != true { return "customChip: hidden custom stays hidden" }
+        chips.setHidden(false, id: reading.id)
+
+        // 8) 위젯: 칩 고르기 목록과 지운 칩 대신 채우기, 우편함은 누른 순간 문구로 남는다
+        let picked = WidgetChipDefaults.chips([reading.id, "없는칩", "kind"], available: chips.visibleChips).map(\.id)
+        if picked != [reading.id, "water", "kind"] { return "customChip: widget pick \(picked)" }
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("selftest-chips-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let inbox = folder.appendingPathComponent(WidgetQuickPraiseInbox.fileName)
+        let snapshotFile = folder.appendingPathComponent(WidgetSnapshot.fileName)
+        guard WidgetQuickPraiseInbox.record(chipID: reading.id, chips: chips, inboxURL: inbox, snapshotURL: snapshotFile) else {
+            return "customChip: widget record"
+        }
+        chips.delete(id: reading.id)   // 앱이 옮기기 전에 칩을 지워도
+        let importStore = PraiseStore(repository: InMemoryPraiseRepository(), calendar: cal)
+        if importStore.importWidgetQuickPraises(from: inbox) != 1 || importStore.entries.first?.content != "책 10쪽 읽음" {
+            return "customChip: widget import"
+        }
+        if WidgetQuickPraiseInbox.record(chipID: reading.id, chips: chips, inboxURL: inbox, snapshotURL: snapshotFile) {
+            return "customChip: deleted chip recorded"
+        }
+
+        print("SELFTEST customChip ok")
+        return nil
+    }
+
     // MARK: - 홈 화면 위젯
 
     private static func widgetChecks() -> String? {
@@ -551,8 +656,9 @@ enum DebugSelfTest {
         let now = day(16, 15)
 
         // 1) 위젯 편집 선택지
-        let defaults = WidgetChipDefaults.chips([WidgetChipDefaults.first, WidgetChipDefaults.second, WidgetChipDefaults.third]).map(\.id)
-        let fallback = WidgetChipDefaults.chips(["learn", "없는칩", "kind"]).map(\.id)
+        let builtIns = QuickPraiseChip.builtIns
+        let defaults = WidgetChipDefaults.chips(WidgetChipDefaults.ids, available: builtIns).map(\.id)
+        let fallback = WidgetChipDefaults.chips(["learn", "없는칩", "kind"], available: builtIns).map(\.id)
         let optionChecks: [(String, Bool)] = [
             ("theme app", WidgetThemeChoice.app.resolved(appThemeRaw: "mint") == .mint),
             ("theme fixed", WidgetThemeChoice.pink.resolved(appThemeRaw: "mint") == .pink),
@@ -562,8 +668,8 @@ enum DebugSelfTest {
             ("tap urls", WidgetTapTarget.allCases.map(\.url.absoluteString) == ["ppudut://write", "ppudut://home", "ppudut://garden"]),
             ("tap tabs", WidgetTapTarget.allCases.compactMap { AppTab(deepLink: $0.url) } == [.compose, .home, .summary]),
             ("chip defaults \(defaults)", defaults == ["water", "task", "walk"]),
-            ("chip fallback \(fallback)", fallback == ["learn", "task", "kind"]),
-            ("eight chips", QuickPraiseChip.all.count == 8),
+            ("chip fallback \(fallback)", fallback == ["learn", "water", "kind"]),
+            ("eight chips", QuickPraiseChip.builtIns.count == 8),
             ("lock goal", PpudutLockRectangularView.shortCheer(todayCount: 3) != PpudutLockRectangularView.shortCheer(todayCount: 0)),
         ]
         if let failed = optionChecks.first(where: { !$0.1 }) { return "widgetOptions: \(failed.0)" }
@@ -581,9 +687,17 @@ enum DebugSelfTest {
         let base = WidgetSnapshot.make(entries: store.entries, themeRaw: "lilac", now: now, calendar: cal)
         if (try? base.save(to: snapshotFile)) != true { return "widgetOptions: snapshot file" }
         if base.todayCount != 1 { return "widgetOptions: base \(base.todayCount)" }
-        let recorded1 = WidgetQuickPraiseInbox.record(chipID: "water", now: day(16, 16), calendar: cal, inboxURL: inbox, snapshotURL: snapshotFile)
-        let recorded2 = WidgetQuickPraiseInbox.record(chipID: "kind", now: day(16, 17), calendar: cal, inboxURL: inbox, snapshotURL: snapshotFile)
-        let unknown = WidgetQuickPraiseInbox.record(chipID: "없는칩", now: day(16, 17), calendar: cal, inboxURL: inbox, snapshotURL: snapshotFile)
+        let chipSuite = "ppudut.selftest.widgetChips"
+        guard let chipDefaults = UserDefaults(suiteName: chipSuite) else { return "widgetOptions: chip defaults" }
+        chipDefaults.removePersistentDomain(forName: chipSuite)
+        defer { chipDefaults.removePersistentDomain(forName: chipSuite) }
+        let chipList = QuickChipStore(defaults: chipDefaults)
+        let recorded1 = WidgetQuickPraiseInbox.record(chipID: "water", now: day(16, 16), calendar: cal, chips: chipList,
+                                                      inboxURL: inbox, snapshotURL: snapshotFile)
+        let recorded2 = WidgetQuickPraiseInbox.record(chipID: "kind", now: day(16, 17), calendar: cal, chips: chipList,
+                                                      inboxURL: inbox, snapshotURL: snapshotFile)
+        let unknown = WidgetQuickPraiseInbox.record(chipID: "없는칩", now: day(16, 17), calendar: cal, chips: chipList,
+                                                    inboxURL: inbox, snapshotURL: snapshotFile)
         let widgetView = WidgetSnapshot.load(from: snapshotFile)
         let pending = WidgetQuickPraiseInbox.peek(fileURL: inbox)
         let before = store.entries.count
@@ -591,7 +705,7 @@ enum DebugSelfTest {
         let importedEntries = store.entries.filter { $0.source == .quick }
         let again = store.importWidgetQuickPraises(from: inbox)
         let republished = WidgetSnapshot.make(entries: store.entries, themeRaw: "lilac", now: day(16, 18), calendar: cal)
-        let noGroup = WidgetQuickPraiseInbox.record(chipID: "water", inboxURL: nil, snapshotURL: nil)
+        let noGroup = WidgetQuickPraiseInbox.record(chipID: "water", chips: chipList, inboxURL: nil, snapshotURL: nil)
         let quickChecks: [(String, Bool)] = [
             ("recorded", recorded1 && recorded2 && !unknown && !noGroup),
             ("pending \(pending.count)", pending.map(\.chipID) == ["water", "kind"]),

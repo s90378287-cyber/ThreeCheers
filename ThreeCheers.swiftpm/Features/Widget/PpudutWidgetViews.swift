@@ -132,10 +132,12 @@ struct PpudutChipLabel: View {
     let theme: AppTheme
 
     var body: some View {
+        // 칩에 색을 따로 골랐으면 그 색, 아니면 위젯 테마 색
+        let tint = (chip.tintTheme ?? theme).palette
         VStack(spacing: 3) {
             Image(systemName: chip.systemImage)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(theme.palette.accent)
+                .foregroundStyle(tint.accent)
             Text(chip.title)
                 .font(TCFont.micro)
                 .foregroundStyle(TCColor.ink)
@@ -145,7 +147,7 @@ struct PpudutChipLabel: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.horizontal, 4)
         .background(RoundedRectangle(cornerRadius: TCRadius.chip, style: .continuous).fill(theme.palette.surface.opacity(0.9)))
-        .overlay(RoundedRectangle(cornerRadius: TCRadius.chip, style: .continuous).stroke(theme.palette.accentBorder, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: TCRadius.chip, style: .continuous).stroke(tint.accentBorder, lineWidth: 1))
         .accessibilityLabel("\(chip.title) 바로 남기기")
     }
 }

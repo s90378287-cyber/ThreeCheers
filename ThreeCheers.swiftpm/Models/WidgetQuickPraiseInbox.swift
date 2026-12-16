@@ -7,6 +7,17 @@ struct PendingQuickPraise: Codable, Equatable, Identifiable {
     var chipID: String
     /// 위젯에서 누른 시각 (앱이 이 시각 그대로 기록을 만든다)
     var createdAt: Date
+    /// 누른 순간의 칩 문구·카테고리 (앱이 옮기기 전에 칩을 지우거나 고쳐도 누른 그대로 남긴다)
+    var title: String?
+    var categoryRaw: String?
+
+    init(id: UUID, chipID: String, createdAt: Date, title: String? = nil, categoryRaw: String? = nil) {
+        self.id = id
+        self.chipID = chipID
+        self.createdAt = createdAt
+        self.title = title
+        self.categoryRaw = categoryRaw
+    }
 }
 
 /// 위젯 → 앱 빠른 뿌듯 우편함.
@@ -61,9 +72,12 @@ enum WidgetQuickPraiseInbox {
     /// - Returns: 우편함에 넣었으면 true (App Group 이 없는 빌드면 false)
     @discardableResult
     static func record(chipID: String, now: Date = .now, calendar: Calendar = .praise,
+                       chips: QuickChipStore = .shared,
                        inboxURL: URL? = sharedFileURL, snapshotURL: URL? = WidgetSnapshot.sharedFileURL) -> Bool {
-        guard let chip = QuickPraiseChip.chip(id: chipID) else { return false }
-        let item = PendingQuickPraise(id: UUID(), chipID: chip.id, createdAt: now)
+        chips.reload()   // 앱에서 칩을 고쳤을 수 있으니 저장된 목록을 다시 읽는다
+        guard let chip = chips.chip(id: chipID) ?? QuickPraiseChip.builtIn(id: chipID) else { return false }
+        let item = PendingQuickPraise(id: UUID(), chipID: chip.id, createdAt: now,
+                                      title: chip.title, categoryRaw: chip.category?.rawValue)
         guard append(item, fileURL: inboxURL) else { return false }
         let base = WidgetSnapshot.load(from: snapshotURL) ?? .empty(now: now, calendar: calendar)
         _ = try? base.recording(content: chip.title, at: now, calendar: calendar).save(to: snapshotURL)

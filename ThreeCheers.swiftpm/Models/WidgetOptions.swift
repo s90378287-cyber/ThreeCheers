@@ -64,11 +64,35 @@ enum WidgetChipDefaults {
     static let second = "task"
     static let third = "walk"
 
-    /// 고른 칩 id 세 개를 실제 칩으로. 모르는 id 는 기본 칩으로 채운다.
-    static func chips(_ ids: [String]) -> [QuickPraiseChip] {
-        let fallback = [first, second, third]
-        return ids.prefix(3).enumerated().compactMap { index, id in
-            QuickPraiseChip.chip(id: id) ?? QuickPraiseChip.chip(id: fallback[min(index, fallback.count - 1)])
+    /// 고른 칩 id 세 개를 실제 칩으로. 지웠거나 숨긴 칩·모르는 id 는 아직 안 쓴 칩(기본 칩 순서 먼저)으로 채운다.
+    /// - Parameter available: 지금 보이는 칩 (`QuickChipStore.visibleChips`)
+    static func chips(_ ids: [String], available: [QuickPraiseChip]) -> [QuickPraiseChip] {
+        guard !available.isEmpty else { return [] }
+        var used = Set<String>()
+        var result: [QuickPraiseChip] = []
+        let chosen = Array(ids.prefix(3))
+        var fallbackOrder: [QuickPraiseChip] = []
+        for id in [first, second, third] {
+            if let chip = available.first(where: { $0.id == id }) { fallbackOrder.append(chip) }
         }
+        fallbackOrder.append(contentsOf: available)
+        for id in chosen {
+            if let chip = available.first(where: { $0.id == id }), !used.contains(chip.id) {
+                result.append(chip)
+                used.insert(chip.id)
+                continue
+            }
+            // 다른 자리에서 고른 칩은 아껴 두고, 그래도 없으면 아무 남은 칩
+            var spare = fallbackOrder.first(where: { !used.contains($0.id) && !chosen.contains($0.id) })
+            if spare == nil { spare = fallbackOrder.first(where: { !used.contains($0.id) }) }
+            if let spare {
+                result.append(spare)
+                used.insert(spare.id)
+            }
+        }
+        return result
     }
+
+    /// 기본 세 자리 (칩 1·2·3번 기본값)
+    static var ids: [String] { [first, second, third] }
 }
