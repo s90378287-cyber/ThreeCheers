@@ -18,7 +18,7 @@ struct HomeView: View {
                     if !store.isPersistent {
                         TCNoticeBanner(
                             systemImage: "info.circle",
-                            message: "지금은 저장 기능을 준비 중이라 앱을 완전히 종료하면 기록이 사라져요."
+                            message: "기기 저장소를 열지 못해 지금은 임시로 저장하고 있어요. 앱을 완전히 종료하면 기록이 사라져요."
                         )
                     }
 

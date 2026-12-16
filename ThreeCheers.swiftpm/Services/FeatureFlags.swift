@@ -8,8 +8,8 @@ enum FeatureFlags {
     static let voiceRecording = false
     /// 한국어 음성 인식 (Speech 프레임워크, 권한 필요)
     static let speechRecognition = false
-    /// SwiftData 영구 저장
-    static let persistentStorage = false
+    /// SwiftData 영구 저장 (2026-12-16 켬. CI 시뮬레이터 자체 점검으로 저장·재열기·수정·삭제 확인)
+    static let persistentStorage = true
     /// iCloud 동기화 (CloudKit, Apple 개발자 계정 필요)
     static let iCloudSync = false
     /// 홈 화면 위젯 (WidgetKit 확장 타깃 필요)

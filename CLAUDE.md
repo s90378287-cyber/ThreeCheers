@@ -5,7 +5,9 @@
 ## 프로젝트 개요
 - 프로젝트명: **ThreeCheers** / 앱 표시 이름: **칭찬셋**
 - 하루의 나를 칭찬하는 기록을 남기는 iOS 네이티브 앱 (SwiftUI)
-- 최소 지원: iOS 17 (SwiftData, Observation 사용 예정)
+- 최소 지원: iOS 17 (SwiftData, Observation 사용)
+- 저장: SwiftData 로 기기에 저장 (iCloud 동기화는 아직 끔). 열지 못하면 메모리 저장으로 대신 실행하고 "임시 저장" 안내를 보여 준다.
+- `PraiseRecord` 속성 이름·타입 변경은 기존 사용자 데이터에 영향 → 바꾸기 전에 VersionedSchema 마이그레이션 계획을 세운다.
 - 개발 환경: **Mac 없음.** Windows·클라우드에서 Claude Code로 코드 작성 → GitHub → iPad Swift Playgrounds에서 실행·App Store Connect 제출 → TestFlight로 iPhone 설치
 - 컴파일 검사: `main` push 시 GitHub Actions macOS 서버가 iOS 시뮬레이터용으로 빌드 (`.github/workflows/ios-build.yml`)
 - 화면 확인: 같은 워크플로가 iPhone 시뮬레이터에서 6개 화면을 캡처해 `screenshots` 브랜치에 올린다. 화면을 바꾸면 push 후 이 브랜치의 이미지를 직접 확인한다 (`git fetch origin screenshots`).
@@ -26,7 +28,8 @@ ThreeCheers.swiftpm/  Swift Playgrounds 앱 패키지 (iPad Playgrounds·Mac Xco
   App/            앱 진입점, 탭 구성
   DesignSystem/   색상·폰트·간격 토큰 + 공통 컴포넌트 (접두사 TC)
   Models/         PraiseEntry 등 순수 데이터 모델
-  Data/           PraiseRepository 프로토콜, 구현체, PraiseStore(@Observable)
+  Data/           PraiseRepository 프로토콜, 구현체, PraiseStore(@Observable), PersistenceController
+    SwiftData/    PraiseRecord(@Model), SwiftDataPraiseRepository — 기본 저장소
   Features/       화면별 폴더 (Home, Calendar, Compose, Summary, Settings)
   Services/       음성 녹음·음성 인식·iCloud 동기화 프로토콜 (구현은 추후)
 ThreeCheersWidget/  WidgetKit 확장 자리 (Playgrounds 불가 → Mac 필요)
