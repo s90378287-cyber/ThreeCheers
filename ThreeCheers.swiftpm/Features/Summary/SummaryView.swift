@@ -22,10 +22,28 @@ struct SummaryView: View {
         )
     }
 
-    /// 가장 오래된 기록보다 앞 기간으로는 가지 않는다.
+    /// 지난 기간은 최근 1년(52주 · 12달 · 1년)까지는 언제나 볼 수 있고 (지난달 정원 보기 등),
+    /// 그보다 앞은 가장 오래된 기록이 있는 기간까지만 간다.
     private var canGoBack: Bool {
+        let recentLimit: Int
+        switch period {
+        case .week: recentLimit = 52
+        case .month: recentLimit = 12
+        case .year: recentLimit = 1
+        }
+        if offset > -recentLimit { return true }
         guard let interval, let oldest = store.entries.last?.createdAt else { return false }
         return oldest < interval.start
+    }
+
+    /// 정원에 보여 줄 달 (주간·월간: 기간이 시작하는 달, 연간: 가장 많이 핀 달)
+    private func gardenMonth(for interval: DateInterval) -> Date {
+        PraiseGarden.month(
+            for: period,
+            interval: interval,
+            busiestMonthStart: period == .year ? statistics?.busiestBucket?.start : nil,
+            calendar: store.calendar
+        )
     }
 
     /// "올해", "작년", "2024년" / "이번 주", "12월 6일 ~ 12월 12일"
@@ -54,6 +72,16 @@ struct SummaryView: View {
                             canGoForward: offset < 0,
                             onBack: { offset -= 1 },
                             onForward: { offset = min(0, offset + 1) }
+                        )
+
+                        // 한 달 뿌듯 정원: 기록이 없는 달에도 잔디 정원으로 보여 준다.
+                        // 정원은 그 달 전체를 그리므로 기간 기록이 아니라 전체 기록에서 그 달 것을 센다.
+                        let month = gardenMonth(for: interval)
+                        PraiseGardenCard(
+                            month: month,
+                            flower: PraiseGarden.flower(for: month, calendar: store.calendar),
+                            spots: PraiseGarden.spots(for: month, entries: store.entries, calendar: store.calendar),
+                            calendar: store.calendar
                         )
                     }
 

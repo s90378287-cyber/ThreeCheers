@@ -42,6 +42,8 @@
 | 결산 '가장 많이 한 뿌듯 Top 3' (주간·월간·연간) | ✅ | 같은 실행. 주간 화면과 연간(올해) 화면 모두에서 랭킹 카드 표시, 1위 `물 한 잔 마심 2개`·2위 `제때 쉼 1개` 확인. 같은 문구 묶기·공백 정리·개수/최근 순 정렬·빈 내용 제외는 `SELFTEST ranking ok`. 캡처: `downloads/ppudut-v2-summary-week.png`·`ppudut-v2-summary.png` |
 | 기록 알림 (매일 밤 9시 30분 로컬 알림) | ✅ 구현 · ⬜ 실제 알림 수신은 미확인 | 같은 실행에서 설정의 스위치를 켜면 `알림 시간 오후 9:30` 선택이 나타나고, 다시 끄면 사라지는 것을 UI 테스트로 확인. 알림 트리거가 21:30에 반복되는지는 `SELFTEST reminder ok`(계산). 시스템 권한 대화상자에서 '허용'을 눌러 켜지는 동작은 2026-12-16 실행 49790475411 캡처에서 확인(그 뒤 자동 테스트는 실행 인자로 권한을 줘 대화상자 없이 확인). **실제 기기에서 그 시각에 알림이 오는지는 아직 확인 안 됨** 캡처: `downloads/ppudut-v2-settings.png` |
 | 자동화 워크플로 파일 수정 | ❌ | GitHub 앱에 `workflows` 권한이 없어 `.github/workflows/ios-build.yml` push 가 거부됨. 그래서 (1) 설정 캡처에 `-reminderEnabled` 인자를 넘기는 수정, (2) 새 캡처의 한국어 이름표를 못 넣음. screenshots 브랜치의 새 캡처는 파일 이름 그대로(`chips-…`) 올라간다 |
+| 한 달 뿌듯 정원 — 꽃 결정·칸 계산 (12달 모두 다른 꽃, 같은 달 같은 꽃, 해마다 다른 1월, 35칸/28칸, 다른 달 기록 제외) | ⬜ | DEBUG 자체 점검 `SELFTEST garden ok` 로 확인 예정 |
+| 한 달 뿌듯 정원 — 화면 (결산 맨 위, 오늘 칸 꽃, 지난달로 넘기면 꽃 바뀜, 다시 켜도 같은 꽃, 연핑크 테마) | ⬜ | 자동 사용 테스트 `testQuickChipsCalendarBadgesSummaryRankingAndReminder` 캡처로 확인 예정 |
 
 ## 3. iPad Swift Playgrounds
 | 항목 | 상태 | 비고 |

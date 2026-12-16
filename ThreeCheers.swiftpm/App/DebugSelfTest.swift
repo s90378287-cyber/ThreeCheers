@@ -23,6 +23,7 @@ enum DebugSelfTest {
             ?? rankingChecks()
             ?? calendarBadgeChecks()
             ?? reminderChecks()
+            ?? gardenChecks()
         if let failure {
             print("SELFTEST FAIL \(failure)")
             exit(1)
@@ -279,6 +280,95 @@ enum DebugSelfTest {
         guard !settings.timeText.isEmpty else { return "reminder: empty time text" }
 
         print("SELFTEST reminder ok")
+        return nil
+    }
+
+    // MARK: - 한 달 뿌듯 정원
+
+    private static func gardenChecks() -> String? {
+        let cal = Calendar.praise
+        func day(_ year: Int, _ month: Int, _ day: Int, _ hour: Int = 12) -> Date {
+            cal.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
+        }
+
+        // 1) 12달 연속 모두 다른 꽃 (여러 해에 걸쳐)
+        for year in 2000...2100 {
+            let flowers = (1...12).map { PraiseGarden.flower(for: day(year, $0, 15), calendar: cal) }
+            if Set(flowers).count != 12 { return "garden: \(year) has repeated flowers \(flowers)" }
+            // 해가 바뀌는 12월 → 1월도 달라야 한다
+            if PraiseGarden.flower(for: day(year, 12, 1), calendar: cal) == PraiseGarden.flower(for: day(year + 1, 1, 1), calendar: cal) {
+                return "garden: \(year)-12 and \(year + 1)-01 have the same flower"
+            }
+        }
+
+        // 2) 같은 달은 늘 같은 꽃 (같은 날 두 번, 같은 달 다른 날, 고정 값)
+        let december = day(2026, 12, 16)
+        if PraiseGarden.flower(for: december, calendar: cal) != PraiseGarden.flower(for: december, calendar: cal) { return "garden: same date differs" }
+        if PraiseGarden.flower(for: day(2026, 12, 1, 0), calendar: cal) != PraiseGarden.flower(for: day(2026, 12, 31, 23), calendar: cal) { return "garden: same month differs" }
+        // 앱을 다시 켜도·기기를 바꿔도 같은 값이 나오는지 고정 값으로 확인 ((연×7 + 월-1) mod 12)
+        if PraiseGarden.flower(for: day(2026, 1, 1), calendar: cal) != .freesia { return "garden: 2026-01 is not freesia" }
+        if PraiseGarden.flower(for: december, calendar: cal) != .dandelion { return "garden: 2026-12 is not dandelion" }
+
+        // 3) 해가 바뀌면 같은 1월이라도 다른 꽃
+        if PraiseGarden.flower(for: day(2026, 1, 10), calendar: cal) == PraiseGarden.flower(for: day(2027, 1, 10), calendar: cal) {
+            return "garden: 2026-01 and 2027-01 have the same flower"
+        }
+
+        // 4) 칸 계산: 2026년 12월 (1일 화요일, 일요일 시작) → 빈칸 2 + 31일 = 33 → 35칸
+        let entries = [
+            PraiseEntry(content: "점검 12/1", createdAt: day(2026, 12, 1, 9)),
+            PraiseEntry(content: "점검 12/16-a", createdAt: day(2026, 12, 16, 8)),
+            PraiseEntry(content: "점검 12/16-b", createdAt: day(2026, 12, 16, 21)),
+            PraiseEntry(content: "점검 11/30 (다른 달)", createdAt: day(2026, 11, 30, 23)),
+            PraiseEntry(content: "점검 1/1 (다른 달)", createdAt: day(2027, 1, 1, 0)),
+        ]
+        let spots = PraiseGarden.spots(for: december, entries: entries, calendar: cal)
+        let spotChecks: [(String, Bool)] = [
+            ("count \(spots.count)", spots.count == 35),
+            ("blanks", spots[0].isBlank && spots[1].isBlank && spots[0].day == nil),
+            ("day1 \(spots[2].dayNumber)", spots[2].dayNumber == 1),
+            ("day1 bud", spots[2].entryCount == 1 && spots[2].bloom == .bud),
+            ("day16 \(spots[17].dayNumber)", spots[17].dayNumber == 16),
+            ("day16 bloom", spots[17].entryCount == 2 && spots[17].bloom == .bloom),
+            ("day2 none", spots[3].entryCount == 0 && spots[3].bloom == .none),
+            ("last day", spots[32].dayNumber == 31 && spots[33].isBlank && spots[34].isBlank),
+            ("total \(spots.reduce(0) { $0 + $1.entryCount })", spots.reduce(0) { $0 + $1.entryCount } == 3),
+            ("indexes", spots.enumerated().allSatisfy { $0.offset == $0.element.index }),
+            ("full", GardenBloom(count: 3) == .full && GardenBloom(count: 9) == .full && GardenBloom(count: 0) == .none),
+        ]
+        if let failed = spotChecks.first(where: { !$0.1 }) { return "garden spots: \(failed.0)" }
+
+        // 5) 빈 달: 2026년 2월 (28일, 1일 일요일) → 28칸, 모두 0
+        let february = PraiseGarden.spots(for: day(2026, 2, 10), entries: entries, calendar: cal)
+        if february.count != 28 || february.first?.dayNumber != 1 || february.contains(where: { $0.entryCount > 0 }) {
+            return "garden: february \(february.count) spots"
+        }
+
+        // 6) 제목
+        let title = PraiseGarden.title(for: december, flower: .sunflower, calendar: cal)
+        if title != "12월의 정원 · 해바라기" { return "garden title: \(title)" }
+
+        // 7) 결산 기간 → 정원에 보여 줄 달
+        let now = day(2026, 12, 16)
+        guard let week = SummaryPeriod.week.interval(offset: 0, calendar: cal, now: day(2026, 12, 1)),
+              let year2026 = SummaryPeriod.year.interval(offset: 0, calendar: cal, now: now),
+              let year2025 = SummaryPeriod.year.interval(offset: -1, calendar: cal, now: now)
+        else { return "garden: no intervals" }
+        // 2026-11-29(일) ~ 12-05 주는 시작하는 달(11월)
+        let weekMonth = PraiseGarden.month(for: .week, interval: week, busiestMonthStart: nil, calendar: cal, now: now)
+        if cal.component(.month, from: weekMonth) != 11 { return "garden: week month \(weekMonth)" }
+        let busiest = day(2026, 3, 1, 0)
+        if PraiseGarden.month(for: .year, interval: year2026, busiestMonthStart: busiest, calendar: cal, now: now) != busiest {
+            return "garden: year busiest month"
+        }
+        let thisMonth = PraiseGarden.month(for: .year, interval: year2026, busiestMonthStart: nil, calendar: cal, now: now)
+        if cal.component(.month, from: thisMonth) != 12 { return "garden: empty this year should show this month" }
+        let lastYear = PraiseGarden.month(for: .year, interval: year2025, busiestMonthStart: nil, calendar: cal, now: now)
+        if cal.component(.month, from: lastYear) != 1 || cal.component(.year, from: lastYear) != 2025 {
+            return "garden: empty past year should show January"
+        }
+
+        print("SELFTEST garden ok")
         return nil
     }
 }

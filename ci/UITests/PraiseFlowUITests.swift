@@ -168,7 +168,7 @@ final class PraiseFlowUITests: XCTestCase {
     // MARK: - 빠른 뿌듯 칩 · 캘린더 배지 · 랭킹 · 기록 알림
 
     /// 하루콩 감성으로 더한 네 가지를 실제로 눌러서 확인한다.
-    /// 빠른 칩으로 기록 → 캘린더 배지·개수 → 결산 Top 3(주간·연간) → 설정의 기록 알림 스위치.
+    /// 빠른 칩으로 기록 → 캘린더 배지·개수 → 결산 한 달 뿌듯 정원·Top 3(주간·연간) → 설정의 기록 알림 스위치.
     /// 테스트가 남긴 기록은 마지막에 홈에서 지우고, 알림 설정도 꺼 둔다.
     func testQuickChipsCalendarBadgesSummaryRankingAndReminder() throws {
         // 알림 권한 대화상자는 자동 테스트에서 다루기 어려워, 실행 인자로 '허용' 상태를 준다.
@@ -208,8 +208,52 @@ final class PraiseFlowUITests: XCTestCase {
         XCTAssertTrue(element("calendar.monthSummary").exists, "이번 달 모아 보기 요약이 없어요")
         shot("chips-calendar")
 
-        // 3) 결산: 가장 많이 한 뿌듯 Top 3 (주간 · 연간)
+        // 3) 결산
         tapTab("결산")
+
+        // 3-0) 한 달 뿌듯 정원: 결산 맨 위에 보이고, 오늘 칸에 꽃이 피고, 달을 바꾸면 꽃이 바뀐다
+        XCTAssertTrue(element("summary.garden").waitForExistence(timeout: 5), "결산에 한 달 뿌듯 정원이 없어요")
+        let gardenTitle = element("summary.garden.title")
+        XCTAssertTrue(gardenTitle.waitForExistence(timeout: 3), "정원 제목이 없어요")
+        XCTAssertTrue(gardenTitle.label.contains("월의 정원 · "), "정원 제목이 이상해요: \(gardenTitle.label)")
+        let firstGardenTitle = gardenTitle.label
+        let todayDay = Calendar(identifier: .gregorian).component(.day, from: Date())
+        let todaySpot = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == %@ AND label BEGINSWITH %@", "garden.spot", "\(todayDay)일, 꽃 "))
+            .firstMatch
+        XCTAssertTrue(todaySpot.waitForExistence(timeout: 3), "오늘 칸에 꽃이 피지 않았어요")
+        XCTAssertTrue(todaySpot.label.hasSuffix("꽃 \(start + 3)송이"), "오늘 꽃 송이 수가 오늘 기록 수와 달라요: \(todaySpot.label)")
+        let grassSpot = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == %@ AND label ENDSWITH %@", "garden.spot", "아직 꽃이 없어요"))
+            .firstMatch
+        XCTAssertTrue(grassSpot.exists, "기록 없는 날의 잔디 칸이 없어요")
+        shot("summary-garden")
+
+        app.buttons["월간"].firstMatch.tap()
+        XCTAssertTrue(element("summary.previous").waitForExistence(timeout: 3), "이전 기간 버튼이 없어요")
+        element("summary.previous").tap()          // 지난달
+        XCTAssertTrue(waitForLabelChange(gardenTitle, from: firstGardenTitle, timeout: 5), "달을 바꿨어도 꽃이 그대로예요")
+        XCTAssertNotEqual(flowerName(gardenTitle.label), flowerName(firstGardenTitle), "지난달과 이번 달의 꽃이 같아요")
+        shot("summary-garden-prev-month")
+        app.buttons["주간"].firstMatch.tap()        // 원래 보던 기간으로 되돌리기
+        XCTAssertTrue(waitForLabel(gardenTitle, firstGardenTitle, timeout: 5), "주간으로 돌아와도 정원이 이번 달로 돌아오지 않았어요")
+
+        // 3-0-1) 앱을 다시 켜도 같은 달은 같은 꽃 + 테마를 바꾸면 정원 색도 바뀐다 (연핑크로 실행, 저장된 테마는 그대로)
+        let savedArguments = app.launchArguments
+        app.terminate()
+        app.launchArguments = savedArguments + ["-startTheme", "pink"]
+        app.launch()
+        tapTab("결산")
+        XCTAssertTrue(element("summary.garden.title").waitForExistence(timeout: 5), "다시 켠 뒤 정원이 없어요")
+        XCTAssertEqual(element("summary.garden.title").label, firstGardenTitle, "앱을 다시 켜니 이번 달 꽃이 바뀌었어요")
+        shot("summary-garden-pink")
+        app.terminate()
+        app.launchArguments = savedArguments
+        app.launch()
+        tapTab("결산")
+        XCTAssertTrue(element("summary.garden").waitForExistence(timeout: 5), "결산에 한 달 뿌듯 정원이 없어요")
+
+        // 3-1) 가장 많이 한 뿌듯 Top 3 (주간 · 연간) — 정원 아래에 있다
         XCTAssertTrue(element("summary.ranking").waitForExistence(timeout: 5), "결산에 '가장 많이 한 뿌듯 Top 3'가 없어요")
         let firstRank = app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier == %@ AND label BEGINSWITH %@", "summary.ranking.row", "1위"))
@@ -217,12 +261,13 @@ final class PraiseFlowUITests: XCTestCase {
         XCTAssertTrue(firstRank.waitForExistence(timeout: 3), "랭킹 1위 줄이 없어요")
         XCTAssertTrue(firstRank.label.contains("물 한 잔 마심"), "1위가 가장 많이 누른 칩이 아니에요: \(firstRank.label)")
         XCTAssertTrue(firstRank.label.contains("2개"), "1위 개수가 2개가 아니에요: \(firstRank.label)")
+        scrollTo(element("summary.ranking"))
         shot("chips-summary-week")
 
-        app.buttons["연간"].firstMatch.tap()
+        scrollBackTo(app.buttons["연간"].firstMatch).tap()
         XCTAssertTrue(element("summary.ranking").waitForExistence(timeout: 5), "연간 결산에 랭킹이 없어요")
         shot("chips-summary-year")
-        app.swipeUp()
+        scrollTo(element("summary.ranking"))
         shot("chips-summary-year-ranking")
 
         // 4) 설정: 기록 알림 스위치 + 시간
@@ -414,6 +459,45 @@ final class PraiseFlowUITests: XCTestCase {
         XCTAssertTrue(deleteButton.waitForExistence(timeout: 5), "삭제 메뉴가 나오지 않았어요")
         deleteButton.tap()
         _ = waitForDisappearance(of: target)
+    }
+
+    /// 화면 아래에 있는 요소가 보일 때까지 화면을 올린다.
+    @discardableResult
+    private func scrollTo(_ target: XCUIElement, maxSwipes: Int = 6) -> XCUIElement {
+        var swipes = 0
+        while !(target.exists && target.isHittable) && swipes < maxSwipes {
+            app.swipeUp()
+            swipes += 1
+        }
+        return target
+    }
+
+    /// 화면 위쪽(기간 선택 등)으로 돌아갈 때까지 화면을 내린다.
+    @discardableResult
+    private func scrollBackTo(_ target: XCUIElement, maxSwipes: Int = 6) -> XCUIElement {
+        var swipes = 0
+        while !(target.exists && target.isHittable) && swipes < maxSwipes {
+            app.swipeDown()
+            swipes += 1
+        }
+        return target
+    }
+
+    /// 요소의 글자가 바뀔 때까지 기다린다.
+    private func waitForLabelChange(_ element: XCUIElement, from oldLabel: String, timeout: TimeInterval) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", oldLabel), object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    /// 요소의 글자가 기대한 값이 될 때까지 기다린다.
+    private func waitForLabel(_ element: XCUIElement, _ label: String, timeout: TimeInterval) -> Bool {
+        let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", label), object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    /// "12월의 정원 · 민들레" → "민들레"
+    private func flowerName(_ title: String) -> String {
+        title.components(separatedBy: " · ").last ?? title
     }
 
     /// 목록이 화면 아래에 있으면 화면을 올려서 그 줄을 보이게 한다.
