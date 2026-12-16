@@ -212,6 +212,8 @@ final class PraiseFlowUITests: XCTestCase {
         app.buttons["연간"].firstMatch.tap()
         XCTAssertTrue(element("summary.ranking").waitForExistence(timeout: 5), "연간 결산에 랭킹이 없어요")
         shot("chips-summary-year")
+        app.swipeUp()
+        shot("chips-summary-year-ranking")
 
         // 4) 설정: 기록 알림 스위치 + 시간
         tapTab("설정")
@@ -222,7 +224,16 @@ final class PraiseFlowUITests: XCTestCase {
 
         toggle.tap()
         allowNotificationsIfAsked()
-        XCTAssertTrue(waitForValue(toggle, "1", timeout: 10), "기록 알림 스위치가 켜지지 않았어요: \(String(describing: toggle.value))")
+        shot("settings-reminder-tap")
+
+        let becameOn = waitForValue(toggle, "1", timeout: 8)
+        if !becameOn {
+            let texts = app.staticTexts.allElementsBoundByIndex.map(\.label)
+                .filter { $0.contains("알림") || $0.contains("권한") }
+            print("[UI test] 설정 화면 알림 문구: \(texts)")
+            print("[UI test] 스위치 값: \(String(describing: toggle.value))")
+        }
+        XCTAssertTrue(becameOn, "기록 알림 스위치가 켜지지 않았어요")
         XCTAssertTrue(element("settings.reminderTime").waitForExistence(timeout: 5), "알림 시간 선택이 나타나지 않았어요")
         shot("settings-reminder-on")
 
@@ -302,22 +313,39 @@ final class PraiseFlowUITests: XCTestCase {
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
-    /// 알림 권한 시스템 알림이 뜨면 '허용'을 누른다. (안 뜨면 그냥 넘어간다)
-    private func allowNotificationsIfAsked() {
+    /// 알림 권한 시스템 알림이 뜨면 '허용'을 누른다.
+    /// 스프링보드와 앱 양쪽을 번갈아 보며, 알림이 보이면 그 안의 버튼 이름을 기록에 남긴다.
+    private func allowNotificationsIfAsked(timeout: TimeInterval = 20) {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for title in ["허용", "Allow"] {
-            let button = springboard.buttons[title]
-            if button.waitForExistence(timeout: 5) {
-                button.tap()
-                return
+        let deadline = Date().addingTimeInterval(timeout)
+        var loggedAlert = false
+
+        while Date() < deadline {
+            for title in ["허용", "Allow"] {
+                for host in [springboard, app] {
+                    let button = host.buttons[title]
+                    if button.exists && button.isHittable {
+                        button.tap()
+                        print("[UI test] 알림 권한 알림에서 '\(title)' 을 눌렀어요")
+                        return
+                    }
+                }
             }
-        }
-        for title in ["허용", "Allow"] {
-            if app.buttons[title].exists {
-                app.buttons[title].tap()
-                return
+
+            if !loggedAlert {
+                let appAlert = app.alerts.firstMatch
+                let systemAlert = springboard.alerts.firstMatch
+                if appAlert.exists || systemAlert.exists {
+                    let labels = appAlert.exists
+                        ? appAlert.buttons.allElementsBoundByIndex.map(\.label)
+                        : systemAlert.buttons.allElementsBoundByIndex.map(\.label)
+                    print("[UI test] 알림 권한 알림 버튼들: \(labels)")
+                    loggedAlert = true
+                }
             }
+            usleep(500_000)
         }
+        print("[UI test] 알림 권한 알림을 찾지 못했어요")
     }
 
     /// 기록 한 줄을 길게 눌러 지운다.

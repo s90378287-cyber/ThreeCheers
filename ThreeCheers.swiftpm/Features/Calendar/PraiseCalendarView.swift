@@ -108,7 +108,7 @@ struct PraiseCalendarView: View {
         let name = isThisMonth ? "이번 달" : "\(calendar.component(.month, from: displayedMonth))월"
         let text = entries.isEmpty
             ? "\(name)에는 아직 기록이 없어요"
-            : "\(name) \(recordedDays)일 동안 뿌듯 \(entries.count)개"
+            : "\(name) \(recordedDays)일 기록 · 뿌듯 \(entries.count)개"
 
         return Text(text)
             .font(TCFont.caption)
