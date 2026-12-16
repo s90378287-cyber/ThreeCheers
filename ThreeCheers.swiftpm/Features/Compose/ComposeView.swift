@@ -3,7 +3,7 @@ import SwiftUI
 /// 기록하기 탭: 기록 방식을 고르는 화면.
 struct ComposeView: View {
     @Environment(PraiseStore.self) private var store
-    @State private var isComposing = false
+    @State private var isComposing = LaunchOptions.opensComposer
 
     var body: some View {
         NavigationStack {

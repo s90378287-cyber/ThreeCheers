@@ -8,6 +8,8 @@
 - 최소 지원: iOS 17 (SwiftData, Observation 사용 예정)
 - 개발 환경: **Mac 없음.** Windows·클라우드에서 Claude Code로 코드 작성 → GitHub → iPad Swift Playgrounds에서 실행·App Store Connect 제출 → TestFlight로 iPhone 설치
 - 컴파일 검사: `main` push 시 GitHub Actions macOS 서버가 iOS 시뮬레이터용으로 빌드 (`.github/workflows/ios-build.yml`)
+- 화면 확인: 같은 워크플로가 iPhone 시뮬레이터에서 6개 화면을 캡처해 `screenshots` 브랜치에 올린다. 화면을 바꾸면 push 후 이 브랜치의 이미지를 직접 확인한다 (`git fetch origin screenshots`).
+- 현재 iPad Swift Playgrounds 는 "Prewarm failed" 버그로 실행 불가 (iPadOS 27.2.1). 캡처용 실행 인자는 `App/LaunchOptions.swift` (DEBUG 전용).
 
 ## 절대 규칙
 1. **실제 근거 없이 "빌드 성공", "동작 확인" 같은 표현을 쓰지 않는다.** 컴파일은 GitHub Actions 결과, 동작은 iPad/iPhone에서 사용자가 확인한 결과만 근거로 인정한다.

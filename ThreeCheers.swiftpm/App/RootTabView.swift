@@ -3,7 +3,7 @@ import SwiftUI
 /// 하단 5개 탭으로 구성된 루트 화면.
 struct RootTabView: View {
     @Environment(PraiseStore.self) private var store
-    @State private var selectedTab: AppTab = .home
+    @State private var selectedTab: AppTab = LaunchOptions.initialTab
 
     var body: some View {
         TabView(selection: $selectedTab) {
