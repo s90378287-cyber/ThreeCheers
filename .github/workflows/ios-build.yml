@@ -98,6 +98,18 @@ jobs:
           echo "::group::SwiftData self-test (save, reopen, edit, delete in a throwaway store)"
           SELFTEST=$(perl -e 'alarm shift; exec @ARGV' 180 xcrun simctl launch --console-pty "$UDID" "$BUNDLE" -runPersistenceSelfTest YES 2>&1 || true)
           echo "$SELFTEST" | tail -20
+          # PASS·FAIL 둘 다 없이 끊기면(느린 러너에서 앱이 강제 종료되거나 출력이 끊긴 경우) 충돌 보고서를 보이고 한 번 더 돌린다.
+          # 진짜 실패(SELFTEST FAIL)는 다시 돌리지 않는다.
+          if ! echo "$SELFTEST" | grep -q -E "SELFTEST (PASS|FAIL)"; then
+            echo "::warning::Self-test output stopped without PASS/FAIL; retrying once"
+            for f in $(find ~/Library/Logs/DiagnosticReports -newer "$APP/Info.plist" \( -name "*.ips" -o -name "*.crash" \) 2>/dev/null); do
+              echo "--- $f"; head -60 "$f"
+            done
+            xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
+            sleep 5
+            SELFTEST=$(perl -e 'alarm shift; exec @ARGV' 180 xcrun simctl launch --console-pty "$UDID" "$BUNDLE" -runPersistenceSelfTest YES 2>&1 || true)
+            echo "$SELFTEST" | tail -20
+          fi
           echo "Font registration: $(echo "$SELFTEST" | grep '\[font\]' | tr -d '\r' | tr '\n' ' ')"
           echo "::endgroup::"
           if ! echo "$SELFTEST" | grep -q "SELFTEST PASS"; then
