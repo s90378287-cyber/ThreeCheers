@@ -3,14 +3,11 @@
 > 규칙: 근거 없이 "완료"로 표시하지 않는다.
 > 상태 표기: ⬜ 미확인 · ✅ 확인됨(날짜·환경·근거 기록) · ❌ 문제 있음(이슈 기록)
 
-## 현재 상태 요약 (2026-12-16)
+## 현재 상태 요약 (2026-12-17)
 - 개발 환경: Mac 없음. Windows·클라우드(Claude Code) → GitHub → iPad Swift Playgrounds → TestFlight → iPhone
-- 컴파일: ✅ GitHub Actions 에서 시뮬레이터용 빌드 성공 (아래 2번). 기기 실행은 아직 미확인
-- 이름·제목 폰트: 앱 이름 **뿌듯**, 화면 제목은 **나눔스퀘어라운드 ExtraBold**(섹션 제목 Bold) — 홈 제목 "오늘의 뿌듯" (아래 2번)
-- 테마: 밝은 종이빛 바탕(`#FCFBFE`) + 라일락 기본, 설정에서 연핑크·연블루·연두·레몬 밀키 파스텔 테마로 변경 (아래 2번)
-- 이번에 추가: **빠른 뿌듯 칩 · 캘린더 배지 · 가장 많이 한 뿌듯 Top 3 · 기록 알림(매일 밤 9시 30분)** (아래 2번 마지막 줄들)
-- 마지막으로 전부 통과한 CI: 커밋 4a255f2 (위젯 종류·편집 옵션), 실행 49813577866 — 빌드·자체 점검 12종·UI 테스트 6개 통과
-- 그 뒤 커밋 6461a0f (풍성한 꽃다발·꽃 24종·꽃씨): **빌드는 성공, 자체 점검이 오래된 검사 한 줄에서 멈춤** → 8f2181e 에서 고쳤지만, **GitHub Actions 결제/사용 한도 문제로 작업이 시작되지 않아** 아직 검증 못 함 (아래 2번 마지막 줄)
+- CI 러너: 저장소를 공개로 바꾸고 `runs-on: macos-26-intel`(작업 150분, UI 테스트 110분, 실패한 테스트 1번 다시 시도)로 옮김. Intel 러너는 느려서 UI 테스트만 30~45분 걸림
+- 마지막 CI: 커밋 2cfd1ef, 실행 50000919755 — 빌드 성공, 자체 점검 13종 `SELFTEST PASS`, UI 테스트 9개 중 8개 통과. 남은 1개(기록 알림 시간 바꾸기)는 테스트 쪽 휠 조작 문제로 9192c64 에서 고침 (아래 2번)
+- 실패하면 screenshots 브랜치 `uitest/failures.txt`(실패 줄·이유)·`uitest/results.txt`·`*-zz-fail-<테스트>.png` 로 원인을 남긴다
 - 실행 확인(실기기): 없음
 
 ## 1. Windows / 클라우드
@@ -43,7 +40,7 @@
 | 캘린더 배지 (1개·2개·3개+ 크기/색 변화) | ✅ | 같은 실행. UI 테스트가 칩 1·2·3개일 때 캘린더를 차례로 캡처: 1개 작은 점, 2개 큰 점, 3개 반짝이 배지, 날짜 칸 읽기 문구에 `3개` 포함. 달력 아래 "이번 달 1일 기록 · 뿌듯 3개" 요약. 단계 계산은 `SELFTEST calendarBadge ok`. 캡처: `downloads/ppudut-v2-calendar.png`·`-calendar-1.png`·`-calendar-2.png` |
 | 결산 '가장 많이 한 뿌듯 Top 3' (주간·월간·연간) | ✅ | 같은 실행. 주간 화면과 연간(올해) 화면 모두에서 랭킹 카드 표시, 1위 `물 한 잔 마심 2개`·2위 `제때 쉼 1개` 확인. 같은 문구 묶기·공백 정리·개수/최근 순 정렬·빈 내용 제외는 `SELFTEST ranking ok`. 캡처: `downloads/ppudut-v2-summary-week.png`·`ppudut-v2-summary.png` |
 | 기록 알림 (매일 밤 9시 30분 로컬 알림) | ✅ 구현 · ⬜ 실제 알림 수신은 미확인 | 같은 실행에서 설정의 스위치를 켜면 `알림 시간 오후 9:30` 선택이 나타나고, 다시 끄면 사라지는 것을 UI 테스트로 확인. 알림 트리거가 21:30에 반복되는지는 `SELFTEST reminder ok`(계산). 시스템 권한 대화상자에서 '허용'을 눌러 켜지는 동작은 2026-12-16 실행 49790475411 캡처에서 확인(그 뒤 자동 테스트는 실행 인자로 권한을 줘 대화상자 없이 확인). **실제 기기에서 그 시각에 알림이 오는지는 아직 확인 안 됨** 캡처: `downloads/ppudut-v2-settings.png` |
-| 자동화 워크플로 파일 수정 | ❌ | GitHub 앱에 `workflows` 권한이 없어 `.github/workflows/ios-build.yml` push 가 거부됨. 그래서 (1) 설정 캡처에 `-reminderEnabled` 인자를 넘기는 수정, (2) 새 캡처의 한국어 이름표를 못 넣음. screenshots 브랜치의 새 캡처는 파일 이름 그대로(`chips-…`) 올라간다 |
+| 자동화 워크플로 파일 수정 | ✅ | 2026-12-17 부터 push 가능(커밋 d7810b1·e8d896f·08f7038·2cfd1ef 에서 러너·시간 한도·실패 기록·다시 시도 변경). 예전에는 `workflows` 권한이 없어 거부됐음 |
 | 한 달 뿌듯 정원 — 꽃 결정·칸 계산 (12달 모두 다른 꽃, 같은 달 같은 꽃, 해마다 다른 1월, 35칸/28칸, 다른 달 기록 제외) | ✅ | 2026-12-16, 커밋 4a255f2, iOS 26.2 시뮬레이터. `SELFTEST garden ok` https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49813577866 |
 | 한 달 뿌듯 정원 — 화면 (결산 맨 위, 오늘 칸 꽃, 지난달로 넘기면 꽃 바뀜, 다시 켜도 같은 꽃, 연핑크 테마) | ✅ | 같은 실행. `testQuickChipsCalendarBadgesSummaryRankingAndReminder` 통과(129.7초), 캡처 `uitest/07-summary-garden.png`·`08-summary-garden-prev-month.png`·`09-summary-garden-pink.png` |
 | 수채화 꽃 12종 · 분기/연간 꽃다발 · 선물 카드(1080×1350) | ✅ | 같은 실행. `SELFTEST bouquet ok`, `testFlowerGalleryRendersAllThemes` 통과(18.6초), 캡처 `uitest/g1-*`·`g2-*`·`11-summary-bouquet-quarter.png`·`12-bouquet-gift-sheet.png`·`13-summary-bouquet-year.png` |
@@ -51,12 +48,12 @@
 | 올해의 뿌듯 카드 (연간 공유 카드) | ✅ | 같은 실행. 캡처 `uitest/14-year-card-sheet.png` |
 | 위젯 종류 (오늘의 뿌듯 S/M · 빠른 뿌듯 M · 이달의 정원 S/M · 잠금 화면 원형/사각) + 편집 옵션(테마·칩 3개·누르면 열 화면) | ✅ 컴파일·미리보기 · ⬜ 실제 홈 화면 | 같은 실행. 위젯 확장 `PpudutWidget`(WidgetBundle 4종)이 UI 테스트 앱과 함께 빌드되어 `** TEST SUCCEEDED **`. `SELFTEST widget ok`·`widgetOptions ok`(옵션 기본값·칩 대체·App Group 받은 편지함 왕복(임시 폴더)·예전 스냅숏 JSON 읽기). `testWidgetPreviewAndDeepLinks` 통과(20.7초): 설정 미리보기 7종·편집 안내 문구, `ppudut://garden`·`write`·`home` 열기. 캡처 `uitest/01-settings-widget-preview.png`·`03-settings-widget-preview-lock.png`·`04-deeplink-garden.png` |
 | 위젯 '빠른 뿌듯' 칩을 눌러 앱을 열지 않고 저장 (QuickPraiseIntent) | ⬜ | 저장 흐름(받은 편지함 → 앱을 열 때 가져오기)은 임시 폴더 자체 점검으로만 확인. 서명 없는 CI 빌드는 App Group 이 없어 **실제 홈 화면 버튼 동작은 미확인** (Mac + 실기기 필요) |
-| `ppudut://garden` 이 결산 '월간' 정원으로 열림 | ❌ → 고침, ⬜ 재확인 | 4a255f2 캡처 `04-deeplink-garden.png` 에서 결산이 '주간'으로 열림(알림을 결산 화면이 생기기 전에 보냄). 8f2181e 에서 `AppRouter` 로 바꾸고 UI 테스트에 '월간' 선택 확인 추가. CI 미실행 |
-| 풍성한 꽃다발 (봉오리 0.55·중간 0.8·큰 꽃 1.0~1.15, 기록 수별 줄기 수, 초록 풀·유칼립투스·고사리, 앞뒤 포장지) | ✅ 컴파일 · ⬜ 점검·화면 | 2026-12-16, 커밋 6461a0f. `** BUILD SUCCEEDED **` https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49816071512 . 자체 점검이 앞쪽 정원 검사에서 멈춰 꽃다발 검사·4/17/50/100개 캡처(g10)는 아직 실행 안 됨 |
-| 꽃 24종 (프리지아·물망초·은방울꽃·목련·안개꽃·개나리·아네모네·작약·연꽃·나팔꽃·매화·유채꽃 추가) | ✅ 컴파일 · ❌ 점검 → 고침, ⬜ 재확인 | 같은 실행. `SELFTEST FAIL garden: flower colors repeat` — 예전 "꽃잎 색 12개" 검사가 24종에 그대로 쓰여서 생긴 검사 쪽 문제(24종 색 묶음 23개 이상 검사는 따로 있음). 8f2181e 에서 처음 12종만 보도록 고침. 24종 × 0·1·2·3·5개 시트(g1) 캡처는 아직 없음 |
-| 달마다 랜덤 꽃씨 (`MonthFlowerSeedStore`: 첫 진입 때 뽑아 영구 저장, 최근 12달 꽃 제외, 24종 다 쓰면 초기화) · 홈 '꽃씨 도착' 카드 | ✅ 컴파일 · ⬜ 점검·화면 | 같은 실행. 꽃씨 점검(같은 달 다시 열기 유지·최근 중복 방지·48달 뽑기)과 UI 테스트 `testAFlowerSeedArrivesOnceAndStays` 는 아직 실행 안 됨 |
-| 나만의 빠른 뿌듯 칩 (홈·기록하기 `+ 추가` 점선 칩, 길게 눌러 수정·숨기기·삭제, 설정 > 빠른 뿌듯 칩 관리·기본 칩 복원, 15자·중복 방지, 최소 1개 유지, 위젯 편집에서 고르기) | ⬜ | 2026-12-16 커밋 fe7a487 에 구현. 자체 점검 `SELFTEST customChip`(만들기·검사·다시 열기·1탭 기록·Top 3·숨기기/삭제·복원·위젯 칩 고르기·우편함)과 UI 테스트 `testCustomQuickChipAddTapRelaunchRankAndDelete`(캡처 `custom-chip-*`)를 넣었지만, **GitHub Actions 가 결제 한도 문제로 시작되지 않아 컴파일도 아직 확인 못 함** (실행 49820398504). 실제 홈 화면 위젯에서 내 칩 고르기·누르기는 Mac + 실기기 필요 |
-| GitHub Actions 실행 | ❌ | 2026-12-16 커밋 8f2181e 실행 49816654486 · 96fdd3c 실행 49817027953 · fe7a487 실행 49820398504 모두: "The job was not started because recent account payments have failed or your spending limit needs to be increased." 비공개 저장소의 macOS 실행 시간 한도/결제 문제로 보임. 사용자가 GitHub 설정 > Billing 에서 해결해야 다시 돌아감 |
+| `ppudut://garden` 이 결산 '월간' 정원으로 열림 | ✅ | 4a255f2 에서는 '주간'으로 열렸음 → 8f2181e 에서 `AppRouter` 로 고침. 2026-12-17 실행 50000919755 `testWidgetPreviewAndDeepLinks` 통과(111.3초, '월간' 선택 확인 포함), 캡처 `uitest/04-deeplink-garden.png` https://github.com/s90378287-cyber/ThreeCheers/actions/runs/50000919755 |
+| 풍성한 꽃다발 (봉오리 0.55·중간 0.8·큰 꽃 1.0~1.15, 기록 수별 줄기 수, 초록 풀·유칼립투스·고사리, 앞뒤 포장지) | ✅ | 2026-12-17 실행 50000919755. `SELFTEST bouquet ok`, `testFlowerGalleryRendersAllThemes` 통과(181.0초). 캡처 `uitest/g10-bouquet-richness-*.png` 에서 분기·연간 4/17/50/100개일 때 줄기 5/11/20/28개로 늘어나는 것 확인 https://github.com/s90378287-cyber/ThreeCheers/actions/runs/50000919755 |
+| 꽃 24종 (프리지아·물망초·은방울꽃·목련·안개꽃·개나리·아네모네·작약·연꽃·나팔꽃·매화·유채꽃 추가) | ✅ | 6461a0f 의 `SELFTEST FAIL garden`(오래된 12색 검사)은 8f2181e 에서 고침. 2026-12-17 실행 50000919755 `SELFTEST garden ok`·`flowerSeed ok`, 캡처 `uitest/g1-flowers-*.png` 에 24종 × 0·1·2·3·5개 표시 https://github.com/s90378287-cyber/ThreeCheers/actions/runs/50000919755 |
+| 달마다 랜덤 꽃씨 (`MonthFlowerSeedStore`: 첫 진입 때 뽑아 영구 저장, 최근 12달 꽃 제외, 24종 다 쓰면 초기화) · 홈 '꽃씨 도착' 카드 | ✅ | 2026-12-17 실행 50000919755. `SELFTEST flowerSeed ok`(같은 달 유지·최근 12달 중복 방지·48달 뽑기), `testAFlowerSeedArrivesOnceAndStays` 통과(75.2초). 캡처 `uitest/01-home-seed-arrival.png`('12월의 꽃씨' 카드)·`02-summary-garden-seed.png` https://github.com/s90378287-cyber/ThreeCheers/actions/runs/50000919755 |
+| 나만의 빠른 뿌듯 칩 (홈·기록하기 `+ 추가` 점선 칩, 길게 눌러 수정·숨기기·삭제, 설정 > 빠른 뿌듯 칩 관리·기본 칩 복원, 15자·중복 방지, 최소 1개 유지, 위젯 편집에서 고르기) | ✅ 시뮬레이터 · ⬜ 실제 홈 화면 위젯 | 2026-12-17, 커밋 2cfd1ef, iOS 26 시뮬레이터(macos-26-intel). `SELFTEST customChip ok`(만들기·검사·다시 열기·1탭 기록·Top 3·숨기기/삭제·복원·위젯 칩 고르기·우편함). `testCustomQuickChipAddTapRelaunchRankAndDelete` 통과(512.5초): 추가 → 중복 안내 → 3번 눌러 3개 → 앱 다시 켜도 칩 유지 → 결산 Top 3 1위 '3개' → 관리 목록 '내 칩' → 기본 칩 숨기기/다시 보이기 → 길게 눌러 삭제. 캡처 `uitest/01~11-custom-chip-*.png`. 이 테스트로 **관리 목록 줄의 빈 곳을 누르면 수정 창이 안 열리던 버그**를 찾아 2cfd1ef 에서 고침. 실제 홈 화면 위젯에서 내 칩 고르기·누르기는 Mac + 실기기 필요 https://github.com/s90378287-cyber/ThreeCheers/actions/runs/50000919755 |
+| GitHub Actions 실행 | ✅ | 2026-12-16 실행 49816654486·49817027953·49820398504 는 결제 한도 문제로 시작되지 않았음. 사용자가 결제를 해결하고 저장소를 공개로 바꾼 뒤, macos-15 러너가 배정되지 않아(15분 대기 후 종료) `macos-26-intel` 로 옮김. 2026-12-17 실행 49950707652 부터 정상 실행 |
 
 ## 3. iPad Swift Playgrounds
 | 항목 | 상태 | 비고 |
