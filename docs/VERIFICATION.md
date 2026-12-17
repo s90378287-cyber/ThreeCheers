@@ -6,7 +6,7 @@
 ## 현재 상태 요약 (2026-12-17)
 - 개발 환경: Mac 없음. Windows·클라우드(Claude Code) → GitHub → iPad Swift Playgrounds → TestFlight → iPhone
 - CI 러너: 저장소를 공개로 바꾸고 `runs-on: macos-26-intel`(작업 150분, UI 테스트 110분, 실패한 테스트 1번 다시 시도)로 옮김. Intel 러너는 느려서 UI 테스트만 30~45분 걸림
-- 마지막 CI: 커밋 eaaf954, 실행 50031682692 (수동 실행) — **빌드 성공, 자체 점검 13종 `SELFTEST PASS`, UI 테스트 9개 모두 첫 시도에 통과 (`** TEST SUCCEEDED **`)** https://github.com/s90378287-cyber/ThreeCheers/actions/runs/50031682692
+- 마지막 CI: 커밋 e0545c1, 실행 50044270223 (push) — **빌드 성공, 자체 점검 `SELFTEST PASS`, UI 테스트 9개 모두 첫 시도에 통과 (`** TEST SUCCEEDED **`)**, screenshots 브랜치 갱신. 바로 앞 수동 실행 50031682692(eaaf954)도 9개 모두 통과 https://github.com/s90378287-cyber/ThreeCheers/actions/runs/50044270223
 - 알려진 CI 현상: 자체 점검 첫 실행의 출력이 1초쯤 뒤 중간에 끊기는 일이 잦다(이번에도 flowerSeed 뒤). 충돌 보고서는 시스템 프로세스(Spotlight 등)뿐이고, 워크플로가 한 번 더 돌리면 통과한다
 - 실패하면 screenshots 브랜치 `uitest/failures.txt`(실패 줄·이유)·`uitest/results.txt`·`*-zz-fail-<테스트>.png` 로 원인을 남긴다
 - 실행 확인(실기기): 없음
