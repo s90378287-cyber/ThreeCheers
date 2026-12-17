@@ -219,7 +219,15 @@ final class ReminderSettings {
     /// 알림 센터에 실제로 예약된 시각을 다시 읽는다 (설정 화면의 '예약 상태' 줄)
     @MainActor
     func refreshScheduled() async {
-        guard let trigger = await pendingReminder()?.trigger as? UNCalendarNotificationTrigger,
+        var pending = await pendingReminder()
+        // 방금 지우고 다시 넣은 예약은 알림 센터에 조금 늦게 보일 수 있어, 켜져 있을 때만 잠깐 다시 읽는다
+        var retries = 0
+        while pending == nil && isEnabled && retries < 3 {
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            pending = await pendingReminder()
+            retries += 1
+        }
+        guard let trigger = pending?.trigger as? UNCalendarNotificationTrigger,
               let hour = trigger.dateComponents.hour, let minute = trigger.dateComponents.minute
         else {
             scheduledTimeText = nil

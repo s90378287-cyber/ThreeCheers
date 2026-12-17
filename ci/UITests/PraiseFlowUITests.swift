@@ -364,13 +364,13 @@ final class PraiseFlowUITests: XCTestCase {
         // 같은 칩을 또 누르면 한 개 더 (결산 순위에 쌓인다)
         // 칩 1개 → 2개 → 3개일 때 캘린더 배지가 어떻게 바뀌는지도 차례로 확인한다.
         tapTab("캘린더")
-        XCTAssertTrue(markedDay(1).waitForExistence(timeout: 5), "캘린더에 1개 배지가 없어요")
+        XCTAssertTrue(markedDay(start + 1).waitForExistence(timeout: 5), "캘린더에 \(start + 1)개 배지가 없어요")
         shot("chips-calendar-one")
 
         tapTab("홈")
         tapChip("water")
         tapTab("캘린더")
-        XCTAssertTrue(markedDay(2).waitForExistence(timeout: 5), "캘린더에 2개 배지가 없어요")
+        XCTAssertTrue(markedDay(start + 2).waitForExistence(timeout: 5), "캘린더에 \(start + 2)개 배지가 없어요")
         shot("chips-calendar-two")
 
         tapTab("홈")
@@ -380,7 +380,7 @@ final class PraiseFlowUITests: XCTestCase {
 
         // 2) 캘린더: 날짜 아래 배지 + 그날 개수
         tapTab("캘린더")
-        XCTAssertTrue(markedDay(3).waitForExistence(timeout: 5), "캘린더에 3개 배지가 없어요")
+        XCTAssertTrue(markedDay(start + 3).waitForExistence(timeout: 5), "캘린더에 \(start + 3)개 배지가 없어요")
         XCTAssertTrue(element("calendar.monthSummary").exists, "이번 달 모아 보기 요약이 없어요")
         shot("chips-calendar")
 
@@ -536,6 +536,11 @@ final class PraiseFlowUITests: XCTestCase {
     func testCustomQuickChipAddTapRelaunchRankAndDelete() throws {
         let token = String(UUID().uuidString.prefix(4)).lowercased()
         let title = "Read 10p \(token)"          // 공백 포함 13자
+        // 중간에 실패해도 다음 테스트(오늘 개수·Top 3 를 세는 테스트)가 영향받지 않게 남긴 기록·칩을 치운다.
+        var finished = false
+        addTeardownBlock { [weak self] in
+            if !finished { self?.cleanUpCustomChip(title) }
+        }
         app.launch()
         let start = try todayCount()
 
@@ -627,9 +632,17 @@ final class PraiseFlowUITests: XCTestCase {
         let learnRow = scrollTo(element("settings.chips.row.learn"))
         XCTAssertTrue(learnRow.waitForExistence(timeout: 5), "칩 관리에 '새로 배움'이 없어요")
         learnRow.tap()
-        let remove = element("quickChipEditor.remove")
-        XCTAssertTrue(remove.waitForExistence(timeout: 5), "칩 수정 시트에 숨기기 버튼이 없어요")
-        scrollTo(remove).tap()
+        let editorSave = element("quickChipEditor.save")
+        if !editorSave.waitForExistence(timeout: 8), learnRow.exists, learnRow.isHittable {
+            learnRow.tap()   // 느린 시뮬레이터에서 첫 탭이 목록 스크롤에 먹힌 경우
+        }
+        XCTAssertTrue(editorSave.waitForExistence(timeout: 8),
+                      "기본 칩을 눌렀는데 수정 시트가 열리지 않았어요 · 버튼 \(app.buttons.allElementsBoundByIndex.prefix(12).map(\.label))")
+        let remove = scrollTo(element("quickChipEditor.remove"))
+        shot("custom-chip-edit-builtin")
+        XCTAssertTrue(remove.waitForExistence(timeout: 5),
+                      "칩 수정 시트에 숨기기 버튼이 없어요 · 버튼 \(app.buttons.allElementsBoundByIndex.prefix(16).map(\.label))")
+        remove.tap()
         let hiddenLearn = scrollTo(element("settings.chips.hidden.learn"))
         XCTAssertTrue(hiddenLearn.waitForExistence(timeout: 5), "숨긴 기본 칩이 '숨긴 칩'에 없어요")
         shot("custom-chip-manage-hidden")
@@ -660,6 +673,36 @@ final class PraiseFlowUITests: XCTestCase {
         XCTAssertTrue(scrollTo(element("quickChip.water")).waitForExistence(timeout: 5), "기본 칩이 없어요")
         XCTAssertFalse(customChip(title).exists, "다시 켜니 지운 칩이 돌아왔어요")
         shot("custom-chip-deleted")
+        finished = true
+    }
+
+    /// 실패한 나만의 칩 테스트가 남긴 기록·칩·숨긴 기본 칩을 되돌린다 (검사 없이 최대한 치우기만).
+    private func cleanUpCustomChip(_ title: String) {
+        app.terminate()
+        app.launch()
+        tapTab("홈")
+        for _ in 0..<5 {
+            let target = scrollToRow(containing: title)
+            guard target.exists, target.isHittable else { break }
+            target.press(forDuration: 1.2)
+            let deleteButton = app.buttons["삭제"].firstMatch
+            guard deleteButton.waitForExistence(timeout: 3) else { break }
+            deleteButton.tap()
+            _ = waitForDisappearance(of: target)
+        }
+        scrollBackTo(element("home.todayCount"))
+        let chip = scrollTo(customChip(title))
+        if chip.exists, chip.isHittable {
+            chip.press(forDuration: 1.2)
+            let deleteChip = app.buttons["칩 삭제"].firstMatch
+            if deleteChip.waitForExistence(timeout: 3) { deleteChip.tap() }
+        }
+        tapTab("설정")
+        let manage = bringIntoView(element("settings.quickChips"))
+        guard manage.waitForExistence(timeout: 3), manage.isHittable else { return }
+        manage.tap()
+        let show = scrollTo(element("settings.chips.show.learn"))
+        if show.exists, show.isHittable { show.tap() }
     }
 
     // MARK: - 기록 알림 켜기 · 끄기 · 시간
@@ -668,7 +711,9 @@ final class PraiseFlowUITests: XCTestCase {
     /// → 끄면 예약 취소 → 다시 켜도 꺼짐 유지(시간 8:00 은 저장됨).
     /// '예약 상태' 줄은 설정 값이 아니라 알림 센터에 실제로 예약된 알림을 읽은 값이다.
     func testReminderTimeChangeRelaunchAndOff() throws {
-        app.launchArguments = ["-grantNotifications", "YES"]
+        // 실제 알림 센터에 예약이 들어가는지 보려면 진짜 권한이 있어야 한다
+        // (권한 없이 add 하면 시스템이 예약을 받지 않는다). 그래서 이 테스트는 실행 인자로 권한을 흉내 내지 않고,
+        // 스위치를 켤 때 뜨는 시스템 알림에서 '허용'을 누른다. 한 번 허용하면 시뮬레이터에 남는다.
         app.launch()
         openReminderSettings()
         XCTAssertTrue(setReminderSwitch(false), "시작할 때 기록 알림을 끄지 못했어요")
