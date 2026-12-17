@@ -102,6 +102,16 @@ final class ReminderSettings {
         self.scheduler = scheduler
         self.defaults = defaults
 
+        #if DEBUG
+        // 자동 UI 테스트용: `-resetReminder YES` 로 켜면 저장된 알림 설정(켜짐·시간)을 지우고 기본값으로 시작한다.
+        // (다시 시도하는 테스트가 앞 시도에서 바꾼 시간을 이어받지 않게. 가짜 기록은 만들지 않는다.)
+        if UserDefaults.standard.bool(forKey: "resetReminder") {
+            defaults.removeObject(forKey: Key.enabled)
+            defaults.removeObject(forKey: Key.hour)
+            defaults.removeObject(forKey: Key.minute)
+        }
+        #endif
+
         let enabled = defaults.bool(forKey: Key.enabled)
         var hour = ReminderTime.defaultHour
         var minute = ReminderTime.defaultMinute

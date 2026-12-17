@@ -718,7 +718,10 @@ final class PraiseFlowUITests: XCTestCase {
         // 실제 알림 센터에 예약이 들어가는지 보려면 진짜 권한이 있어야 한다
         // (권한 없이 add 하면 시스템이 예약을 받지 않는다). 그래서 이 테스트는 실행 인자로 권한을 흉내 내지 않고,
         // 스위치를 켤 때 뜨는 시스템 알림에서 '허용'을 누른다. 한 번 허용하면 시뮬레이터에 남는다.
+        // 처음 실행만 저장된 알림 설정을 지워 기본값(오후 9:30)에서 시작한다. (다시 시도해도 같은 출발점)
+        app.launchArguments = ["-resetReminder", "YES"]
         app.launch()
+        app.launchArguments = []
         openReminderSettings()
         XCTAssertTrue(setReminderSwitch(false), "시작할 때 기록 알림을 끄지 못했어요")
         let status = element("settings.reminderStatus")
@@ -819,8 +822,7 @@ final class PraiseFlowUITests: XCTestCase {
     }
 
     /// '알림 시간'을 눌러 시간 휠을 열고 오전 8:00 으로 돌린 뒤 닫는다. 실패하면 이유를 돌려준다.
-    /// 휠 값의 모양(예: "9시"/"9 o'clock", "30분", "오후"/"PM")은 기기 언어에 따라 달라서,
-    /// 지금 값에서 숫자만 바꾼 값으로 돌린다.
+    /// 오전/오후 휠은 지금 값의 언어("오후"/"PM")에 맞춰 돌리고, 시·분 휠은 숫자만 넘긴다.
     private func setReminderTimeToEightAM() -> String? {
         let picker = element("settings.reminderTime")
         guard picker.waitForExistence(timeout: 5) else { return "시간 선택이 없어요" }
@@ -844,21 +846,16 @@ final class PraiseFlowUITests: XCTestCase {
             let target = current.contains("오") ? "오전" : (current.uppercased().contains("M") ? "AM" : current)
             if current != target { wheels.element(boundBy: period).adjust(toPickerWheelValue: target) }
         }
-        let hourTarget = replacingNumber(in: values[numeric[0]], with: period == nil ? "08" : "8")
-        wheels.element(boundBy: numeric[0]).adjust(toPickerWheelValue: hourTarget)
-        wheels.element(boundBy: numeric[1]).adjust(toPickerWheelValue: replacingNumber(in: values[numeric[1]], with: "00"))
+        // 휠이 보여 주는 값("9시", "30분")과 돌릴 때 쓰는 값("8", "00")은 모양이 달라서 숫자만 넘긴다.
+        // (2026-12-17 실행 50000919755: '8시'는 1…12 중 하나가 아니라서 실패)
+        wheels.element(boundBy: numeric[0]).adjust(toPickerWheelValue: period == nil ? "08" : "8")
+        wheels.element(boundBy: numeric[1]).adjust(toPickerWheelValue: "00")
         let after = (0..<wheels.count).map { wheels.element(boundBy: $0).value as? String ?? "" }
 
         // 휠 밖(화면 위쪽)을 눌러 닫는다
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
         _ = waitForDisappearance(of: wheels.firstMatch, timeout: 3)
         return after.joined().contains("8") ? nil : "휠 값이 8시가 아니에요: \(values) → \(after)"
-    }
-
-    /// "9시" → "8시", "30 minutes" → "00 minutes" (첫 숫자 묶음만 바꾼다)
-    private func replacingNumber(in value: String, with number: String) -> String {
-        guard let range = value.range(of: "[0-9]+", options: .regularExpression) else { return number }
-        return value.replacingCharacters(in: range, with: number)
     }
 
     /// 화면 아래(떠 있는 탭 막대 뒤)에 있으면 천천히 올려 화면 위쪽 70% 안으로 가져온다.
