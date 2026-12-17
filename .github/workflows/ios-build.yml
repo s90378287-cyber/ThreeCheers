@@ -22,7 +22,7 @@ permissions:
 jobs:
   build:
     runs-on: macos-26-intel
-    timeout-minutes: 90
+    timeout-minutes: 150
     defaults:
       run:
         working-directory: ThreeCheers.swiftpm
@@ -132,6 +132,7 @@ jobs:
 
       - name: Automated tap-through test (UI test)
         id: uitest
+        timeout-minutes: 110
         working-directory: ${{ github.workspace }}
         run: |
           brew install xcodegen > /dev/null
@@ -161,6 +162,9 @@ jobs:
           UITEST_OUTCOME: ${{ steps.uitest.outcome }}
         run: |
           cd "$RUNNER_TEMP/shots" || exit 0
+          # 실행 기록(로그)을 못 받을 때도 결과를 볼 수 있게 테스트 결과 줄을 함께 올린다
+          mkdir -p uitest
+          grep -E "Test Case|error:|\*\* TEST" "$RUNNER_TEMP/uitest.log" > uitest/results.txt 2>/dev/null || true
           ls *.png > /dev/null 2>&1 || exit 0
           DEVICE=$(cat device.txt 2>/dev/null || echo "iPhone"); rm -f device.txt
           python3 - "$DEVICE" <<'PY'

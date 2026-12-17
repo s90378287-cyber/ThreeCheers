@@ -1138,6 +1138,30 @@ final class PraiseFlowUITests: XCTestCase {
         return target
     }
 
+    private var recordingFailure = false
+
+    /// 실패하면 그 순간의 화면과 실패 문구를 캡처 폴더에 남긴다 (CI 로그를 못 받을 때도 원인을 볼 수 있게).
+    override func record(_ issue: XCTIssue) {
+        if !recordingFailure, app != nil {
+            recordingFailure = true
+            let testName = name.components(separatedBy: " ").last?.trimmingCharacters(in: CharacterSet(charactersIn: "]")) ?? "test"
+            shot("zz-fail-\(testName)")
+            if let dir = ProcessInfo.processInfo.environment["UITEST_SCREENSHOT_DIR"], !dir.isEmpty {
+                let file = URL(fileURLWithPath: dir, isDirectory: true).appendingPathComponent("failures.txt")
+                let line = "\(testName) line \(issue.sourceCodeContext.location?.lineNumber ?? 0): \(issue.compactDescription)\n"
+                if let handle = try? FileHandle(forWritingTo: file) {
+                    handle.seekToEndOfFile()
+                    handle.write(Data(line.utf8))
+                    try? handle.close()
+                } else {
+                    try? Data(line.utf8).write(to: file)
+                }
+            }
+            recordingFailure = false
+        }
+        super.record(issue)
+    }
+
     private func shot(_ name: String) {
         shotIndex += 1
         let fileName = String(format: "%02d-%@", shotIndex, name)
