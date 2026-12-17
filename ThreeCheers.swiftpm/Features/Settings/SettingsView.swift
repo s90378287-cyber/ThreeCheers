@@ -89,7 +89,7 @@ struct SettingsView: View {
                         .foregroundStyle(reminder.scheduledTimeText == nil ? TCColor.inkSecondary : TCColor.accent)
                         // 아이콘 이름이 아니라 문장 전체를 읽게 한다
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(reminderStatusText)
+                        .accessibilityLabel(reminderStatusAccessibilityText)
                         .accessibilityIdentifier("settings.reminderStatus")
                 } header: {
                     Text("알림")
@@ -142,6 +142,15 @@ struct SettingsView: View {
     }
 
     // MARK: - 알림 설정 연결
+
+    private var reminderStatusAccessibilityText: String {
+        #if DEBUG
+        if reminder.scheduledTimeText == nil, !reminder.diagnostic.isEmpty {
+            return reminderStatusText + " [\(reminder.diagnostic)]"
+        }
+        #endif
+        return reminderStatusText
+    }
 
     private var reminderStatusText: String {
         if let scheduled = reminder.scheduledTimeText {

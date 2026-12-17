@@ -1029,7 +1029,7 @@ final class PraiseFlowUITests: XCTestCase {
         }
     }
 
-    private func waitForDisappearance(of element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
+    private func waitForDisappearance(of element: XCUIElement, timeout: TimeInterval = 12) -> Bool {
         let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }

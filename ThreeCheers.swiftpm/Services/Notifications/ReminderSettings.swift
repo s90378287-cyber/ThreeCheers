@@ -216,6 +216,9 @@ final class ReminderSettings {
         await scheduler.pendingRequests().first { $0.identifier == Self.requestIdentifier }
     }
 
+    /// 마지막 예약 시도 결과 (DEBUG 화면의 접근성 문구에만 붙여 자동 테스트 실패 원인을 남긴다)
+    private(set) var diagnostic = ""
+
     /// 알림 센터에 실제로 예약된 시각을 다시 읽는다 (설정 화면의 '예약 상태' 줄)
     @MainActor
     func refreshScheduled() async {
@@ -231,6 +234,11 @@ final class ReminderSettings {
               let hour = trigger.dateComponents.hour, let minute = trigger.dateComponents.minute
         else {
             scheduledTimeText = nil
+            if isEnabled {
+                let ids = await scheduler.pendingRequests().map(\.identifier)
+                let status = await scheduler.authorizationStatus().rawValue
+                diagnostic += " · auth \(status) · pending \(ids)"
+            }
             return
         }
         scheduledTimeText = ReminderTime.text(hour: hour, minute: minute)
@@ -257,11 +265,18 @@ final class ReminderSettings {
         }
     }
 
+    @MainActor
     private func schedule() async throws {
         let request = Self.makeRequest(hour: hour, minute: minute)
         // 같은 식별자를 지우고 새로 넣는다 (예약은 늘 하나)
         scheduler.removePendingRequests(withIdentifiers: [Self.requestIdentifier])
-        try await scheduler.add(request)
+        do {
+            try await scheduler.add(request)
+            diagnostic = "add ok \(hour):\(minute)"
+        } catch {
+            diagnostic = "add error \((error as NSError).domain) \((error as NSError).code)"
+            throw error
+        }
     }
 
     /// 매일 그 시각에 울리는 '기록 알림' 요청
