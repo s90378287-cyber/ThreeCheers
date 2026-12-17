@@ -6,7 +6,8 @@
 ## 현재 상태 요약 (2026-12-17)
 - 개발 환경: Mac 없음. Windows·클라우드(Claude Code) → GitHub → iPad Swift Playgrounds → TestFlight → iPhone
 - CI 러너: 저장소를 공개로 바꾸고 `runs-on: macos-26-intel`(작업 150분, UI 테스트 110분, 실패한 테스트 1번 다시 시도)로 옮김. Intel 러너는 느려서 UI 테스트만 30~45분 걸림
-- 마지막 CI: 커밋 0d8699d, 실행 50014048152 — 빌드 성공, 자체 점검 13종 `SELFTEST PASS`(첫 시도는 출력이 중간에 끊겨 한 번 더 돌림. 충돌 보고서는 시스템 프로세스뿐), UI 테스트 9개 중 8개 통과(기록 알림 포함). 음성 테스트는 받아쓴 글이 화면에 다 들어왔는데(실패 캡처) 5초 안에 못 읽어 실패 → 테스트 대기 시간을 늘림
+- 마지막 CI: 커밋 eaaf954, 실행 50031682692 (수동 실행) — **빌드 성공, 자체 점검 13종 `SELFTEST PASS`, UI 테스트 9개 모두 첫 시도에 통과 (`** TEST SUCCEEDED **`)** https://github.com/s90378287-cyber/ThreeCheers/actions/runs/50031682692
+- 알려진 CI 현상: 자체 점검 첫 실행의 출력이 1초쯤 뒤 중간에 끊기는 일이 잦다(이번에도 flowerSeed 뒤). 충돌 보고서는 시스템 프로세스(Spotlight 등)뿐이고, 워크플로가 한 번 더 돌리면 통과한다
 - 실패하면 screenshots 브랜치 `uitest/failures.txt`(실패 줄·이유)·`uitest/results.txt`·`*-zz-fail-<테스트>.png` 로 원인을 남긴다
 - 실행 확인(실기기): 없음
 
@@ -45,7 +46,7 @@
 | 한 달 뿌듯 정원 — 꽃 결정·칸 계산 (12달 모두 다른 꽃, 같은 달 같은 꽃, 해마다 다른 1월, 35칸/28칸, 다른 달 기록 제외) | ✅ | 2026-12-16, 커밋 4a255f2, iOS 26.2 시뮬레이터. `SELFTEST garden ok` https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49813577866 |
 | 한 달 뿌듯 정원 — 화면 (결산 맨 위, 오늘 칸 꽃, 지난달로 넘기면 꽃 바뀜, 다시 켜도 같은 꽃, 연핑크 테마) | ✅ | 같은 실행. `testQuickChipsCalendarBadgesSummaryRankingAndReminder` 통과(129.7초), 캡처 `uitest/07-summary-garden.png`·`08-summary-garden-prev-month.png`·`09-summary-garden-pink.png` |
 | 수채화 꽃 12종 · 분기/연간 꽃다발 · 선물 카드(1080×1350) | ✅ | 같은 실행. `SELFTEST bouquet ok`, `testFlowerGalleryRendersAllThemes` 통과(18.6초), 캡처 `uitest/g1-*`·`g2-*`·`11-summary-bouquet-quarter.png`·`12-bouquet-gift-sheet.png`·`13-summary-bouquet-year.png` |
-| 음성 받아쓰기 → 음성 기록 저장 | ✅ 시뮬레이터 · ⬜ 실제 마이크 | 같은 실행. `SELFTEST voice ok`, `testVoiceDictationSavesVoicePraise` 통과(37.5초). **실제 마이크가 아니라 DEBUG 실행 인자 `-voiceScript` 로 받아쓴 문장을 흉내 낸 것** 캡처 `uitest/01-voice-sheet-listening.png`·`02-voice-sheet-done.png`·`04-voice-permission-denied.png` |
+| 음성 받아쓰기 → 음성 기록 저장 | ✅ 시뮬레이터 · ⬜ 실제 마이크 | 같은 실행. `SELFTEST voice ok`, `testVoiceDictationSavesVoicePraise` 통과(37.5초). **실제 마이크가 아니라 DEBUG 실행 인자 `-voiceScript` 로 받아쓴 문장을 흉내 낸 것** 캡처 `uitest/01-voice-sheet-listening.png`·`02-voice-sheet-done.png`·`04-voice-permission-denied.png`. 2026-12-17 실행 50031682692 에서도 `testVoiceDictationSavesVoicePraise` 통과(123.1초, 받아쓴 글 대기를 15초 폴링으로 바꾼 뒤) https://github.com/s90378287-cyber/ThreeCheers/actions/runs/50031682692 |
 | 올해의 뿌듯 카드 (연간 공유 카드) | ✅ | 같은 실행. 캡처 `uitest/14-year-card-sheet.png` |
 | 위젯 종류 (오늘의 뿌듯 S/M · 빠른 뿌듯 M · 이달의 정원 S/M · 잠금 화면 원형/사각) + 편집 옵션(테마·칩 3개·누르면 열 화면) | ✅ 컴파일·미리보기 · ⬜ 실제 홈 화면 | 같은 실행. 위젯 확장 `PpudutWidget`(WidgetBundle 4종)이 UI 테스트 앱과 함께 빌드되어 `** TEST SUCCEEDED **`. `SELFTEST widget ok`·`widgetOptions ok`(옵션 기본값·칩 대체·App Group 받은 편지함 왕복(임시 폴더)·예전 스냅숏 JSON 읽기). `testWidgetPreviewAndDeepLinks` 통과(20.7초): 설정 미리보기 7종·편집 안내 문구, `ppudut://garden`·`write`·`home` 열기. 캡처 `uitest/01-settings-widget-preview.png`·`03-settings-widget-preview-lock.png`·`04-deeplink-garden.png` |
 | 위젯 '빠른 뿌듯' 칩을 눌러 앱을 열지 않고 저장 (QuickPraiseIntent) | ⬜ | 저장 흐름(받은 편지함 → 앱을 열 때 가져오기)은 임시 폴더 자체 점검으로만 확인. 서명 없는 CI 빌드는 App Group 이 없어 **실제 홈 화면 버튼 동작은 미확인** (Mac + 실기기 필요) |
