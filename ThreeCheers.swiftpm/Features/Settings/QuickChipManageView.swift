@@ -126,6 +126,8 @@ struct QuickChipManageView: View {
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(TCColor.inkDisabled)
             }
+            // 칩과 '기본' 표시 사이 빈 곳을 눌러도 열리게 한다 (.plain 버튼은 빈 곳을 누를 수 없음)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(chip.title + (chip.isBuiltIn ? ", 기본 칩" : ", 내가 만든 칩"))

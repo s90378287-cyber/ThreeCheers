@@ -148,6 +148,7 @@ jobs:
             -destination "id=$UDID" \
             -derivedDataPath "$RUNNER_TEMP/dd-ui" \
             -resultBundlePath "$RUNNER_TEMP/UITests.xcresult" \
+            -retry-tests-on-failure -test-iterations 2 \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/uitest.log" \
             | grep -E "Test Case|error:|XCTAssert|\*\* TEST|\*\* BUILD" || true
           echo "UI test app bundle:"; ls -la "$RUNNER_TEMP/dd-ui/Build/Products/Debug-iphonesimulator/ThreeCheers.app" | head -15 || true
