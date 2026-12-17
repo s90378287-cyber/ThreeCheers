@@ -188,9 +188,8 @@ final class PraiseFlowUITests: XCTestCase {
     func testWidgetPreviewAndDeepLinks() throws {
         app.launch()
         tapTab("설정")
-        let widgetRow = element("settings.widget")
+        let widgetRow = bringIntoView(element("settings.widget"))
         XCTAssertTrue(widgetRow.waitForExistence(timeout: 5), "설정에 홈 화면 위젯 항목이 없어요")
-        scrollTo(widgetRow)
         widgetRow.tap()
 
         // 위젯 종류별 미리보기: 작은(오늘의 뿌듯 · 이달의 꽃) · 중간(오늘의 기록 3줄 · 빠른 뿌듯 · 이달의 정원) · 잠금 화면(원형 · 사각형)
@@ -547,7 +546,9 @@ final class PraiseFlowUITests: XCTestCase {
         addChip.tap()
         let field = element("quickChipEditor.title")
         XCTAssertTrue(field.waitForExistence(timeout: 5), "칩 만들기 시트가 열리지 않았어요")
-        XCTAssertFalse(element("quickChipEditor.save").isEnabled, "문구가 비어 있는데 저장할 수 있어요")
+        // 비어 있으면 저장을 눌러도 시트가 그대로 (툴바 버튼의 isEnabled 는 iOS 26 에서 믿기 어려워 동작으로 본다)
+        element("quickChipEditor.save").tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 2), "문구가 비어 있는데 저장되어 시트가 닫혔어요")
 
         // 1-1) 15자까지만 받는다
         field.tap()
@@ -561,7 +562,6 @@ final class PraiseFlowUITests: XCTestCase {
         field.typeText(title)
         element("quickChipEditor.symbol.book").tap()
         element("quickChipEditor.tint.pink").tap()
-        XCTAssertTrue(element("quickChipEditor.save").isEnabled, "칩 저장 버튼이 꺼져 있어요")
         shot("custom-chip-editor")
         element("quickChipEditor.save").tap()
         XCTAssertTrue(waitForDisappearance(of: field), "저장했는데 시트가 닫히지 않았어요")
@@ -575,8 +575,9 @@ final class PraiseFlowUITests: XCTestCase {
         field.tap()
         field.typeText(title.uppercased())
         XCTAssertTrue(element("quickChipEditor.error").waitForExistence(timeout: 3), "같은 문구인데 중복 안내가 없어요")
-        XCTAssertFalse(element("quickChipEditor.save").isEnabled, "같은 문구인데 저장할 수 있어요")
         shot("custom-chip-duplicate")
+        element("quickChipEditor.save").tap()
+        XCTAssertTrue(field.waitForExistence(timeout: 2), "같은 문구인데 저장되어 시트가 닫혔어요")
         element("quickChipEditor.cancel").tap()
         XCTAssertTrue(waitForDisappearance(of: field), "취소했는데 시트가 닫히지 않았어요")
 
@@ -613,7 +614,7 @@ final class PraiseFlowUITests: XCTestCase {
 
         // 5) 설정 > 빠른 뿌듯 칩 관리
         tapTab("설정")
-        let manage = scrollTo(element("settings.quickChips"))
+        let manage = bringIntoView(element("settings.quickChips"))
         XCTAssertTrue(manage.waitForExistence(timeout: 5), "설정에 '빠른 뿌듯 칩 관리'가 없어요")
         manage.tap()
         let manageRow = app.descendants(matching: .any)
@@ -746,8 +747,8 @@ final class PraiseFlowUITests: XCTestCase {
     /// 설정 탭을 열고 '기록 알림' 줄이 보이게 한다
     private func openReminderSettings() {
         tapTab("설정")
+        bringIntoView(element("settings.reminderStatus"))
         XCTAssertTrue(reminderToggle().waitForExistence(timeout: 5), "설정에 기록 알림 스위치가 없어요")
-        scrollTo(element("settings.reminderStatus"))
     }
 
     private func reminderWarning() -> String {
@@ -806,6 +807,19 @@ final class PraiseFlowUITests: XCTestCase {
         return value.replacingCharacters(in: range, with: number)
     }
 
+    /// 화면 아래(떠 있는 탭 막대 뒤)에 있으면 천천히 올려 화면 위쪽 70% 안으로 가져온다.
+    /// Form 은 화면 밖 줄을 아직 만들지 않으므로, 없는 요소도 올리면서 기다린다.
+    @discardableResult
+    private func bringIntoView(_ target: XCUIElement, maxSwipes: Int = 8) -> XCUIElement {
+        let limit = app.windows.firstMatch.frame.height * 0.7
+        var swipes = 0
+        while swipes < maxSwipes && !(target.exists && target.isHittable && target.frame.maxY < limit) {
+            app.swipeUp(velocity: .slow)
+            swipes += 1
+        }
+        return target
+    }
+
     private func isThemeSelected(_ identifier: String) -> Bool {
         let swatch = element(identifier)
         return swatch.isSelected || (swatch.value as? String) == "선택됨"
@@ -853,6 +867,8 @@ final class PraiseFlowUITests: XCTestCase {
     @discardableResult
     private func setReminderSwitch(_ on: Bool) -> Bool {
         let expected = on ? "1" : "0"
+        // 떠 있는 탭 막대 뒤에 가려져 있으면 탭 막대를 누르게 되므로 화면 위쪽으로 올린다
+        bringIntoView(reminderToggle())
         XCTAssertTrue(reminderToggle().waitForExistence(timeout: 5), "기록 알림 스위치가 없어요")
         if (reminderToggle().value as? String) == expected { return true }
 

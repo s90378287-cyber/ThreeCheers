@@ -42,26 +42,6 @@ struct SettingsView: View {
                     Text("고른 색이 홈·캘린더·기록하기·결산 화면에 바로 적용돼요.")
                 }
 
-                Section {
-                    NavigationLink {
-                        QuickChipManageView()
-                    } label: {
-                        HStack {
-                            Label("빠른 뿌듯 칩 관리", systemImage: "square.grid.3x2")
-                                .foregroundStyle(TCColor.ink)
-                            Spacer()
-                            Text("\(chipStore.visibleChips.count)개")
-                                .font(TCFont.caption)
-                                .foregroundStyle(TCColor.inkSecondary)
-                        }
-                    }
-                    .accessibilityIdentifier("settings.quickChips")
-                } header: {
-                    Text("빠른 뿌듯")
-                } footer: {
-                    Text("나만의 칩을 만들고, 고치고, 숨기거나 지울 수 있어요. 홈 화면 '빠른 뿌듯' 위젯에서도 고를 수 있어요.")
-                }
-
                 Section("앱 정보") {
                     LabeledContent("앱 이름", value: appName)
                     LabeledContent("버전", value: appVersion)
@@ -107,6 +87,9 @@ struct SettingsView: View {
                     Label(reminderStatusText, systemImage: reminder.scheduledTimeText == nil ? "bell.slash" : "checkmark.circle")
                         .font(TCFont.caption)
                         .foregroundStyle(reminder.scheduledTimeText == nil ? TCColor.inkSecondary : TCColor.accent)
+                        // 아이콘 이름이 아니라 문장 전체를 읽게 한다
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(reminderStatusText)
                         .accessibilityIdentifier("settings.reminderStatus")
                 } header: {
                     Text("알림")
@@ -131,6 +114,19 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("settings.widget")
+                    NavigationLink {
+                        QuickChipManageView()
+                    } label: {
+                        HStack {
+                            Label("빠른 뿌듯 칩 관리", systemImage: "square.grid.3x2")
+                                .foregroundStyle(TCColor.ink)
+                            Spacer()
+                            Text("\(chipStore.visibleChips.count)개")
+                                .font(TCFont.caption)
+                                .foregroundStyle(TCColor.inkSecondary)
+                        }
+                    }
+                    .accessibilityIdentifier("settings.quickChips")
                     ComingSoonRow(title: "음성 기록", systemImage: "mic", isReady: FeatureFlags.voiceRecording)
                 }
             }
