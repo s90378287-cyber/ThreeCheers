@@ -252,14 +252,13 @@ final class PraiseFlowUITests: XCTestCase {
         XCTAssertTrue(element("voice.mic").waitForExistence(timeout: 5), "음성 기록 시트가 열리지 않았어요")
         XCTAssertTrue(element("voice.elapsed").exists, "경과 시간이 없어요")
         let transcript = element("voice.transcript")
-        let heard = NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", "계단으로", "계단으로")
-        XCTAssertTrue(XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: heard, object: transcript)], timeout: 5) == .completed,
-                      "받아쓴 글이 실시간으로 보이지 않아요")
+        // 느린 러너에서는 글이 다 들어온 뒤에야 화면을 읽기도 해서(2026-12-17 실행 50014048152), 최소 15초 기다린다
+        XCTAssertTrue(waitForText(transcript, "계단으로", timeout: 5), "받아쓴 글이 실시간으로 보이지 않아요")
         shot("voice-sheet-listening")
 
         let done = element("voice.done")
         let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: done)
-        XCTAssertEqual(XCTWaiter().wait(for: [enabled], timeout: 10), .completed, "받아쓰기가 끝났는데 완료 버튼이 켜지지 않았어요")
+        XCTAssertEqual(XCTWaiter().wait(for: [enabled], timeout: 20), .completed, "받아쓰기가 끝났는데 완료 버튼이 켜지지 않았어요")
         XCTAssertTrue((transcript.value as? String ?? "").contains(marker), "받아쓴 글이 끝까지 들어오지 않았어요: \(String(describing: transcript.value))")
         element("voice.category.growth").tap()
         shot("voice-sheet-done")
@@ -819,6 +818,20 @@ final class PraiseFlowUITests: XCTestCase {
             usleep(500_000)
         } while Date() < deadline
         return element.exists && element.label.contains(text)
+    }
+
+    /// 글 상자처럼 글이 label 이 아니라 value 에 들어가는 요소도 함께 본다 (최소 15초)
+    private func waitForText(_ element: XCUIElement, _ text: String, timeout: TimeInterval) -> Bool {
+        let deadline = Date().addingTimeInterval(max(timeout, 15))
+        func found() -> Bool {
+            guard element.exists else { return false }
+            return element.label.contains(text) || (element.value as? String ?? "").contains(text)
+        }
+        repeat {
+            if found() { return true }
+            usleep(500_000)
+        } while Date() < deadline
+        return found()
     }
 
     /// '알림 시간'을 눌러 시간 휠을 열고 오전 8:00 으로 돌린 뒤 닫는다. 실패하면 이유를 돌려준다.

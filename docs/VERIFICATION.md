@@ -6,7 +6,7 @@
 ## 현재 상태 요약 (2026-12-17)
 - 개발 환경: Mac 없음. Windows·클라우드(Claude Code) → GitHub → iPad Swift Playgrounds → TestFlight → iPhone
 - CI 러너: 저장소를 공개로 바꾸고 `runs-on: macos-26-intel`(작업 150분, UI 테스트 110분, 실패한 테스트 1번 다시 시도)로 옮김. Intel 러너는 느려서 UI 테스트만 30~45분 걸림
-- 마지막 CI: 커밋 2cfd1ef, 실행 50000919755 — 빌드 성공, 자체 점검 13종 `SELFTEST PASS`, UI 테스트 9개 중 8개 통과. 남은 1개(기록 알림 시간 바꾸기)는 테스트 쪽 휠 조작 문제로 9192c64 에서 고침 (아래 2번)
+- 마지막 CI: 커밋 0d8699d, 실행 50014048152 — 빌드 성공, 자체 점검 13종 `SELFTEST PASS`(첫 시도는 출력이 중간에 끊겨 한 번 더 돌림. 충돌 보고서는 시스템 프로세스뿐), UI 테스트 9개 중 8개 통과(기록 알림 포함). 음성 테스트는 받아쓴 글이 화면에 다 들어왔는데(실패 캡처) 5초 안에 못 읽어 실패 → 테스트 대기 시간을 늘림
 - 실패하면 screenshots 브랜치 `uitest/failures.txt`(실패 줄·이유)·`uitest/results.txt`·`*-zz-fail-<테스트>.png` 로 원인을 남긴다
 - 실행 확인(실기기): 없음
 
@@ -40,6 +40,7 @@
 | 캘린더 배지 (1개·2개·3개+ 크기/색 변화) | ✅ | 같은 실행. UI 테스트가 칩 1·2·3개일 때 캘린더를 차례로 캡처: 1개 작은 점, 2개 큰 점, 3개 반짝이 배지, 날짜 칸 읽기 문구에 `3개` 포함. 달력 아래 "이번 달 1일 기록 · 뿌듯 3개" 요약. 단계 계산은 `SELFTEST calendarBadge ok`. 캡처: `downloads/ppudut-v2-calendar.png`·`-calendar-1.png`·`-calendar-2.png` |
 | 결산 '가장 많이 한 뿌듯 Top 3' (주간·월간·연간) | ✅ | 같은 실행. 주간 화면과 연간(올해) 화면 모두에서 랭킹 카드 표시, 1위 `물 한 잔 마심 2개`·2위 `제때 쉼 1개` 확인. 같은 문구 묶기·공백 정리·개수/최근 순 정렬·빈 내용 제외는 `SELFTEST ranking ok`. 캡처: `downloads/ppudut-v2-summary-week.png`·`ppudut-v2-summary.png` |
 | 기록 알림 (매일 밤 9시 30분 로컬 알림) | ✅ 구현 · ⬜ 실제 알림 수신은 미확인 | 같은 실행에서 설정의 스위치를 켜면 `알림 시간 오후 9:30` 선택이 나타나고, 다시 끄면 사라지는 것을 UI 테스트로 확인. 알림 트리거가 21:30에 반복되는지는 `SELFTEST reminder ok`(계산). 시스템 권한 대화상자에서 '허용'을 눌러 켜지는 동작은 2026-12-16 실행 49790475411 캡처에서 확인(그 뒤 자동 테스트는 실행 인자로 권한을 줘 대화상자 없이 확인). **실제 기기에서 그 시각에 알림이 오는지는 아직 확인 안 됨** 캡처: `downloads/ppudut-v2-settings.png` |
+| 기록 알림 켜기·끄기·시간 바꾸기 (끄면 `ppudut.reminder.daily` 취소, 켜면 권한 확인 후 예약, 시간 바꾸면 바로 다시 예약, 다시 켜도 유지) | ✅ 시뮬레이터 · ⬜ 실제 알림 수신 | 2026-12-17, 커밋 0d8699d, iOS 26 시뮬레이터. `SELFTEST reminder ok`(가짜 예약기로 끄기 취소·시간 변경 재예약·다시 열기 유지). `testReminderTimeChangeRelaunchAndOff` 통과(552.1초): 시스템 권한 창에서 '허용' → '매일 오후 9:30에 알림이 예약되어 있어요' → 휠로 오전 8:00 → '매일 오전 8:00에…' → 앱 다시 켜도 켜짐·오전 8:00 → 끄면 '예약된 알림이 없어요' → 다시 켜도 꺼짐, 시간 오전 8:00 저장. 상태 줄은 설정 값이 아니라 **알림 센터에 실제로 예약된 요청**을 읽은 값. 캡처 `uitest/01~05-reminder-*.png`. 그 시각에 실제로 알림이 오는지는 iPhone 에서 확인 필요 https://github.com/s90378287-cyber/ThreeCheers/actions/runs/50014048152 |
 | 자동화 워크플로 파일 수정 | ✅ | 2026-12-17 부터 push 가능(커밋 d7810b1·e8d896f·08f7038·2cfd1ef 에서 러너·시간 한도·실패 기록·다시 시도 변경). 예전에는 `workflows` 권한이 없어 거부됐음 |
 | 한 달 뿌듯 정원 — 꽃 결정·칸 계산 (12달 모두 다른 꽃, 같은 달 같은 꽃, 해마다 다른 1월, 35칸/28칸, 다른 달 기록 제외) | ✅ | 2026-12-16, 커밋 4a255f2, iOS 26.2 시뮬레이터. `SELFTEST garden ok` https://github.com/s90378287-cyber/ThreeCheers/actions/runs/49813577866 |
 | 한 달 뿌듯 정원 — 화면 (결산 맨 위, 오늘 칸 꽃, 지난달로 넘기면 꽃 바뀜, 다시 켜도 같은 꽃, 연핑크 테마) | ✅ | 같은 실행. `testQuickChipsCalendarBadgesSummaryRankingAndReminder` 통과(129.7초), 캡처 `uitest/07-summary-garden.png`·`08-summary-garden-prev-month.png`·`09-summary-garden-pink.png` |

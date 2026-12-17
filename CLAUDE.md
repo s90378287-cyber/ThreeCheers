@@ -11,6 +11,7 @@
 - 개발 환경: **Mac 없음.** Windows·클라우드에서 Claude Code로 코드 작성 → GitHub → iPad Swift Playgrounds에서 실행·App Store Connect 제출 → TestFlight로 iPhone 설치
 - 컴파일 검사: `main` push 시 GitHub Actions macOS 서버가 iOS 시뮬레이터용으로 빌드 (`.github/workflows/ios-build.yml`)
 - 자동 사용 테스트: `ci/project.yml`(XcodeGen, CI 전용)이 같은 앱 소스 + `ci/UITests` 로 Xcode 프로젝트를 만들어 UI 테스트를 돌린다. **`ThreeCheers.swiftpm` 에 새 최상위 폴더를 만들면 `ci/project.yml` sources 에도 추가한다.** UI 테스트가 찾는 accessibilityIdentifier 를 지우거나 바꾸지 않는다.
+- CI 러너는 `macos-26-intel`(작업 150분). 느려서 UI 테스트는 짧은 대기 대신 최소 15초 폴링 도우미(`waitForLabelContaining`·`waitForText`)를 쓰고, 실패한 테스트는 1번 다시 돌린다. 실패하면 screenshots 브랜치 `uitest/failures.txt`·`results.txt`·`*-zz-fail-<테스트>.png` 를 먼저 본다. 문서만 바꾼 push 는 커밋 메시지에 `[skip ci]` 를 넣어 돌고 있는 CI 를 끊지 않는다.
 - 화면 확인: 같은 워크플로가 iPhone 시뮬레이터에서 6개 화면을 캡처해 `screenshots` 브랜치에 올린다. 화면을 바꾸면 push 후 이 브랜치의 이미지를 직접 확인한다 (`git fetch origin screenshots`).
 - 꽃 그림(정원·꽃다발·위젯·카드)은 `DesignSystem/Components/TCFlowerPainter.swift`(Canvas 벡터), 색은 `DesignSystem/TCFlowerPalette.swift` 만 쓴다. 이모지·외부 이미지 금지.
 - 위젯 확장이 함께 컴파일하는 앱 파일은 `ci/project.yml` 의 PpudutWidget sources 에 하나씩 적혀 있다. 그 파일에 앱 전용 타입(PraiseStore 등)을 쓰지 않는다.
