@@ -5,6 +5,11 @@ struct HomeView: View {
     @Environment(PraiseStore.self) private var store
     @State private var isComposing = false
     @State private var isRecordingVoice = false
+    /// 마지막으로 3칸 축하를 보여 준 날 ("yyyy-MM-dd"). 하루 한 번만 튀어 오르고 햅틱을 울린다.
+    @AppStorage(DailyCheerGoal.celebratedDayKey) private var lastCelebratedDay = ""
+    /// 이번에 막 축하했는지 (앱을 다시 열면 false 로 시작해 카드만 조용히 보인다)
+    @State private var celebratedNow = false
+    @State private var celebrationTrigger = 0
 
     var body: some View {
         NavigationStack {
@@ -20,7 +25,30 @@ struct HomeView: View {
                         PastPraiseCard(entry: pastPraise, calendar: store.calendar)
                     }
 
-                    TodayCountCard(count: store.todayEntries.count)
+                    // 하루 세 번 칭찬: 오늘의 뿌듯 3칸 (빈 칸을 누르면 글 기록)
+                    TodayCountCard(
+                        entries: store.todayEntries,
+                        flower: todayFlower,
+                        onAdd: { isComposing = true }
+                    )
+
+                    // 3칸을 다 채우면 축하 카드 (모달 없이 아래에 나타난다)
+                    if showsCelebration {
+                        ThreeCheersCelebrationCard(
+                            message: DailyCheerGoal.celebrationMessage(
+                                flowerName: todayFlower.label, date: .now, calendar: store.calendar
+                            ),
+                            flower: todayFlower,
+                            isFresh: celebratedNow,
+                            sparkleTrigger: celebrationTrigger
+                        )
+                        .transition(
+                            .asymmetric(
+                                insertion: .scale(scale: 0.82, anchor: .top).combined(with: .opacity),
+                                removal: .opacity
+                            )
+                        )
+                    }
 
                     // 글을 쓰지 않아도 탭 한 번으로 오늘의 뿌듯을 남긴다.
                     QuickPraiseChipsSection()
@@ -46,6 +74,10 @@ struct HomeView: View {
                 .padding(.top, TCSpacing.md)
                 .padding(.bottom, TCSpacing.xl)
             }
+            .onChange(of: store.todayEntries.count, initial: true) { _, count in
+                updateCelebration(count: count)
+            }
+            .sensoryFeedback(.success, trigger: celebrationTrigger)
             .sheet(isPresented: $isRecordingVoice) {
                 VoiceRecordSheet()
                     .environment(store)
@@ -57,6 +89,31 @@ struct HomeView: View {
                     .environment(store)
             }
         }
+    }
+
+    /// 이번 달 꽃 (꽃씨로 받은 꽃)
+    private var todayFlower: GardenFlower { PraiseGarden.seededFlower(for: .now) }
+
+    private var todayKey: String { DailyCheerGoal.dayKey(.now, calendar: store.calendar) }
+
+    /// 3칸이 찼고, 오늘 축하를 이미 봤거나 지금 막 축하했을 때
+    private var showsCelebration: Bool {
+        DailyCheerGoal.isComplete(store.todayEntries.count) && (celebratedNow || lastCelebratedDay == todayKey)
+    }
+
+    /// 오늘 개수가 3에 닿는 순간(또는 다른 탭·위젯에서 채우고 홈을 처음 볼 때) 하루 한 번 축하한다.
+    private func updateCelebration(count: Int) {
+        guard DailyCheerGoal.isComplete(count) else {
+            celebratedNow = false
+            return
+        }
+        guard DailyCheerGoal.shouldCelebrate(count: count, lastCelebratedDay: lastCelebratedDay, today: todayKey) else { return }
+        // 저장한 날짜와 함께 카드가 나타나므로 둘 다 같은 spring 안에서 바꾼다 (살짝 튀어 오르며 등장)
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.55)) {
+            lastCelebratedDay = todayKey
+            celebratedNow = true
+        }
+        celebrationTrigger += 1
     }
 }
 

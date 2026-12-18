@@ -90,6 +90,7 @@ targets:
       - path: ../ThreeCheers.swiftpm/Models/PraiseCalendar.swift
       - path: ../ThreeCheers.swiftpm/Models/PraiseEntry.swift
       - path: ../ThreeCheers.swiftpm/Models/PraiseCategory.swift
+      - path: ../ThreeCheers.swiftpm/Models/DailyCheerGoal.swift
       - path: ../ThreeCheers.swiftpm/DesignSystem/AppTheme.swift
       - path: ../ThreeCheers.swiftpm/DesignSystem/ThemeManager.swift
       - path: ../ThreeCheers.swiftpm/DesignSystem/TCColor.swift

@@ -17,6 +17,7 @@
 - 위젯 확장이 함께 컴파일하는 앱 파일은 `ci/project.yml` 의 PpudutWidget sources 에 하나씩 적혀 있다. 그 파일에 앱 전용 타입(PraiseStore 등)을 쓰지 않는다.
 - 그 달의 꽃은 `Models/MonthFlowerSeedStore.swift`(UserDefaults 에 "yyyy-MM" → 꽃 영구 저장)에서 정한다. 이미 저장된 달의 꽃을 바꾸지 않는다. 꽃은 24종(`GardenFlower`), 새 꽃 그림은 `TCFlowerPainterMore.swift`.
 - 빠른 뿌듯 칩 목록(기본 8개 + 사용자 칩)은 `Models/QuickChipStore.swift`(App Group UserDefaults)에서만 읽고 바꾼다. 기본 칩 id(water 등)는 바꾸지 않는다.
+- 앱 정체성: **하루 세 번, 나를 칭찬하는 앱.** 홈 맨 위 '오늘의 뿌듯 3칸'(`Features/Home/TodayCountCard.swift`, `home.todaySlots`) + 3칸을 채우면 축하 카드(`ThreeCheersCelebrationCard`, 하루 한 번 `@AppStorage("lastThreeCheersCelebratedDay")`). 칸 수·`N/3`·축하 문구·꽃 단계 범례는 `Models/DailyCheerGoal.swift` 에서만 정한다(위젯도 컴파일). 4개 이상 기록을 막지 않는다. `home.todayCount` 라벨은 "오늘의 뿌듯 N개"(오늘 전체 개수) 그대로 둔다 — UI 테스트가 숫자를 읽는다.
 - 위젯은 4종(오늘의 뿌듯·빠른 뿌듯·이달의 정원·잠금 화면). 위젯 확장은 SwiftData 를 열지 않고, App Group 의 요약 JSON·빠른 칩 받은 편지함만 쓴다.
 - DEBUG 꽃 그림 모음 `-renderFlowerGallery YES` 와 카드 그림은 UI 테스트가 `PPUDUT_EXPORT_DIR` 로 PNG 를 남겨 screenshots 브랜치 `uitest/g*.png`·`zz-*.png` 로 올라간다.
 - 현재 iPad Swift Playgrounds 는 "Prewarm failed" 버그로 실행 불가 (iPadOS 27.2.1). 캡처용 실행 인자는 `App/LaunchOptions.swift` (DEBUG 전용).

@@ -100,21 +100,30 @@ struct PraiseGardenCard: View {
         )
     }
 
-    /// 꽃 크기 안내: 0개 · 1개 · 2개 · 3개 이상
+    /// 꽃 단계 안내 한 줄: 0 흙 · 1 봉오리 · 2 반쯤 · 3 활짝 (홈의 '오늘의 뿌듯 3칸'과 같은 리듬. 3개 이상은 모두 활짝)
     private var legend: some View {
-        HStack(spacing: TCSpacing.xs) {
-            ForEach(0..<4, id: \.self) { count in
-                HStack(spacing: 2) {
-                    GardenPlotView(flower: flower, count: count, seed: 0)
-                        .frame(width: 30, height: 32)
-                    Text(count == 3 ? "3개+" : "\(count)개")
+        HStack(spacing: TCSpacing.xxs) {
+            ForEach(DailyCheerGoal.stageLegend, id: \.count) { stage in
+                HStack(spacing: 1) {
+                    GardenPlotView(flower: flower, count: stage.count, seed: 0)
+                        .frame(width: 26, height: 30)
+                    Text("\(stage.count) \(stage.label)")
                         .font(TCFont.micro)
                         .foregroundStyle(TCColor.inkSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+                if stage.count < DailyCheerGoal.target {
+                    Text("·")
+                        .font(TCFont.micro)
+                        .foregroundStyle(TCColor.inkDisabled)
                 }
             }
             Spacer(minLength: 0)
         }
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("꽃 단계: \(DailyCheerGoal.stageLegendLine)")
+        .accessibilityIdentifier("summary.garden.legend")
     }
 
     private func isFuture(_ spot: PraiseGardenSpot) -> Bool {

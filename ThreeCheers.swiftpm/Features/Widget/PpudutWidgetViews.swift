@@ -7,7 +7,7 @@ import SwiftUI
 
 // MARK: - 오늘의 뿌듯
 
-/// 작은 위젯 '오늘의 뿌듯': 오늘 개수 + 오늘의 꽃 + 날짜 + 짧은 응원
+/// 작은 위젯 '오늘의 뿌듯': 오늘 N/3 (홈의 3칸과 같은 표시) + 오늘의 꽃 + 날짜 + 짧은 응원
 struct PpudutTodaySmallView: View {
     let snapshot: WidgetSnapshot
     let theme: AppTheme
@@ -25,12 +25,19 @@ struct PpudutTodaySmallView: View {
                     .frame(width: 40, height: 40)
             }
             HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text("\(snapshot.todayCount)")
+                Text("\(DailyCheerGoal.filled(snapshot.todayCount))")
                     .font(TCFont.number)
                     .foregroundStyle(TCColor.ink)
-                Text("개")
+                Text("/\(DailyCheerGoal.target)")
                     .font(TCFont.callout)
                     .foregroundStyle(TCColor.inkSecondary)
+                if let extra = DailyCheerGoal.extraText(snapshot.todayCount) {
+                    Text(extra)
+                        .font(TCFont.micro)
+                        .foregroundStyle(TCColor.inkSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
             }
             Text(TCDateFormat.dayWithWeekday(now))
                 .font(TCFont.micro)
@@ -44,7 +51,7 @@ struct PpudutTodaySmallView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("오늘의 뿌듯 \(snapshot.todayCount)개. \(snapshot.flower().label). \(WidgetSnapshot.cheer(todayCount: snapshot.todayCount))")
+        .accessibilityLabel("오늘의 뿌듯 \(snapshot.todayCount)개, \(DailyCheerGoal.counterAccessibilityValue(snapshot.todayCount)). \(snapshot.flower().label). \(WidgetSnapshot.cheer(todayCount: snapshot.todayCount))")
     }
 }
 
@@ -63,9 +70,16 @@ struct PpudutTodayLinesView: View {
                     Text("오늘의 뿌듯")
                         .font(TCFont.micro)
                         .foregroundStyle(palette.accent)
-                    Text("\(snapshot.todayCount)개")
-                        .font(TCFont.headline)
-                        .foregroundStyle(TCColor.ink)
+                    HStack(alignment: .firstTextBaseline, spacing: TCSpacing.xxs) {
+                        Text(DailyCheerGoal.counterText(snapshot.todayCount))
+                            .font(TCFont.headline)
+                            .foregroundStyle(TCColor.ink)
+                        if let extra = DailyCheerGoal.extraText(snapshot.todayCount) {
+                            Text(extra)
+                                .font(TCFont.micro)
+                                .foregroundStyle(TCColor.inkSecondary)
+                        }
+                    }
                 }
                 Spacer(minLength: 0)
                 PpudutWriteButton(theme: theme)
@@ -172,12 +186,17 @@ struct PpudutQuickWidgetView<ChipButton: View>: View {
                         Text("오늘")
                             .font(TCFont.caption)
                             .foregroundStyle(TCColor.inkSecondary)
-                        Text("\(snapshot.todayCount)")
+                        Text("\(DailyCheerGoal.filled(snapshot.todayCount))")
                             .font(TCFont.numberSmall)
                             .foregroundStyle(TCColor.ink)
-                        Text("개")
+                        Text("/\(DailyCheerGoal.target)")
                             .font(TCFont.caption)
                             .foregroundStyle(TCColor.inkSecondary)
+                        if let extra = DailyCheerGoal.extraText(snapshot.todayCount) {
+                            Text("· \(extra)")
+                                .font(TCFont.micro)
+                                .foregroundStyle(TCColor.inkSecondary)
+                        }
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -306,7 +325,7 @@ private struct PpudutMiniGarden: View {
 
 // MARK: - 잠금 화면
 
-/// 잠금 화면 원형: 오늘 개수 + 꽃. 잠금 화면은 시스템이 한 가지 색으로 칠한다.
+/// 잠금 화면 원형: 오늘 N/3 + 꽃. 잠금 화면은 시스템이 한 가지 색으로 칠한다.
 struct PpudutLockCircularView: View {
     let snapshot: WidgetSnapshot
 
@@ -314,13 +333,13 @@ struct PpudutLockCircularView: View {
         VStack(spacing: 0) {
             FlowerHeadView(flower: snapshot.flower(), openness: snapshot.todayCount > 0 ? 1 : 0.5, theme: .lilac)
                 .frame(width: 22, height: 22)
-            Text("\(snapshot.todayCount)")
-                .font(.system(size: 20, weight: .bold, design: .rounded))
+            Text(DailyCheerGoal.counterText(snapshot.todayCount))
+                .font(.system(size: 17, weight: .bold, design: .rounded))
                 .foregroundStyle(.primary)
                 .minimumScaleFactor(0.6)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("오늘의 뿌듯 \(snapshot.todayCount)개")
+        .accessibilityLabel("오늘의 뿌듯 \(snapshot.todayCount)개, \(DailyCheerGoal.counterAccessibilityValue(snapshot.todayCount))")
     }
 }
 
@@ -328,8 +347,8 @@ struct PpudutLockCircularView: View {
 struct PpudutLockRectangularView: View {
     let snapshot: WidgetSnapshot
 
-    /// 하루 목표 (세 번 칭찬하기)
-    static let dailyGoal = 3
+    /// 하루 목표 (세 번 칭찬하기) — 홈의 3칸과 같은 값
+    static let dailyGoal = DailyCheerGoal.target
 
     static func shortCheer(todayCount: Int) -> String {
         switch todayCount {
@@ -342,7 +361,7 @@ struct PpudutLockRectangularView: View {
     }
 
     var body: some View {
-        let shown = min(snapshot.todayCount, Self.dailyGoal)
+        let shown = DailyCheerGoal.filled(snapshot.todayCount)
         HStack(spacing: 6) {
             FlowerHeadView(flower: snapshot.flower(), openness: snapshot.todayCount > 0 ? 1 : 0.5, theme: .lilac)
                 .frame(width: 26, height: 26)

@@ -16,6 +16,7 @@ struct ThreeCheersApp: App {
 
         #if DEBUG
         DebugSelfTest.runIfRequested()
+        LaunchOptions.resetCheerCelebrationIfRequested()
         #endif
         // 이번 달 꽃씨가 아직 없으면 받는다 (24종 중 무작위, 한 번 정하면 그대로)
         MonthFlowerSeedStore.shared.prepareMonth()

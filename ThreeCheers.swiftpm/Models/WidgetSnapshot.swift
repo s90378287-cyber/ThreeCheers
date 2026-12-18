@@ -102,13 +102,13 @@ struct WidgetSnapshot: Codable, Equatable {
     /// 이번 달 기록이 가장 많은 날의 개수 (이달의 꽃 크기)
     var bestDayCount: Int { monthDayCounts.max() ?? 0 }
 
-    /// 오늘 개수에 맞춘 짧은 응원
+    /// 오늘 개수에 맞춘 짧은 응원 (홈의 3칸과 같은 리듬)
     static func cheer(todayCount: Int) -> String {
         switch todayCount {
-        case 0: return "오늘의 첫 뿌듯을 남겨 볼까요?"
-        case 1: return "좋은 시작이에요!"
-        case 2: return "오늘도 잘하고 있어요."
-        default: return "오늘 정말 멋져요!"
+        case ..<1: return "오늘의 첫 뿌듯을 남겨 볼까요?"
+        case 1: return "좋은 시작이에요! 두 칸 남았어요."
+        case 2: return "한 칸만 더 채워 봐요."
+        default: return "오늘의 3칸을 다 채웠어요!"
         }
     }
 
