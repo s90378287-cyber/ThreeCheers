@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import UIKit
 import UserNotifications
 
 #if DEBUG
@@ -20,7 +21,7 @@ enum DebugSelfTest {
         // ?? 를 길게 이으면 컴파일러가 타입을 늦게 계산하므로 목록으로 차례로 돌린다
         let checks: [() -> String?] = [
             persistenceRoundTrip, statisticsChecks, pastPraiseChecks, quickChipChecks, customChipChecks, rankingChecks,
-            calendarBadgeChecks, reminderChecks, gardenChecks, flowerSeedChecks, bouquetChecks, voiceChecks, widgetChecks, widgetOptionChecks,
+            calendarBadgeChecks, threeCheersChecks, themeContrastChecks, reminderChecks, gardenChecks, flowerSeedChecks, bouquetChecks, voiceChecks, widgetChecks, widgetOptionChecks,
         ]
         var failure: String?
         for check in checks {
@@ -249,6 +250,132 @@ enum DebugSelfTest {
         }
         guard !DayBadgeLevel(count: 0).hasBadge, DayBadgeLevel(count: 3).hasBadge else { return "badge: hasBadge" }
         print("SELFTEST calendarBadge ok")
+        return nil
+    }
+
+    // MARK: - 하루 3칸 (오늘의 뿌듯 3칸 · 축하 · 꽃 단계)
+
+    private static func threeCheersChecks() -> String? {
+        let cal = Calendar.praise
+        func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+            cal.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+        }
+
+        // 1) 0·1·2·3·4개일 때 칸 수·카운터·덧붙이는 글
+        let counters = (0...5).map { (DailyCheerGoal.filled($0), DailyCheerGoal.counterText($0), DailyCheerGoal.extraText($0)) }
+        let counterChecks: [(String, Bool)] = [
+            ("filled \(counters.map(\.0))", counters.map(\.0) == [0, 1, 2, 3, 3, 3]),
+            ("counter \(counters.map(\.1))", counters.map(\.1) == ["0/3", "1/3", "2/3", "3/3", "3/3", "3/3"]),
+            ("extra", counters[0].2 == nil && counters[3].2 == nil && counters[4].2 == "오늘 4개" && counters[5].2 == "오늘 5개"),
+            ("negative", DailyCheerGoal.filled(-1) == 0),
+            ("complete", !DailyCheerGoal.isComplete(2) && DailyCheerGoal.isComplete(3) && DailyCheerGoal.isComplete(4)),
+            ("a11y 2", DailyCheerGoal.counterAccessibilityValue(2) == "3칸 중 2칸 채웠어요"),
+            ("a11y 4", DailyCheerGoal.counterAccessibilityValue(4) == "3칸 모두 채웠어요, 오늘 4개"),
+            ("hints differ", Set((0...3).map(DailyCheerGoal.hint)).count == 4 && DailyCheerGoal.hint(3) == DailyCheerGoal.hint(7)),
+        ]
+        if let failed = counterChecks.first(where: { !$0.1 }) { return "threeCheers counter: \(failed.0)" }
+
+        // 2) 칸 채우기: 남긴 순서(오래된 것부터) 왼쪽부터, 4개째는 칸에 들어가지 않는다
+        let first = PraiseEntry(content: "점검 첫째", category: .rest, createdAt: at(16, 8))
+        let second = PraiseEntry(content: "점검 둘째", createdAt: at(16, 12))
+        let third = PraiseEntry(content: "점검 셋째", category: .effort, createdAt: at(16, 18))
+        let fourth = PraiseEntry(content: "점검 넷째", createdAt: at(16, 22))
+        let newestFirst = [fourth, third, second, first]   // PraiseStore.todayEntries 와 같은 순서 (최근 먼저)
+        let slotChecks: [(String, Bool)] = [
+            ("empty", DailyCheerGoal.slotEntries([]).count == 3 && DailyCheerGoal.slotEntries([]).allSatisfy { $0 == nil }),
+            ("one", DailyCheerGoal.slotEntries([first]).map { $0?.id } == [first.id, nil, nil]),
+            ("two ordered", DailyCheerGoal.slotEntries([second, first]).map { $0?.id } == [first.id, second.id, nil]),
+            ("three", DailyCheerGoal.slotEntries([third, second, first]).map { $0?.id } == [first.id, second.id, third.id]),
+            ("four keeps first three", DailyCheerGoal.slotEntries(newestFirst).map { $0?.id } == [first.id, second.id, third.id]),
+            ("slot label", DailyCheerGoal.slotAccessibilityLabel(index: 0, content: "점검 첫째") == "오늘의 칭찬 1번째: 점검 첫째"),
+            ("slot label 3", DailyCheerGoal.slotAccessibilityLabel(index: 2, content: "점검 셋째") == "오늘의 칭찬 3번째: 점검 셋째"),
+            ("empty label", DailyCheerGoal.slotAccessibilityLabel(index: 1, content: nil) == "빈 칸"),
+        ]
+        if let failed = slotChecks.first(where: { !$0.1 }) { return "threeCheers slots: \(failed.0)" }
+
+        // 3) 하루 한 번 축하: 2 → 3 이 되는 날 한 번, 같은 날 다시 열면 없음, 다음 날 다시
+        let today = DailyCheerGoal.dayKey(at(16, 21), calendar: cal)
+        let yesterday = DailyCheerGoal.dayKey(at(15, 23, 59), calendar: cal)
+        let celebrateChecks: [(String, Bool)] = [
+            ("day key \(today)", today == "2026-12-16" && DailyCheerGoal.dayKey(at(16, 0), calendar: cal) == today),
+            ("2 no", !DailyCheerGoal.shouldCelebrate(count: 2, lastCelebratedDay: "", today: today)),
+            ("3 first time", DailyCheerGoal.shouldCelebrate(count: 3, lastCelebratedDay: "", today: today)),
+            ("3 after yesterday", DailyCheerGoal.shouldCelebrate(count: 3, lastCelebratedDay: yesterday, today: today)),
+            ("3 again same day", !DailyCheerGoal.shouldCelebrate(count: 3, lastCelebratedDay: today, today: today)),
+            ("4 again same day", !DailyCheerGoal.shouldCelebrate(count: 4, lastCelebratedDay: today, today: today)),
+            ("key name", DailyCheerGoal.celebratedDayKey == "lastThreeCheersCelebratedDay"),
+        ]
+        if let failed = celebrateChecks.first(where: { !$0.1 }) { return "threeCheers celebrate: \(failed.0)" }
+
+        // 4) 축하 문구: 다섯 가지, 같은 날은 같은 문구, 닷새 동안 모두 한 번씩, 꽃 이름 + 이/가
+        let messages = DailyCheerGoal.celebrationMessages(flowerName: "해바라기")
+        let fiveDays = (12...16).map { DailyCheerGoal.celebrationMessage(flowerName: "해바라기", date: at($0, 12), calendar: cal) }
+        let messageChecks: [(String, Bool)] = [
+            ("five", messages.count == 5 && Set(messages).count == 5),
+            ("flower", messages[0] == "오늘도 나를 세 번 칭찬했어요. 해바라기가 활짝 피었어요."),
+            ("particle 이", DailyCheerGoal.celebrationMessages(flowerName: "벚꽃")[0].contains("벚꽃이 활짝")),
+            ("particle 동백", DailyCheerGoal.subjectParticle("동백") == "이" && DailyCheerGoal.subjectParticle("장미") == "가"),
+            ("same day", DailyCheerGoal.celebrationMessage(flowerName: "해바라기", date: at(16, 8), calendar: cal)
+                == DailyCheerGoal.celebrationMessage(flowerName: "해바라기", date: at(16, 23), calendar: cal)),
+            ("rotates \(Set(fiveDays).count)", Set(fiveDays).count == 5),
+            ("haeyo", messages.allSatisfy { $0.hasSuffix("요.") }),
+        ]
+        if let failed = messageChecks.first(where: { !$0.1 }) { return "threeCheers message: \(failed.0)" }
+
+        // 5) 꽃 단계와 같은 리듬: 범례 0 흙 · 1 봉오리 · 2 반쯤 · 3 활짝 = GardenBloom = DayBadgeLevel, 4개 이상도 활짝
+        let rhythmChecks: [(String, Bool)] = [
+            ("legend \(DailyCheerGoal.stageLegendLine)", DailyCheerGoal.stageLegendLine == "0 흙 · 1 봉오리 · 2 반쯤 · 3 활짝"),
+            ("bloom", DailyCheerGoal.stageLegend.allSatisfy { GardenBloom(count: $0.count).rawValue == $0.count }),
+            ("badge", (0...3).allSatisfy { DayBadgeLevel(count: $0).rawValue == DailyCheerGoal.filled($0) }),
+            ("four full", GardenBloom(count: 4) == .full && DayBadgeLevel(count: 4) == .many
+                && GardenBloom(count: 4).rawValue == DailyCheerGoal.filled(4)),
+            ("look full", GardenPlantLook(count: 3).bloom == .full && GardenPlantLook(count: 4).companions == 1),
+            ("widget goal", PpudutLockRectangularView.dailyGoal == DailyCheerGoal.target),
+            ("widget cheer", WidgetSnapshot.cheer(todayCount: 3) == WidgetSnapshot.cheer(todayCount: 5)
+                && WidgetSnapshot.cheer(todayCount: 2) != WidgetSnapshot.cheer(todayCount: 3)),
+        ]
+        if let failed = rhythmChecks.first(where: { !$0.1 }) { return "threeCheers rhythm: \(failed.0)" }
+
+        print("SELFTEST threeCheers ok")
+        return nil
+    }
+
+    /// 5색 테마 모두에서 3칸 카드·축하 카드 글자가 바탕과 충분히 구분되는지 (WCAG 대비 4.5:1 이상).
+    /// 앱은 라이트 모드 고정이라 라이트 팔레트로 계산한다. (잠금 화면·다크 위젯은 시스템이 색을 칠한다)
+    private static func themeContrastChecks() -> String? {
+        func luminance(_ color: Color) -> Double? {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            guard UIColor(color).getRed(&r, green: &g, blue: &b, alpha: &a) else { return nil }
+            func channel(_ v: CGFloat) -> Double {
+                let v = Double(v)
+                return v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+        }
+        func contrast(_ a: Color, _ b: Color) -> Double {
+            guard let la = luminance(a), let lb = luminance(b) else { return 0 }
+            return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
+        }
+        let ink = TCColor.ink
+        for theme in AppTheme.allCases {
+            let p = theme.palette
+            let pairs: [(String, Double)] = [
+                ("빈 칸 + / 글자 (accent · surfaceMuted)", contrast(p.accent, p.surfaceMuted)),
+                ("채운 칸 내용 (ink · accentSoft)", contrast(ink, p.accentSoft)),
+                ("채운 칸 번호 (surface · accent)", contrast(p.surface, p.accent)),
+                ("카운터 숫자 (accent · surface)", contrast(p.accent, p.surface)),
+                ("축하 카드 제목 (accent · accentSoft)", contrast(p.accent, p.accentSoft)),
+                ("축하 카드 문구 (ink · accentSoft)", contrast(ink, p.accentSoft)),
+            ]
+            if let low = pairs.first(where: { $0.1 < 4.5 }) {
+                return "contrast \(theme.rawValue) \(low.0) \(String(format: "%.2f", low.1))"
+            }
+            // 테두리는 글자가 아니라 장식이라 바탕과 구분만 되면 된다
+            if contrast(p.cardBorder, p.surfaceMuted) < 1.2 || contrast(p.accentMid, p.accentSoft) < 1.5 {
+                return "contrast \(theme.rawValue) slot border"
+            }
+        }
+        print("SELFTEST themeContrast ok")
         return nil
     }
 

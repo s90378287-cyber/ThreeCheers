@@ -52,6 +52,108 @@ final class PraiseFlowUITests: XCTestCase {
     }
 
 
+    // MARK: - 하루 3칸 (오늘의 뿌듯 3칸 · 축하 카드)
+
+    /// 홈 '오늘의 뿌듯 3칸': 빈 칸을 눌러 글로 기록 → 칩으로 2·3번째 → 3칸이 차는 순간 축하 카드가 한 번 →
+    /// 앱을 다시 열면 카드는 남아도 축하(애니메이션·햅틱)는 반복되지 않음 → 4번째도 막지 않고 '오늘 4개'.
+    /// 단계마다 홈 0/3 · 1/3 · 2/3 · 3/3 + 축하 카드를 캡처한다. 테스트가 남긴 기록은 마지막에 지운다.
+    func testBTodaySlotsFillAndCelebrateOnce() throws {
+        let token = String(UUID().uuidString.prefix(6))
+        let firstText = "[UI test \(token)] slot one"
+        // 오늘 축하 기록을 지우고 시작한다 (기록은 건드리지 않음, DEBUG 전용 인자)
+        app.launchArguments = ["-resetCheerCelebration", "YES"]
+        app.launch()
+        app.launchArguments = []
+
+        let slots = element("home.todaySlots")
+        XCTAssertTrue(slots.waitForExistence(timeout: 10), "홈에 '오늘의 뿌듯 3칸' 카드가 없어요")
+        let start = try todayCount()
+        if start > 0 {
+            print("[UI test] 오늘 이미 기록이 \(start)개 있어요. 그만큼 찬 칸부터 확인해요")
+        }
+        assertSlots(count: start)
+        XCTAssertFalse(element("home.cheers.celebration").exists && start < 3, "3칸이 차지 않았는데 축하 카드가 보여요")
+        shot("slots-home-\(min(start, 3))of3")
+
+        // 1) 비어 있는 첫 칸을 눌러 글 기록 시트 열기 → 저장
+        var added = 0
+        if start < 3 {
+            let emptySlot = element("home.todaySlot.\(start + 1)")
+            XCTAssertEqual(emptySlot.label, "빈 칸", "빈 칸이 '빈 칸'으로 읽히지 않아요: \(emptySlot.label)")
+            emptySlot.tap()
+            let editor = element("editor.text")
+            XCTAssertTrue(editor.waitForExistence(timeout: 10), "빈 칸을 눌렀는데 글 기록 시트가 열리지 않았어요")
+            editor.tap()
+            editor.typeText(firstText)
+            dismissKeyboardTipIfShown()
+            element("editor.save").tap()
+            XCTAssertTrue(waitForDisappearance(of: editor), "저장 후 글 기록 시트가 닫히지 않았어요")
+            added += 1
+            XCTAssertTrue(waitForLabelContaining(element("home.todaySlot.\(start + 1)"), token, timeout: 15),
+                          "저장한 칭찬이 \(start + 1)번째 칸에 들어가지 않았어요: \(element("home.todaySlot.\(start + 1)").label)")
+            XCTAssertTrue(element("home.todaySlot.\(start + 1)").label.hasPrefix("오늘의 칭찬 \(start + 1)번째: "),
+                          "채운 칸 읽기 문구가 달라요: \(element("home.todaySlot.\(start + 1)").label)")
+            assertSlots(count: start + added)
+            shot("slots-home-\(min(start + added, 3))of3")
+        }
+
+        // 2) 칸이 3개 찰 때까지 빠른 칩으로 채운다. 2 → 3 이 되는 순간 축하 카드가 '방금 축하'로 나타난다.
+        while start + added < 3 {
+            tapChip("water")
+            added += 1
+            XCTAssertTrue(waitForLabelContaining(element("home.todayCount"), "\(start + added)개", timeout: 15),
+                          "칩을 눌렀는데 오늘 개수가 늘지 않았어요")
+            assertSlots(count: start + added)
+            if start + added < 3 {
+                XCTAssertFalse(element("home.cheers.celebration").exists, "3칸 전에 축하 카드가 나왔어요")
+                shot("slots-home-\(start + added)of3")
+            }
+        }
+        let celebration = element("home.cheers.celebration")
+        XCTAssertTrue(celebration.waitForExistence(timeout: 15), "3칸을 채웠는데 축하 카드가 없어요")
+        if start < 3 {
+            XCTAssertEqual(celebration.value as? String, "방금 축하했어요", "3칸이 차는 순간 축하하지 않았어요")
+        }
+        XCTAssertTrue(celebration.label.hasPrefix("오늘의 3칸 완성. "), "축하 카드 문구가 이상해요: \(celebration.label)")
+        let knownMessages = ["활짝 피었어요.", "3/3! 오늘만큼은 나를 충분히 안아 준 하루예요.", "세 번의 칭찬, 그만큼 잘하고 있어요.",
+                             "오늘의 뿌듯이 가득 찼어요. 내일의 나도 기대돼요.", "작은 칭찬 세 개가 오늘을 든든하게 만들었어요."]
+        XCTAssertTrue(knownMessages.contains { celebration.label.hasSuffix($0) }, "축하 문구가 지침과 달라요: \(celebration.label)")
+        shot("slots-home-3of3-celebration")
+
+        // 3) 앱을 다시 열면 카드는 남지만 오늘은 이미 축하했으니 다시 튀어 오르지 않는다
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(element("home.todaySlots").waitForExistence(timeout: 10))
+        let again = element("home.cheers.celebration")
+        XCTAssertTrue(again.waitForExistence(timeout: 10), "다시 켜니 3/3 인데 축하 카드가 사라졌어요")
+        XCTAssertEqual(again.value as? String, "오늘 이미 축하했어요", "다시 켰는데 축하가 반복됐어요")
+        XCTAssertEqual(again.label, celebration.label, "같은 날인데 축하 문구가 바뀌었어요")
+        shot("slots-home-3of3-relaunch")
+
+        // 4) 4번째도 막지 않는다: 3칸은 그대로, 카운터 옆에 '오늘 N개', 목록에 기록이 늘어난다
+        let slotThreeBefore = element("home.todaySlot.3").label
+        tapChip("rest")
+        added += 1
+        XCTAssertTrue(waitForLabelContaining(element("home.todayCount"), "\(start + added)개", timeout: 15), "4번째 기록이 저장되지 않았어요")
+        assertSlots(count: start + added)
+        XCTAssertEqual(element("home.todaySlot.3").label, slotThreeBefore, "4번째 기록이 3번째 칸을 바꿨어요")
+        XCTAssertEqual(element("home.cheers.celebration").value as? String, "오늘 이미 축하했어요", "4번째에 축하가 다시 나왔어요")
+        XCTAssertTrue(scrollToRow(containing: "제때 쉼").exists, "4번째 기록이 오늘 목록에 없어요")
+        shot("slots-home-4-list")
+
+        // 5) 테스트로 남긴 기록 지우기 → 칸이 다시 비고 축하 카드도 사라진다
+        if start < 3 { deleteRow(containing: token) }
+        for _ in 0..<max(0, added - 2) { deleteRow(containing: "물 한 잔 마심") }
+        deleteRow(containing: "제때 쉼")
+        scrollBackTo(element("home.todaySlots"))
+        XCTAssertEqual(try todayCount(), start, "테스트로 남긴 기록을 지우지 못했어요")
+        assertSlots(count: start)
+        if start < 3 {
+            XCTAssertTrue(waitForDisappearance(of: element("home.cheers.celebration")), "3칸 아래로 줄었는데 축하 카드가 남아 있어요")
+        }
+        shot("slots-home-cleaned")
+    }
+
     /// 꽃 그림 모음: 라일락·연핑크·연두 테마마다 12종 꽃 단계(0·1·2·3·5개), 꽃머리, 정원,
     /// 분기(많은 달·적은 달·0개)·연간·빈 꽃다발, 꽃다발 카드(1080×1350)를 그림 파일로 남긴다.
     func testFlowerGalleryRendersAllThemes() throws {
@@ -959,6 +1061,27 @@ final class PraiseFlowUITests: XCTestCase {
         tapTab("홈")
         tapTab("설정")
         return waitForValue(reminderToggle(), expected, timeout: 4)
+    }
+
+    /// 오늘 N개일 때 3칸 카드: 카운터 읽기 값(3칸 중 N칸 / 모두 + 오늘 N개)과 칸마다 채움·빈 칸.
+    private func assertSlots(count: Int, file: StaticString = #filePath, line: UInt = #line) {
+        let counter = element("home.todayCount")
+        XCTAssertTrue(counter.waitForExistence(timeout: 10), "3칸 카운터가 없어요", file: file, line: line)
+        let filled = min(count, 3)
+        var expectedValue = filled == 3 ? "3칸 모두 채웠어요" : "3칸 중 \(filled)칸 채웠어요"
+        if count > 3 { expectedValue += ", 오늘 \(count)개" }
+        XCTAssertTrue(waitForValue(counter, expectedValue, timeout: 15),
+                      "카운터가 \(count)개에 맞지 않아요: \(String(describing: counter.value))", file: file, line: line)
+        for index in 1...3 {
+            let slot = element("home.todaySlot.\(index)")
+            XCTAssertTrue(slot.exists, "\(index)번째 칸이 없어요", file: file, line: line)
+            if index <= filled {
+                XCTAssertTrue(slot.label.hasPrefix("오늘의 칭찬 \(index)번째: "), "\(index)번째 칸이 채워지지 않았어요: \(slot.label)",
+                              file: file, line: line)
+            } else {
+                XCTAssertEqual(slot.label, "빈 칸", "\(index)번째 칸이 비어 있지 않아요", file: file, line: line)
+            }
+        }
     }
 
     /// "오늘의 뿌듯 N개" 에서 N 을 읽는다.
