@@ -178,10 +178,12 @@ jobs:
           grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/uitest.log"
 
       - name: Publish screenshots to the screenshots branch
-        if: always() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        # main push → screenshots 브랜치, 같은 저장소의 PR → screenshots-pr 브랜치 (머지 전에 꽃 그림·화면 확인용)
+        if: always() && (((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           UITEST_OUTCOME: ${{ steps.uitest.outcome }}
+          TARGET_BRANCH: ${{ github.event_name == 'pull_request' && 'screenshots-pr' || 'screenshots' }}
         run: |
           cd "$RUNNER_TEMP/shots" || exit 0
           # 실행 기록(로그)을 못 받을 때도 결과를 볼 수 있게 테스트 결과 줄을 함께 올린다
@@ -235,13 +237,13 @@ jobs:
           ] + (table(steps, 4) if steps else ["(캡처 없음)"])
           open("README.md", "w").write("\n".join(lines) + "\n")
           PY
-          git init -q -b screenshots
+          git init -q -b "$TARGET_BRANCH"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "Screenshots for ${GITHUB_SHA::7}"
-          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" screenshots
-          echo "Published: https://github.com/$GITHUB_REPOSITORY/tree/screenshots"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$TARGET_BRANCH"
+          echo "Published: https://github.com/$GITHUB_REPOSITORY/tree/$TARGET_BRANCH"
 
       - name: Upload screenshots
         if: always()
