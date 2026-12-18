@@ -69,7 +69,10 @@ jobs:
           /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP/Info.plist" || true
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
           # 앱 아이콘 V1: 에셋 카탈로그의 AppIcon 이 Info.plist 에 들어갔는지 확인
-          ICON=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIconName" "$APP/Info.plist" 2>/dev/null || true)
+          # iOS 는 CFBundleIcons > CFBundlePrimaryIcon > CFBundleIconName 에 넣는다 (맨 위 CFBundleIconName 은 없을 수 있음)
+          plutil -p "$APP/Info.plist" | grep -i -A4 "icon" || true
+          ICON=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName" "$APP/Info.plist" 2>/dev/null \
+                 || /usr/libexec/PlistBuddy -c "Print :CFBundleIconName" "$APP/Info.plist" 2>/dev/null || true)
           echo "CFBundleIconName: ${ICON:-(없음)}"
           ls "$APP" | grep -E "AppIcon|Assets.car" || true
           if [ "$ICON" != "AppIcon" ]; then echo "::error::CFBundleIconName is not AppIcon"; exit 1; fi
@@ -169,7 +172,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/uitest.log" \
             | grep -E "Test Case|error:|XCTAssert|\*\* TEST|\*\* BUILD" || true
           echo "UI test app bundle:"; ls -la "$RUNNER_TEMP/dd-ui/Build/Products/Debug-iphonesimulator/ThreeCheers.app" | head -15 || true
-          echo "UI test app CFBundleIconName: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$RUNNER_TEMP/dd-ui/Build/Products/Debug-iphonesimulator/ThreeCheers.app/Info.plist" 2>/dev/null || echo '(없음)')"
+          echo "UI test app CFBundleIconName: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName' "$RUNNER_TEMP/dd-ui/Build/Products/Debug-iphonesimulator/ThreeCheers.app/Info.plist" 2>/dev/null || echo '(없음)')"
           echo "Swift files compiled for UI test app: $(grep -cE '^SwiftCompile .*ThreeCheers\.swiftpm/.*\.swift' "$RUNNER_TEMP/uitest.log" || true)"
           ls -la "$RUNNER_TEMP/shots/uitest" || true
           grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/uitest.log"
