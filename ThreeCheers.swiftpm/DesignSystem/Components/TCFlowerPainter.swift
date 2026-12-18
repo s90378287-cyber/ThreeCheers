@@ -462,8 +462,19 @@ enum TCFlowerPainter {
             // 하늘색 꽃 뭉치 (구름 모양) + 라일락 작은 꽃 몇 송이 + 얼굴
             let cloud = scallopPath(center: center, radius: r * 0.9 * (0.9 + 0.1 * openness), bumps: 11, depth: 0.13, rotation: twist / 30)
             ink(context, cloud, fill: p.petal, line: p.line, width: lw)
-            // 작은 꽃 무늬는 큰 그림(꽃다발·확대)에서만 (40pt 칸에서는 얼굴만 또렷하게)
+            // 작은 꽃 무늬: 큰 그림(꽃다발·확대)은 선 있는 꽃, 40pt 칸은 선 없는 라일락 점꽃 (얼굴이 또렷하게)
             let spots: [(Double, CGFloat)] = [(-130, 0.64), (-50, 0.64), (200, 0.6), (-10, 0.62), (160, 0.66)]
+            if r < 18 {
+                for spot in spots.prefix(4) {
+                    let angle = spot.0 * .pi / 180
+                    let at = CGPoint(x: center.x + r * spot.1 * CGFloat(cos(angle)), y: center.y + r * spot.1 * CGFloat(sin(angle)))
+                    for k in 0..<4 {
+                        let a = Double(k) * .pi / 2 + .pi / 4
+                        context.fill(circle(CGPoint(x: at.x + r * 0.075 * CGFloat(cos(a)), y: at.y + r * 0.075 * CGFloat(sin(a))), r * 0.07),
+                                     with: .color(p.petalAlt))
+                    }
+                }
+            }
             for (index, spot) in spots.enumerated() where r >= 18 {
                 let angle = spot.0 * .pi / 180
                 let at = CGPoint(x: center.x + r * spot.1 * CGFloat(cos(angle)), y: center.y + r * spot.1 * CGFloat(sin(angle)))
