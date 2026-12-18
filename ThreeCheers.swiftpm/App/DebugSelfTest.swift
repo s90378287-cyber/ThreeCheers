@@ -621,6 +621,22 @@ enum DebugSelfTest {
             return "garden: leaf/soil ignore theme"
         }
 
+        // 10) 굵은 선 카툰 스타일 (아이콘 V1): 모든 꽃·테마가 같은 먹갈색 외곽선, 24종 얼굴이 모두 다르고, 40pt 칸에서도 선이 굵다
+        let outline = TCFlowerPalette.garden(theme: .lilac).outline
+        for theme in AppTheme.allCases {
+            if TCFlowerPalette.garden(theme: theme).outline != outline { return "garden: outline changes with theme \(theme)" }
+            for flower in GardenFlower.allCases where TCFlowerPalette.paint(for: flower, theme: theme).line != outline {
+                return "garden: \(flower) outline differs"
+            }
+        }
+        let faces = Set(GardenFlower.allCases.map { TCFlowerPainter.face(for: $0) })
+        if faces.count != GardenFlower.allCases.count { return "garden: faces repeat (\(faces.count))" }
+        if Set(faces.map(\.eyes)).count < 5 || Set(faces.map(\.mouth)).count < 5 { return "garden: face variety" }
+        let widths = [6.5, 10, 12.5, 14, 30, 50].map { TCFlowerPainter.lineWidth(radius: $0) }
+        if widths[2] < 0.9 || zip(widths, widths.dropFirst()).contains(where: { $0 > $1 }) || widths[5] > 50 * 0.06 {
+            return "garden: line widths \(widths)"
+        }
+
         print("SELFTEST garden ok")
         return nil
     }
