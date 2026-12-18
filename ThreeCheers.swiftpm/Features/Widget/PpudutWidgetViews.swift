@@ -192,8 +192,9 @@ struct PpudutQuickWidgetView<ChipButton: View>: View {
                         Text("/\(DailyCheerGoal.target)")
                             .font(TCFont.caption)
                             .foregroundStyle(TCColor.inkSecondary)
-                        if let extra = DailyCheerGoal.extraText(snapshot.todayCount) {
-                            Text("· \(extra)")
+                        // 앞에 이미 '오늘'이 있어 개수만 덧붙인다
+                        if DailyCheerGoal.extraText(snapshot.todayCount) != nil {
+                            Text("· \(snapshot.todayCount)개")
                                 .font(TCFont.micro)
                                 .foregroundStyle(TCColor.inkSecondary)
                         }
