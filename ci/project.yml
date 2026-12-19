@@ -17,6 +17,8 @@ settings:
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
+    # TestFlight 업로드(.github/workflows/testflight.yml) 자동 서명용 팀
+    DEVELOPMENT_TEAM: 93KA7V67F7
 
 targets:
   ThreeCheers:
@@ -41,6 +43,8 @@ targets:
         CFBundleDevelopmentRegion: ko
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # App Store Connect 업로드 때 수출 규정(암호화) 질문을 건너뛴다 (표준 암호화만 씀)
+        ITSAppUsesNonExemptEncryption: false
         # 제목용 둥근 고딕(나눔스퀘어라운드). 코드에서도 TCFontLoader 로 한 번 더 등록한다.
         UIAppFonts:
           - NanumSquareRoundEB.ttf
@@ -144,6 +148,14 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
 
 schemes:
+  # TestFlight 아카이브 전용: 앱(ThreeCheers)과 함께 들어가는 위젯(PpudutWidget)만 빌드한다 (UI 테스트 타깃 없음)
+  ThreeCheers:
+    build:
+      targets:
+        ThreeCheers: all
+    archive:
+      config: Release
+
   ThreeCheersCI:
     build:
       targets:
