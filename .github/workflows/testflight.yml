@@ -61,8 +61,26 @@ jobs:
 
       - name: Generate Xcode project (XcodeGen)
         working-directory: ci
+        env:
+          XCODEGEN_VERSION: "2.49.1"
         run: |
-          command -v xcodegen > /dev/null || brew install xcodegen > /dev/null
+          # Homebrew 는 Intel 러너(Tier 3)용 미리 빌드된 파일을 더 이상 만들지 않아 xcodegen 을 소스에서 빌드한다.
+          # 그래서 20분 넘게 걸리거나 실패한다 (2026-12-19 ios-build 실행 50441463496 · 50477049889).
+          # XcodeGen 공식 릴리스의 미리 빌드된 파일을 먼저 쓰고, 안 되면 Homebrew 로 설치한다.
+          if ! command -v xcodegen > /dev/null; then
+            DIR="$RUNNER_TEMP/xcodegen-release"
+            mkdir -p "$DIR"
+            if curl -fsSL --retry 3 -o "$DIR/xcodegen.zip" \
+                 "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip" \
+               && unzip -q -o "$DIR/xcodegen.zip" -d "$DIR" \
+               && "$DIR/xcodegen/bin/xcodegen" --version; then
+              export PATH="$DIR/xcodegen/bin:$PATH"
+            else
+              echo "::warning::XcodeGen 릴리스 파일을 쓰지 못해 Homebrew 로 설치해요 (오래 걸릴 수 있어요)"
+              brew install xcodegen > /dev/null
+            fi
+          fi
+          echo "xcodegen: $(command -v xcodegen)"
           xcodegen generate --spec project.yml
           xcodebuild -list -project ThreeCheersCI.xcodeproj
           # 대상(Targets)에도 ThreeCheers 가 있으므로 스킴 목록만 따로 확인한다
