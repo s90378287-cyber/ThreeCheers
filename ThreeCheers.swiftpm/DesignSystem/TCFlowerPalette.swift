@@ -10,6 +10,9 @@ import SwiftUI
 enum TCFlowerPalette {
     /// 굵은 외곽선·눈·입선 색 (짙은 먹갈색)
     static let outlineHex: UInt32 = 0x3A2C25
+    /// 꽃다발 크라프트지 (밝은 겉면 · 안쪽/그림자). 테마를 섞지 않는다.
+    static let kraftHex: UInt32 = 0xE3C29B
+    static let kraftShadeHex: UInt32 = 0xCEAA80
 
     /// 지금 고른 테마로 칠한 꽃 색
     static func paint(for flower: GardenFlower, theme: AppTheme = ThemeManager.shared.selected) -> TCFlowerPaint {
@@ -46,10 +49,11 @@ enum TCFlowerPalette {
             sparkle: TCRGB(hex: 0xFFD23F).mixed(with: tint, by: 0.06).color,
             ground: paper.mixed(with: tint, by: 0.1).color,
             paper: paper.color,
-            wrap: TCRGB(hex: 0xFFFFFF).mixed(with: tint, by: 0.22).color,
-            wrapShade: TCRGB(hex: 0xFFFFFF).mixed(with: tint, by: 0.42).color,
-            ribbon: tint.mixed(with: TCRGB(hex: 0xF7949F), by: 0.35).color,
-            ribbonLight: tint.mixed(with: TCRGB(hex: 0xFFFFFF), by: 0.4).color,
+            // 꽃다발 포장지는 테마와 상관없이 크라프트지 색 고정, 리본만 테마 파스텔 색을 따른다
+            wrap: TCRGB(hex: kraftHex).color,
+            wrapShade: TCRGB(hex: kraftShadeHex).color,
+            ribbon: tint.mixed(with: TCRGB(hex: 0xFFFFFF), by: 0.18).color,
+            ribbonLight: tint.mixed(with: TCRGB(hex: 0xFFFFFF), by: 0.55).color,
             sage: TCRGB(hex: 0x9CCBB3).mixed(with: tint, by: 0.1).color,
             sageLight: TCRGB(hex: 0xCFE8DA).mixed(with: tint, by: 0.1).color,
             wrapInner: TCRGB(hex: 0x6E6A7C).mixed(with: tint, by: 0.45).color,
@@ -182,9 +186,10 @@ struct TCGardenPaint {
     let ground: Color
     /// 종이빛 바탕 #FCFBFE (테마별)
     let paper: Color
-    /// 꽃다발 포장지
+    /// 꽃다발 크라프트지 겉면 · 안쪽 면 (테마와 상관없이 고정)
     let wrap: Color
     let wrapShade: Color
+    /// 꽃다발 리본 (테마 파스텔)
     let ribbon: Color
     let ribbonLight: Color
     /// 유칼립투스처럼 푸른 회녹색 잎 (꽃다발 풀)
