@@ -132,7 +132,7 @@ private struct FlowerStagesSheet: View {
     }
 }
 
-/// 꽃머리 확대 (수채화 질감 확인용)
+/// 꽃머리 확대 (굵은 선·얼굴 확인용)
 private struct FlowerHeadsSheet: View {
     var body: some View {
         let flowers = GardenFlower.allCases

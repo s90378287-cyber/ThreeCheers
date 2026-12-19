@@ -13,7 +13,8 @@
 - 자동 사용 테스트: `ci/project.yml`(XcodeGen, CI 전용)이 같은 앱 소스 + `ci/UITests` 로 Xcode 프로젝트를 만들어 UI 테스트를 돌린다. **`ThreeCheers.swiftpm` 에 새 최상위 폴더를 만들면 `ci/project.yml` sources 에도 추가한다.** UI 테스트가 찾는 accessibilityIdentifier 를 지우거나 바꾸지 않는다.
 - CI 러너는 `macos-26-intel`(작업 150분). 느려서 UI 테스트는 짧은 대기 대신 최소 15초 폴링 도우미(`waitForLabelContaining`·`waitForText`)를 쓰고, 실패한 테스트는 1번 다시 돌린다. 실패하면 screenshots 브랜치 `uitest/failures.txt`·`results.txt`·`*-zz-fail-<테스트>.png` 를 먼저 본다. 문서만 바꾼 push 는 커밋 메시지에 `[skip ci]` 를 넣어 돌고 있는 CI 를 끊지 않는다. 코드가 바뀐 커밋 메시지에는 이 글자를 (설명으로라도) 쓰지 않는다 — 메시지 어디에 있어도 CI 가 건너뛰어진다.
 - 화면 확인: 같은 워크플로가 iPhone 시뮬레이터에서 6개 화면을 캡처해 `screenshots` 브랜치에 올린다. 화면을 바꾸면 push 후 이 브랜치의 이미지를 직접 확인한다 (`git fetch origin screenshots`).
-- 꽃 그림(정원·꽃다발·위젯·카드)은 `DesignSystem/Components/TCFlowerPainter.swift`(Canvas 벡터), 색은 `DesignSystem/TCFlowerPalette.swift` 만 쓴다. 이모지·외부 이미지 금지.
+- 꽃 그림(정원·꽃다발·위젯·카드)은 `DesignSystem/Components/TCFlowerPainter.swift`(Canvas 벡터), 색은 `DesignSystem/TCFlowerPalette.swift` 만 쓴다. 이모지·외부 이미지 금지. 스타일은 앱 아이콘 V1(`docs/뿌듯-AppIcon-1024.png`)과 같은 굵은 선 카툰 캐릭터: 먹갈색 외곽선(`TCFlowerPalette.outlineHex`)·플랫 채움·하이라이트 1개·꽃마다 다른 얼굴(`TCFlowerPainter.face(for:)`). 선 두께는 `lineWidth(radius:)` 로 한 그림 안에서 통일한다.
+- 앱 아이콘: `Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` (Package.swift `.asset("AppIcon")`, ci/project.yml `ASSETCATALOG_COMPILER_APPICON_NAME`). CI 가 `CFBundleIconName = AppIcon` 을 확인한다.
 - 위젯 확장이 함께 컴파일하는 앱 파일은 `ci/project.yml` 의 PpudutWidget sources 에 하나씩 적혀 있다. 그 파일에 앱 전용 타입(PraiseStore 등)을 쓰지 않는다.
 - 그 달의 꽃은 `Models/MonthFlowerSeedStore.swift`(UserDefaults 에 "yyyy-MM" → 꽃 영구 저장)에서 정한다. 이미 저장된 달의 꽃을 바꾸지 않는다. 꽃은 24종(`GardenFlower`), 새 꽃 그림은 `TCFlowerPainterMore.swift`.
 - 빠른 뿌듯 칩 목록(기본 8개 + 사용자 칩)은 `Models/QuickChipStore.swift`(App Group UserDefaults)에서만 읽고 바꾼다. 기본 칩 id(water 등)는 바꾸지 않는다.
