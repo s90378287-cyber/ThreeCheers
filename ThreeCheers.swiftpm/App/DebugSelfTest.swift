@@ -637,6 +637,18 @@ enum DebugSelfTest {
             return "garden: line widths \(widths)"
         }
 
+        // 11) 꽃다발 포장지는 테마와 상관없이 크라프트지 색 고정, 리본만 테마 색 (라일락·연핑크·연두가 서로 다르다)
+        let kraft = TCFlowerPalette.garden(theme: .lilac)
+        for theme in AppTheme.allCases {
+            let garden = TCFlowerPalette.garden(theme: theme)
+            if garden.wrap != TCRGB(hex: TCFlowerPalette.kraftHex).color || garden.wrapShade != TCRGB(hex: TCFlowerPalette.kraftShadeHex).color
+                || garden.wrap != kraft.wrap || garden.wrapShade != kraft.wrapShade {
+                return "garden: bouquet wrap changes with theme \(theme)"
+            }
+        }
+        let ribbons = [AppTheme.lilac, .pink, .mint].map { "\(TCFlowerPalette.garden(theme: $0).ribbon)" }
+        if Set(ribbons).count != 3 { return "garden: ribbon ignores theme" }
+
         print("SELFTEST garden ok")
         return nil
     }
