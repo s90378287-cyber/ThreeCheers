@@ -1,0 +1,219 @@
+# TestFlight 업로드 (수동 실행 전용).
+#
+# Actions → "TestFlight upload" → Run workflow 로만 실행한다. PR · push 로는 실행되지 않는다.
+# ci/project.yml(XcodeGen)로 Xcode 프로젝트를 만들고, ThreeCheers 스킴(앱 + 위젯 PpudutWidget, UI 테스트 없음)을
+# Release 로 아카이브한 뒤 App Store Connect 에 바로 업로드한다. (같은 방식이 daycut 에서 0.1.0 (2)~(4) 로 성공)
+#
+# 서명: 아카이브는 서명 없이(CODE_SIGNING_ALLOWED=NO) 만든다 → 등록 기기가 필요한 Development 프로파일을 요구하지 않는다.
+#   서명은 내보내기(exportArchive)에서 App Store Connect API 키로 Apple Distribution 자동 서명(-allowProvisioningUpdates) 후 업로드한다.
+#   대체 수동 서명(임시 배포 인증서)은 아직 넣지 않았다. 자동 서명이 실패하면 그 로그를 보고 추가한다.
+#   Secrets: ASC_KEY_ID · ASC_ISSUER_ID · ASC_KEY_P8(.p8 파일 전체 텍스트, Admin 권한)
+# 빌드 번호(CFBundleVersion) = 이 워크플로의 실행 번호(github.run_number) → 실행할 때마다 1씩 오른다. 앱 · 위젯이 같은 번호.
+
+name: TestFlight upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      marketing_version:
+        description: "버전 (CFBundleShortVersionString, 예: 0.1.0)"
+        required: false
+        default: "0.1.0"
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+
+    env:
+      TEAM_ID: 93KA7V67F7
+      APP_BUNDLE_ID: com.threecheers.app
+      WIDGET_BUNDLE_ID: com.threecheers.app.widget
+      MARKETING_VERSION_INPUT: ${{ inputs.marketing_version || '0.1.0' }}
+      BUILD_NUMBER: ${{ github.run_number }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Xcode version and paths
+        run: |
+          xcodebuild -version
+          {
+            echo "ARCHIVE_PATH=$RUNNER_TEMP/ThreeCheers.xcarchive"
+            echo "EXPORT_PATH=$RUNNER_TEMP/export"
+            echo "KEY_PATH=$RUNNER_TEMP/AuthKey.p8"
+          } >> "$GITHUB_ENV"
+
+      - name: Check version input
+        run: |
+          if ! [[ "$MARKETING_VERSION_INPUT" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+            echo "::error::marketing_version 은 1.2.3 같은 숫자 형식이어야 해요: $MARKETING_VERSION_INPUT"
+            exit 1
+          fi
+          echo "Version $MARKETING_VERSION_INPUT (build $BUILD_NUMBER)"
+
+      - name: Generate Xcode project (XcodeGen)
+        working-directory: ci
+        run: |
+          command -v xcodegen > /dev/null || brew install xcodegen > /dev/null
+          xcodegen generate --spec project.yml
+          xcodebuild -list -project ThreeCheersCI.xcodeproj
+          # 대상(Targets)에도 ThreeCheers 가 있으므로 스킴 목록만 따로 확인한다
+          xcodebuild -list -json -project ThreeCheersCI.xcodeproj > "$RUNNER_TEMP/schemes.json"
+          if ! python3 -c 'import json,sys; sys.exit(0 if "ThreeCheers" in json.load(open(sys.argv[1]))["project"]["schemes"] else 1)' "$RUNNER_TEMP/schemes.json"; then
+            echo "::error::ThreeCheers 스킴이 없어요 (ci/project.yml schemes 확인)"
+            exit 1
+          fi
+
+      - name: Write App Store Connect API key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set +x
+          if [ -z "$ASC_KEY_P8" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ]; then
+            echo "::error::Secrets ASC_KEY_P8 · ASC_KEY_ID · ASC_ISSUER_ID 중 비어 있는 값이 있어요"
+            exit 1
+          fi
+          umask 077
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          if ! grep -q "BEGIN PRIVATE KEY" "$KEY_PATH"; then
+            echo "::error::ASC_KEY_P8 이 .p8 파일 내용(-----BEGIN PRIVATE KEY-----)이 아니에요"
+            exit 1
+          fi
+          echo "API key written"
+
+      - name: Archive (Release, unsigned)
+        run: |
+          set -o pipefail
+          # 서명 없이 아카이브만 만든다. 서명(Apple Distribution)은 아래 내보내기 단계에서 한다.
+          # CODE_SIGNING_ALLOWED=NO 를 빼면 Development 프로파일(등록 기기 필요)을 찾다가 실패한다 (daycut 첫 실패 원인).
+          xcodebuild archive \
+            -project ci/ThreeCheersCI.xcodeproj \
+            -scheme ThreeCheers \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$ARCHIVE_PATH" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            MARKETING_VERSION="$MARKETING_VERSION_INPUT" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            2>&1 | tee "$RUNNER_TEMP/archive.log" | grep -E "error:|\*\* ARCHIVE" || true
+          if ! grep -q "\*\* ARCHIVE SUCCEEDED \*\*" "$RUNNER_TEMP/archive.log"; then
+            echo "--- archive log (last 80 lines)"; tail -80 "$RUNNER_TEMP/archive.log"
+            exit 1
+          fi
+
+      - name: Check archive (version · app icon · widget)
+        run: |
+          APP="$ARCHIVE_PATH/Products/Applications/ThreeCheers.app"
+          if [ ! -d "$APP" ]; then echo "::error::No ThreeCheers.app in the archive"; ls -R "$ARCHIVE_PATH/Products" | head -20; exit 1; fi
+          PLIST="$APP/Info.plist"
+          read_key() { /usr/libexec/PlistBuddy -c "Print :$1" "$2" 2>/dev/null || echo "(none)"; }
+          BUNDLE_ID=$(read_key CFBundleIdentifier "$PLIST")
+          SHORT_VERSION=$(read_key CFBundleShortVersionString "$PLIST")
+          VERSION=$(read_key CFBundleVersion "$PLIST")
+          ENCRYPTION=$(read_key ITSAppUsesNonExemptEncryption "$PLIST")
+          ICON_NAME=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName" "$PLIST" 2>/dev/null \
+            || /usr/libexec/PlistBuddy -c "Print :CFBundleIconName" "$PLIST" 2>/dev/null || true)
+          echo "CFBundleIdentifier: $BUNDLE_ID"
+          echo "CFBundleShortVersionString: $SHORT_VERSION"
+          echo "CFBundleVersion: $VERSION"
+          echo "ITSAppUsesNonExemptEncryption: $ENCRYPTION"
+          echo "CFBundleIconName: ${ICON_NAME:-(none)}"
+          ls -la "$APP"/Assets.car "$APP"/AppIcon*.png 2>/dev/null || true
+          FAIL=0
+          [ "$BUNDLE_ID" = "$APP_BUNDLE_ID" ] || { echo "::error::앱 번들 ID 가 $APP_BUNDLE_ID 가 아니에요"; FAIL=1; }
+          [ "$SHORT_VERSION" = "$MARKETING_VERSION_INPUT" ] || { echo "::error::버전이 입력한 $MARKETING_VERSION_INPUT 과 달라요"; FAIL=1; }
+          [ "$VERSION" = "$BUILD_NUMBER" ] || { echo "::error::빌드 번호가 실행 번호와 달라요"; FAIL=1; }
+          [ "$ENCRYPTION" = "false" ] || { echo "::error::ITSAppUsesNonExemptEncryption 이 false 가 아니에요"; FAIL=1; }
+          [ -f "$APP/Assets.car" ] || { echo "::error::Assets.car 가 없어요"; FAIL=1; }
+          [ -f "$APP/AppIcon60x60@2x.png" ] || { echo "::error::AppIcon60x60@2x.png 가 없어요"; FAIL=1; }
+          [ "$ICON_NAME" = "AppIcon" ] || { echo "::error::CFBundleIconName 이 AppIcon 이 아니에요"; FAIL=1; }
+
+          # 위젯 확장: 앱 안 PlugIns 에 들어가고, 번들 ID · 빌드 번호가 맞아야 한다
+          WIDGET="$APP/PlugIns/PpudutWidget.appex"
+          if [ -d "$WIDGET" ]; then
+            WIDGET_ID=$(read_key CFBundleIdentifier "$WIDGET/Info.plist")
+            WIDGET_VERSION=$(read_key CFBundleVersion "$WIDGET/Info.plist")
+            echo "Widget CFBundleIdentifier: $WIDGET_ID"
+            echo "Widget CFBundleShortVersionString: $(read_key CFBundleShortVersionString "$WIDGET/Info.plist")"
+            echo "Widget CFBundleVersion: $WIDGET_VERSION"
+            [ "$WIDGET_ID" = "$WIDGET_BUNDLE_ID" ] || { echo "::error::위젯 번들 ID 가 $WIDGET_BUNDLE_ID 가 아니에요"; FAIL=1; }
+            [ "$WIDGET_VERSION" = "$BUILD_NUMBER" ] || { echo "::error::위젯 빌드 번호가 실행 번호와 달라요"; FAIL=1; }
+          else
+            echo "::error::PlugIns/PpudutWidget.appex 가 없어요"; ls -la "$APP/PlugIns" 2>/dev/null || true; FAIL=1
+          fi
+
+          # 참고용 (실패 조건 아님): 서명 없는 아카이브에 App Group entitlements 가 남았는지
+          find "$ARCHIVE_PATH" -name "*.xcent" -print 2>/dev/null || true
+          find "$RUNNER_TEMP" -path "*ThreeCheers*" -name "archived-expanded-entitlements.xcent" -print 2>/dev/null | head -5 || true
+          # 서명 검사는 하지 않는다: 이 아카이브는 일부러 서명 없이 만들었고, 서명은 내보내기 단계에서 한다.
+          exit $FAIL
+
+      - name: Export and upload (automatic Apple Distribution signing)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set +x
+          LOG="$RUNNER_TEMP/export.log"
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE_PATH" \
+            -exportPath "$EXPORT_PATH" \
+            -exportOptionsPlist ci/ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > "$LOG" 2>&1 || true
+          # 키 ID · 발급자 ID 를 가리고 보여 준다
+          sed -e "s/$ASC_KEY_ID/[ASC_KEY_ID]/g" -e "s/$ASC_ISSUER_ID/[ASC_ISSUER_ID]/g" "$LOG" | tail -40
+          if grep -q "\*\* EXPORT SUCCEEDED \*\*" "$LOG"; then
+            echo "Uploaded 뿌듯 $MARKETING_VERSION_INPUT ($BUILD_NUMBER) with automatic signing."
+            echo "App Store Connect 처리(TestFlight)에는 보통 몇 분~30분 걸려요."
+            exit 0
+          fi
+          if grep -qE "ITMS-[0-9]+|Upload succeeded|Uploaded package|Validation failed|Error uploading|bundle version must be higher|has already been (used|uploaded)" "$LOG"; then
+            echo "::error::서명은 됐지만 App Store Connect 업로드에서 실패했어요 (위 로그 확인)"
+          else
+            echo "::error::자동 서명으로 내보내지 못했어요 (위 로그 확인). App Group · 위젯 App ID 관련 문구면 developer.apple.com 에서 처리해야 해요"
+          fi
+          exit 1
+
+      - name: Remove API key
+        if: always()
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set +x
+          rm -f "$RUNNER_TEMP/AuthKey.p8"
+          # 로그 파일(아티팩트)에 키 ID · 발급자 ID 가 남지 않게 지운다
+          for f in "$RUNNER_TEMP/archive.log" "$RUNNER_TEMP/export.log"; do
+            [ -f "$f" ] || continue
+            if [ -n "$ASC_KEY_ID" ]; then sed -i '' -e "s/$ASC_KEY_ID/[ASC_KEY_ID]/g" "$f"; fi
+            if [ -n "$ASC_ISSUER_ID" ]; then sed -i '' -e "s/$ASC_ISSUER_ID/[ASC_ISSUER_ID]/g" "$f"; fi
+          done
+          echo "API key removed"
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testflight-logs
+          path: |
+            ${{ runner.temp }}/archive.log
+            ${{ runner.temp }}/export.log
+          if-no-files-found: ignore
