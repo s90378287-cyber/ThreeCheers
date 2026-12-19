@@ -72,6 +72,8 @@ targets:
       base:
         PRODUCT_NAME: ThreeCheers
         PRODUCT_BUNDLE_IDENTIFIER: com.threecheers.app
+        # 앱 아이콘 V1 (Resources/Assets.xcassets/AppIcon.appiconset, Package.swift 의 .asset("AppIcon") 과 같은 그림)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
 
