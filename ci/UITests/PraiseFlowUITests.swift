@@ -963,14 +963,33 @@ final class PraiseFlowUITests: XCTestCase {
         }
         // 휠이 보여 주는 값("9시", "30분")과 돌릴 때 쓰는 값("8", "00")은 모양이 달라서 숫자만 넘긴다.
         // (2026-12-17 실행 50000919755: '8시'는 1…12 중 하나가 아니라서 실패)
-        wheels.element(boundBy: numeric[0]).adjust(toPickerWheelValue: period == nil ? "08" : "8")
-        wheels.element(boundBy: numeric[1]).adjust(toPickerWheelValue: "00")
+        let hour = adjustWheel(wheels.element(boundBy: numeric[0]), to: period == nil ? "08" : "8")
+        let minute = adjustWheel(wheels.element(boundBy: numeric[1]), to: "00")
         let after = (0..<wheels.count).map { wheels.element(boundBy: $0).value as? String ?? "" }
 
         // 휠 밖(화면 위쪽)을 눌러 닫는다
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
         _ = waitForDisappearance(of: wheels.firstMatch, timeout: 3)
-        return after.joined().contains("8") ? nil : "휠 값이 8시가 아니에요: \(values) → \(after)"
+        // 휠 값 모양을 읽지 못하면(숫자가 아니면) 예약 상태 줄로 확인하도록 넘긴다
+        let wrongHour = Int(hour.filter(\.isNumber)).map { $0 != 8 } ?? !after.joined().contains("8")
+        let wrongMinute = Int(minute.filter(\.isNumber)).map { $0 != 0 } ?? false
+        return wrongHour || wrongMinute ? "휠 값이 8:00 이 아니에요: \(values) → \(after)" : nil
+    }
+
+    /// 휠을 목표 값으로 돌린 뒤 실제로 멈춘 값을 읽는다. 느린 러너에서는 휠이 한 칸 지나쳐 멈출 때가 있어
+    /// (2026-12-19 실행 50411523113 2번째 시도: 분 휠이 '01'에 멈춰 오전 8:01 로 예약됨) 다를 때만 최대 3번 다시 돌린다.
+    @discardableResult
+    private func adjustWheel(_ wheel: XCUIElement, to target: String) -> String {
+        let wanted = Int(target)
+        var value = ""
+        for _ in 0..<3 {
+            wheel.adjust(toPickerWheelValue: target)
+            usleep(500_000)
+            value = wheel.value as? String ?? ""
+            guard let stopped = Int(value.filter(\.isNumber)), stopped != wanted else { break }
+            print("[UI test] 휠이 \(target) 이 아니라 '\(value)' 에 멈췄어요. 다시 돌려요")
+        }
+        return value
     }
 
     /// 화면 아래(떠 있는 탭 막대 뒤)에 있으면 천천히 올려 화면 위쪽 70% 안으로 가져온다.

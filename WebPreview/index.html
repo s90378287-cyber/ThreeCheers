@@ -156,7 +156,7 @@ const head=(eb,t)=>`<div><div class="eyebrow">${eb}</div><h2 class="display">${t
 const views={
  home(){const today=on(new Date());return `<div class="stack">
   <div><div class="row"><span class="eyebrow">TODAY</span><span class="sp"></span><span class="date">${fmtDay(new Date())}</span></div>
-  <h2 class="display">오늘의 뿌듯</h2><div class="subtle">작은 일도 좋아요, 오늘 나를 뿌듯하게 한 순간을 남겨 보세요.</div></div>
+  <h2 class="display">오늘의 뿌듯</h2><div class="subtle">작은 일도 좋아요,<br>오늘 나를 뿌듯하게 한 순간을 남겨 보세요.</div></div>
   <div class="card lav row"><div><div class="subtle" style="font-size:15px">오늘의 뿌듯</div><div class="row" style="align-items:baseline;gap:4px"><span class="num">${today.length}</span><b>개</b></div>
   <div class="cap subtle">${today.length?"오늘도 나를 잘 돌보고 있어요.":"아직 기록이 없어요. 작은 일도 좋아요."}</div></div><span class="sp"></span><span style="font-size:34px;color:var(--lav)">✦</span></div>
   ${actions}
