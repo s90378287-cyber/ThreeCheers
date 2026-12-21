@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 텍스트 기록 / 음성 기록 버튼 묶음.
-/// 홈과 기록하기 탭에서 함께 사용한다.
+/// 홈에서 사용한다.
 struct RecordActionSection: View {
     let onTextRecord: () -> Void
     let onVoiceRecord: () -> Void

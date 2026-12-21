@@ -3,7 +3,8 @@ import SwiftUI
 /// 홈 화면: 오늘의 뿌듯 요약과 기록 시작 버튼, 오늘 작성한 목록.
 struct HomeView: View {
     @Environment(PraiseStore.self) private var store
-    @State private var isComposing = false
+    /// 글 작성 시트. 캡처용 `-openComposer YES` 이면 처음부터 열고, 위젯 '바로 쓰기'(ppudut://write)도 이 시트를 연다.
+    @State private var isComposing = LaunchOptions.opensComposer
     @State private var isRecordingVoice = false
     /// 마지막으로 3칸 축하를 보여 준 날 ("yyyy-MM-dd"). 하루 한 번만 튀어 오르고 햅틱을 울린다.
     @AppStorage(DailyCheerGoal.celebratedDayKey) private var lastCelebratedDay = ""
@@ -58,6 +59,9 @@ struct HomeView: View {
                         onVoiceRecord: { isRecordingVoice = true }
                     )
 
+                    // 뿌듯함이 잘 안 떠오를 때 떠올려 볼 질문
+                    PraisePromptHintCard()
+
                     if !store.isPersistent {
                         TCNoticeBanner(
                             systemImage: "info.circle",
@@ -78,6 +82,12 @@ struct HomeView: View {
                 updateCelebration(count: count)
             }
             .sensoryFeedback(.success, trigger: celebrationTrigger)
+            // 위젯 '바로 쓰기'로 열면 홈에서 글 작성 시트를 바로 띄운다 (앱이 꺼져 있었어도 남은 부탁을 처리)
+            .onChange(of: AppRouter.shared.composerRequests, initial: true) { _, _ in
+                if AppRouter.shared.takeComposerRequest() && !isRecordingVoice {
+                    isComposing = true
+                }
+            }
             .sheet(isPresented: $isRecordingVoice) {
                 VoiceRecordSheet()
                     .environment(store)

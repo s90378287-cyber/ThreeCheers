@@ -796,7 +796,9 @@ enum DebugSelfTest {
             ("deep link home", AppTab(deepLink: URL(string: "ppudut://home")!) == .home),
             ("deep link summary", AppTab(deepLink: URL(string: "ppudut://summary")!) == .summary),
             ("deep link other", AppTab(deepLink: URL(string: "https://summary")!) == nil),
-            ("deep link write", AppTab(deepLink: URL(string: "ppudut://write")!) == .compose),
+            ("deep link write", AppTab(deepLink: URL(string: "ppudut://write")!) == .home
+                && AppTab.opensComposer(URL(string: "ppudut://write")!) && !AppTab.opensComposer(URL(string: "ppudut://home")!)),
+            ("four tabs", AppTab.allCases == [.home, .calendar, .summary, .settings]),
             ("deep link garden", AppTab(deepLink: URL(string: "ppudut://garden")!) == .summary
                 && AppTab.opensGarden(URL(string: "ppudut://garden")!) && !AppTab.opensGarden(URL(string: "ppudut://summary")!)),
             ("today texts \(snapshot.todayTexts)", snapshot.todayTexts == ["점검 오늘 b", "점검 오늘 a"]),
@@ -900,7 +902,7 @@ enum DebugSelfTest {
             ("theme count", WidgetThemeChoice.allCases.count == AppTheme.allCases.count + 1
                 && AppTheme.allCases.allSatisfy { WidgetThemeChoice(rawValue: $0.rawValue) != nil }),
             ("tap urls", WidgetTapTarget.allCases.map(\.url.absoluteString) == ["ppudut://write", "ppudut://home", "ppudut://garden"]),
-            ("tap tabs", WidgetTapTarget.allCases.compactMap { AppTab(deepLink: $0.url) } == [.compose, .home, .summary]),
+            ("tap tabs", WidgetTapTarget.allCases.compactMap { AppTab(deepLink: $0.url) } == [.home, .home, .summary]),
             ("chip defaults \(defaults)", defaults == ["water", "task", "walk"]),
             ("chip fallback \(fallback)", fallback == ["learn", "water", "kind"]),
             ("eight chips", QuickPraiseChip.builtIns.count == 8),

@@ -33,7 +33,7 @@ final class QuickChipStore {
 
     // MARK: - 읽기
 
-    /// 홈·기록하기·위젯에 보이는 칩
+    /// 홈·위젯에 보이는 칩
     var visibleChips: [QuickPraiseChip] { chips.filter { !$0.isHidden } }
     /// 숨긴 칩
     var hiddenChips: [QuickPraiseChip] { chips.filter(\.isHidden) }

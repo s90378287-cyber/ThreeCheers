@@ -120,7 +120,7 @@ struct PpudutTodayLinesView: View {
     }
 }
 
-/// [+ 쓰기] : 누르면 기록하기 (ppudut://write)
+/// [+ 쓰기] : 누르면 홈에서 글 작성 시트 (ppudut://write)
 struct PpudutWriteButton: View {
     let theme: AppTheme
 

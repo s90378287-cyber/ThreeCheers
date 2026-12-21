@@ -13,12 +13,13 @@
 - 자동 사용 테스트: `ci/project.yml`(XcodeGen, CI 전용)이 같은 앱 소스 + `ci/UITests` 로 Xcode 프로젝트를 만들어 UI 테스트를 돌린다. **`ThreeCheers.swiftpm` 에 새 최상위 폴더를 만들면 `ci/project.yml` sources 에도 추가한다.** UI 테스트가 찾는 accessibilityIdentifier 를 지우거나 바꾸지 않는다.
 - CI 러너는 `macos-26-intel`(작업 150분). 느려서 UI 테스트는 짧은 대기 대신 최소 15초 폴링 도우미(`waitForLabelContaining`·`waitForText`)를 쓰고, 실패한 테스트는 1번 다시 돌린다. 실패하면 screenshots 브랜치 `uitest/failures.txt`·`results.txt`·`*-zz-fail-<테스트>.png` 를 먼저 본다. 문서만 바꾼 push 는 커밋 메시지에 `[skip ci]` 를 넣어 돌고 있는 CI 를 끊지 않는다. 코드가 바뀐 커밋 메시지에는 이 글자를 (설명으로라도) 쓰지 않는다 — 메시지 어디에 있어도 CI 가 건너뛰어진다.
 - TestFlight 업로드는 `.github/workflows/testflight.yml` (수동 실행 전용 — Actions → TestFlight upload → Run workflow, 입력 `marketing_version`). `ci/project.yml` 의 `ThreeCheers` 스킴(앱 + 위젯)을 서명 없이(`CODE_SIGNING_ALLOWED=NO`) 아카이브하고, 내보내기에서 App Store Connect API 키(Secrets `ASC_KEY_ID`·`ASC_ISSUER_ID`·`ASC_KEY_P8`)로 자동 서명·업로드한다(`ci/ExportOptions.plist`). 빌드 번호 = 실행 번호. PR·push 트리거를 붙이지 않고, 시크릿 값을 로그에 찍지 않는다. `ThreeCheersCI` 스킴(UI 테스트)은 그대로 둔다.
-- 화면 확인: 같은 워크플로가 iPhone 시뮬레이터에서 6개 화면을 캡처해 `screenshots` 브랜치에 올린다. 화면을 바꾸면 push 후 이 브랜치의 이미지를 직접 확인한다 (`git fetch origin screenshots`).
+- 화면 확인: 같은 워크플로가 iPhone 시뮬레이터에서 5개 화면(홈·캘린더·칭찬 작성·결산·설정)을 캡처해 `screenshots` 브랜치에 올린다. 화면을 바꾸면 push 후 이 브랜치의 이미지를 직접 확인한다 (`git fetch origin screenshots`).
 - 꽃 그림(정원·꽃다발·위젯·카드)은 `DesignSystem/Components/TCFlowerPainter.swift`(Canvas 벡터), 색은 `DesignSystem/TCFlowerPalette.swift` 만 쓴다. 이모지·외부 이미지 금지. 스타일은 앱 아이콘 V1(`docs/뿌듯-AppIcon-1024.png`)과 같은 굵은 선 카툰 캐릭터: 먹갈색 외곽선(`TCFlowerPalette.outlineHex`)·플랫 채움·하이라이트 1개·꽃마다 다른 얼굴(`TCFlowerPainter.face(for:)`). 선 두께는 `lineWidth(radius:)` 로 한 그림 안에서 통일한다. 꽃다발(`TCBouquetView.swift`)은 꽃 아래(줄기 쪽)에서 낮게 감싼 크라프트지(`TCFlowerPalette.kraftHex`·`kraftShadeHex`, 테마와 상관없이 고정, 허리 X 교차 + 사다리꼴 치마 + 줄기 끝단)와 얇은 두 고리 리본(리본 색만 테마)으로 그린다 — 참고 `docs/뿌듯-꽃다발-포장지-참고.png`.
 - 앱 아이콘: `Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` (Package.swift `.asset("AppIcon")`, ci/project.yml `ASSETCATALOG_COMPILER_APPICON_NAME`). CI 가 `CFBundleIconName = AppIcon` 을 확인한다.
 - 위젯 확장이 함께 컴파일하는 앱 파일은 `ci/project.yml` 의 PpudutWidget sources 에 하나씩 적혀 있다. 그 파일에 앱 전용 타입(PraiseStore 등)을 쓰지 않는다.
 - 그 달의 꽃은 `Models/MonthFlowerSeedStore.swift`(UserDefaults 에 "yyyy-MM" → 꽃 영구 저장)에서 정한다. 이미 저장된 달의 꽃을 바꾸지 않는다. 꽃은 24종(`GardenFlower`), 새 꽃 그림은 `TCFlowerPainterMore.swift`.
 - 빠른 뿌듯 칩 목록(기본 8개 + 사용자 칩)은 `Models/QuickChipStore.swift`(App Group UserDefaults)에서만 읽고 바꾼다. 기본 칩 id(water 등)는 바꾸지 않는다.
+- 하단 탭은 4개(`App/AppTab.swift`: 홈 · 캘린더 · 결산 · 설정). 따로 있던 '기록하기' 탭은 홈과 겹쳐 없앴다 — 글·음성 기록은 홈의 `RecordActionSection`·3칸에서 열고, 작성 도움 카드 '뿌듯함이 잘 안 떠오를 땐'(`Features/Home/PraisePromptHintCard.swift`)은 홈의 기록 버튼 바로 아래에 있다. 위젯 '바로 쓰기'(`ppudut://write`)는 홈 탭으로 열고 `AppRouter.requestComposer()` → `HomeView` 가 글 작성 시트를 띄운다. 캡처용 `-openComposer YES` 도 홈에서 시트를 연다.
 - 앱 정체성: **하루 세 번, 나를 칭찬하는 앱.** 홈 맨 위 '오늘의 뿌듯 3칸'(`Features/Home/TodayCountCard.swift`, `home.todaySlots`) + 3칸을 채우면 축하 카드(`ThreeCheersCelebrationCard`, 하루 한 번 `@AppStorage("lastThreeCheersCelebratedDay")`). 칸 수·`N/3`·축하 문구·꽃 단계 범례는 `Models/DailyCheerGoal.swift` 에서만 정한다(위젯도 컴파일). 4개 이상 기록을 막지 않는다. `home.todayCount` 라벨은 "오늘의 뿌듯 N개"(오늘 전체 개수) 그대로 둔다 — UI 테스트가 숫자를 읽는다.
 - 위젯은 4종(오늘의 뿌듯·빠른 뿌듯·이달의 정원·잠금 화면). 위젯 확장은 SwiftData 를 열지 않고, App Group 의 요약 JSON·빠른 칩 받은 편지함만 쓴다.
 - DEBUG 꽃 그림 모음 `-renderFlowerGallery YES` 와 카드 그림은 UI 테스트가 `PPUDUT_EXPORT_DIR` 로 PNG 를 남겨 screenshots 브랜치 `uitest/g*.png`·`zz-*.png` 로 올라간다.
@@ -41,7 +42,7 @@ ThreeCheers.swiftpm/  Swift Playgrounds 앱 패키지 (iPad Playgrounds·Mac Xco
   Models/         PraiseEntry 등 순수 데이터 모델
   Data/           PraiseRepository 프로토콜, 구현체, PraiseStore(@Observable), PersistenceController
     SwiftData/    PraiseRecord(@Model), SwiftDataPraiseRepository — 기본 저장소
-  Features/       화면별 폴더 (Home, Calendar, Compose, Summary, Settings, Share(카드 저장·공유), Widget(위젯 화면·미리보기))
+  Features/       화면별 폴더 (Home, Calendar, Compose(글 작성·음성 기록 시트), Summary, Settings, Share(카드 저장·공유), Widget(위젯 화면·미리보기))
   Services/       음성 받아쓰기(Speech/SpeechTranscriber.swift), 기록 알림(Notifications), iCloud 동기화 프로토콜(추후)
 ThreeCheersWidget/  WidgetKit 확장 PpudutWidget 코드 (ci/project.yml 에서만 빌드. Playgrounds 불가 → 실기기는 Mac 필요)
 WebPreview/         브라우저용 디자인 미리보기 (실제 SwiftUI 아님)

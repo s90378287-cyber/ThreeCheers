@@ -319,9 +319,20 @@ final class PraiseFlowUITests: XCTestCase {
         scrollTo(element("widget.status"))
         shot("settings-widget-preview-lock")
 
-        // 위젯을 누르면 여는 주소: 이달의 정원 → 결산, 바로 쓰기 → 기록하기, 홈 → 홈
-        for (address, tab) in [("ppudut://garden", "결산"), ("ppudut://write", "기록하기"), ("ppudut://home", "홈")] {
+        // 위젯을 누르면 여는 주소: 이달의 정원 → 결산, 바로 쓰기 → 홈 + 글 작성 시트, 홈 → 홈
+        for (address, tab) in [("ppudut://garden", "결산"), ("ppudut://write", "홈"), ("ppudut://home", "홈")] {
             let note = openDeepLink(address, expectingTab: tab)
+            if address == "ppudut://write" {
+                // 시트가 탭 막대를 가리므로 글 작성 시트가 뜬 것을 먼저 보고, 닫은 뒤 홈 탭인지 확인한다
+                let editorText = element("editor.text")
+                XCTAssertTrue(editorText.waitForExistence(timeout: 15), "위젯 주소 \(address) 로 글 작성 시트가 열리지 않았어요 [\(note)] [\(tabDiagnostics())]")
+                dismissKeyboardTipIfShown()
+                shot("deeplink-write")
+                let cancel = app.buttons["취소"].firstMatch
+                XCTAssertTrue(cancel.waitForExistence(timeout: 5), "글 작성 시트에 취소 버튼이 없어요")
+                cancel.tap()
+                XCTAssertTrue(waitForDisappearance(of: editorText), "취소해도 글 작성 시트가 닫히지 않았어요")
+            }
             XCTAssertTrue(waitForSelectedTab(tab, timeout: 4), "위젯 주소 \(address) 로 \(tab) 탭이 열리지 않았어요 [\(note)] [\(tabDiagnostics())]")
             if address == "ppudut://garden" {
                 XCTAssertTrue(element("summary.garden").waitForExistence(timeout: 5), "이달의 정원 주소로 연 결산에 정원이 없어요")
@@ -372,14 +383,13 @@ final class PraiseFlowUITests: XCTestCase {
         XCTAssertEqual(try todayCount(), startCount + 1, "음성 기록 뒤 오늘 개수가 1 늘지 않았어요")
         shot("home-voice-saved")
 
-        // 권한 거부: 설정 앱 안내 + 글로 쓰기 (기록하기 탭에서 연다)
+        // 권한 거부: 설정 앱 안내 + 글로 쓰기 (다시 실행한 홈의 음성 기록 카드에서 연다)
         app.terminate()
         app.launchArguments = ["-voicePermission", "denied"]
         app.launch()
-        tapTab("기록하기")
-        let composeVoice = element("record.voice")
-        XCTAssertTrue(composeVoice.waitForExistence(timeout: 5), "기록하기 탭에 음성 기록 카드가 없어요")
-        composeVoice.tap()
+        let deniedVoice = element("record.voice")
+        XCTAssertTrue(deniedVoice.waitForExistence(timeout: 5), "다시 실행한 홈에 음성 기록 카드가 없어요")
+        deniedVoice.tap()
         XCTAssertTrue(element("voice.permission").waitForExistence(timeout: 5), "권한 거부 안내가 없어요")
         XCTAssertTrue(element("voice.openSettings").exists, "설정 앱 열기 버튼이 없어요")
         XCTAssertTrue(element("voice.toText").exists, "글로 쓰기 버튼이 없어요")

@@ -4,7 +4,7 @@ import Foundation
 ///
 /// GitHub Actions 가 시뮬레이터에서 각 탭을 캡처할 때 실행 인자로 넘긴다.
 ///   예) 앱 실행 인자: -startTab calendar
-///       앱 실행 인자: -startTab compose -openComposer YES
+///       앱 실행 인자: -openComposer YES   (홈에서 글 작성 시트를 바로 연다)
 /// 실행 인자는 UserDefaults 의 인자 영역으로 들어오므로 UserDefaults 로 읽는다.
 /// 릴리스(App Store) 빌드에서는 항상 기본값을 쓴다. 가짜 기록은 넣지 않는다.
 enum LaunchOptions {
@@ -64,6 +64,7 @@ enum LaunchOptions {
         #endif
     }
 
+    /// 홈이 처음 뜰 때 글 작성 시트를 바로 연다 (캡처용) 예) -openComposer YES
     static var opensComposer: Bool {
         #if DEBUG
         return UserDefaults.standard.bool(forKey: "openComposer")

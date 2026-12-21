@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>뿌듯 디자인 미리보기</title>
-<meta name="claude:search" content="뿌듯(ThreeCheers) iOS 앱의 화면을 브라우저에서 살펴보는 디자인 미리보기예요. 아이폰 모양 프레임 안에서 홈, 캘린더, 기록하기, 결산, 설정 탭을 오가고 텍스트로 뿌듯을 임시로 남겨 볼 수 있어요. 크림색 배경에 라벤더와 피치 포인트 컬러, 둥근 카드로 꾸민 앱 목업이에요.">
+<meta name="claude:search" content="뿌듯(ThreeCheers) iOS 앱의 화면을 브라우저에서 살펴보는 디자인 미리보기예요. 아이폰 모양 프레임 안에서 홈, 캘린더, 결산, 설정 탭을 오가고 텍스트로 뿌듯을 임시로 남겨 볼 수 있어요. 크림색 배경에 라벤더와 피치 포인트 컬러, 둥근 카드로 꾸민 앱 목업이에요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
 <!-- 앱과 같은 제목용 둥근 고딕(나눔스퀘어라운드) -->
@@ -55,7 +55,7 @@ body{margin:0;background:var(--page);color:var(--pageInk);font:16px/1.55 "Noto S
 button.chip{cursor:pointer;min-height:32px}
 .list{display:grid;gap:12px}
 .del{all:unset;cursor:pointer;color:var(--sub);font-size:13px;padding:4px}
-.tabbar{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:rgba(255,253,249,.95);padding:6px 4px 18px}
+.tabbar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:rgba(255,253,249,.95);padding:6px 4px 18px}
 .tab{all:unset;cursor:pointer;display:grid;justify-items:center;gap:2px;font-size:11px;color:var(--sub);min-height:44px}
 .tab svg{width:24px;height:24px}
 .tab[aria-selected=true]{color:var(--lavDeep);font-weight:600}
@@ -135,7 +135,6 @@ const catLabel=Object.fromEntries(cats.map(c=>[c[0],c[1]]));
 const tabs=[
  ["home","홈",'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
  ["calendar","캘린더",'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
- ["compose","기록하기",'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>'],
  ["summary","결산",'<path d="M5 20V11M12 20V5M19 20v-6"/>'],
  ["settings","설정",'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>']];
 const entries=[];
@@ -160,6 +159,7 @@ const views={
   <div class="card lav row"><div><div class="subtle" style="font-size:15px">오늘의 뿌듯</div><div class="row" style="align-items:baseline;gap:4px"><span class="num">${today.length}</span><b>개</b></div>
   <div class="cap subtle">${today.length?"오늘도 나를 잘 돌보고 있어요.":"아직 기록이 없어요. 작은 일도 좋아요."}</div></div><span class="sp"></span><span style="font-size:34px;color:var(--lav)">✦</span></div>
   ${actions}
+  <div class="card"><b>뿌듯함이 잘 안 떠오를 땐</b>${["오늘 미루지 않고 해낸 일이 있나요?","누군가에게 친절했던 순간은요?","힘들었지만 버텨 낸 나에게 한마디 해 주세요."].map(p=>`<div class="subtle" style="font-size:15px;margin-top:6px">💡 ${p}</div>`).join("")}</div>
   <div class="row"><p class="title">오늘 남긴 뿌듯</p></div>
   ${today.length?`<div class="list">${today.map(e=>rowHTML(e,true)).join("")}</div>`:empty("✦","아직 오늘의 뿌듯 기록이 없어요","물 한 잔 챙겨 마신 것도 뿌듯한 일이에요.<br>첫 뿌듯함을 남겨 보세요.")}</div>`},
  calendar(){const y=month.getFullYear(),m=month.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
@@ -171,10 +171,6 @@ const views={
   <div class="grid7">${cells.map(d=>d?`<button class="day${same(d,new Date())?" today":""}${same(d,selDate)?" sel":""}${on(d).length?" has":""}" data-day="${d.getDate()}"><span>${d.getDate()}</span><i></i></button>`:"<span></span>").join("")}</div></div>
   <p class="title">${fmtDay(selDate)}</p>
   ${sel.length?`<div class="list">${sel.map(e=>rowHTML(e)).join("")}</div>`:empty("▦","이날은 기록이 없어요","뿌듯을 남긴 날에는 날짜 아래에 점이 표시돼요.")}</div>`},
- compose(){return `<div class="stack"><div><div class="eyebrow">RECORD</div><h2 class="display">뿌듯 기록하기</h2><div class="subtle">편한 방식으로 오늘의 뿌듯을 남겨 주세요.</div></div>
-  ${actions}
-  <div class="card"><b>뿌듯함이 잘 안 떠오를 땐</b>${["오늘 미루지 않고 해낸 일이 있나요?","누군가에게 친절했던 순간은요?","힘들었지만 버텨 낸 나에게 한마디 해 주세요."].map(p=>`<div class="subtle" style="font-size:15px;margin-top:6px">💡 ${p}</div>`).join("")}</div>
-  <div class="subtle" style="text-align:center;font-size:15px">오늘 ${on(new Date()).length}개의 뿌듯을 남겼어요.</div></div>`},
  summary(){const now=new Date(),start=period=="week"?new Date(now.getFullYear(),now.getMonth(),now.getDate()-now.getDay()):new Date(now.getFullYear(),now.getMonth(),1);
   const end=period=="week"?new Date(start.getFullYear(),start.getMonth(),start.getDate()+7):new Date(now.getFullYear(),now.getMonth()+1,1);
   const list=entries.filter(e=>e.at>=start&&e.at<end),label=period=="week"?"이번 주":"이번 달";

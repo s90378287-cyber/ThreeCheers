@@ -10,7 +10,7 @@ WidgetKit 앱 확장 `PpudutWidget` 코드입니다. `WidgetBundle` 에 위젯 4
 | 잠금 화면 | 원형 · 사각 | "오늘의 뿌듯 N/3" | 누르면 열 화면 |
 
 - 편집 옵션: `PpudutWidgetIntents.swift` 의 `WidgetConfigurationIntent` 들. 빠른 칩은 `QuickChipEntity`(AppEntity)로, App Group UserDefaults 의 칩 목록(`QuickChipStore`)을 그때그때 읽어 숨긴 칩은 빼고 보여 준다. 고른 칩을 앱에서 지우거나 숨기면 다른 칩으로 채운다. 색은 앱 테마 따르기·라일락·연핑크·연블루·연두·레몬
-- 열리는 주소: `ppudut://write`(작성), `ppudut://home`, `ppudut://garden`(결산 월간 정원)
+- 열리는 주소: `ppudut://write`(홈 + 글 작성 시트), `ppudut://home`, `ppudut://garden`(결산 월간 정원)
 - 빠른 칩 저장: 위젯 확장은 SwiftData 를 열지 않는다. `QuickPraiseIntent` 가 App Group 의
   `widget-quick-inbox.json`(`WidgetQuickPraiseInbox`)에 칩을 적고 요약 개수를 바로 올린 뒤 위젯을 새로 그린다.
   앱이 켜질 때 받은 편지함을 읽어 기록으로 옮긴다(`PraiseStore.importWidgetQuickPraises`).

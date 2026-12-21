@@ -136,10 +136,9 @@ jobs:
           }
           shoot 1-home
           shoot 2-calendar -startTab calendar
-          shoot 3-compose -startTab compose
-          shoot 4-compose-editor -startTab compose -openComposer YES
-          shoot 5-summary -startTab summary
-          shoot 6-settings -startTab settings
+          shoot 3-compose-editor -openComposer YES
+          shoot 4-summary -startTab summary
+          shoot 5-settings -startTab settings
           ls -la "$OUT"
           echo "$DEVICE ($RUNTIME)" | tr '_' ' ' > "$OUT/device.txt"
 
@@ -206,14 +205,14 @@ jobs:
                   out.append("| " + " | ".join(f'<img src="{f}" width="260">' for _, f in chunk) + " |")
                   out.append("")
               return out
-          screens = [("홈", "1-home.png"), ("캘린더", "2-calendar.png"), ("기록하기", "3-compose.png"),
-                     ("칭찬 작성", "4-compose-editor.png"), ("결산", "5-summary.png"), ("설정", "6-settings.png")]
+          screens = [("홈", "1-home.png"), ("캘린더", "2-calendar.png"), ("칭찬 작성", "3-compose-editor.png"),
+                     ("결산", "4-summary.png"), ("설정", "5-settings.png")]
           names = {"home-start": "시작", "editor-filled": "작성", "home-saved": "저장 후 홈",
                    "home-after-relaunch": "앱 재시작 후", "home-past-praise": "그때의 뿌듯",
                    "calendar": "캘린더", "summary": "결산 · 주간", "summary-month": "결산 · 월간",
                    "summary-year": "연간 결산", "summary-year-more": "연간 결산 (아래)",
                    "summary-year-end": "연간 결산 (끝)",
-                   "home-deleted": "삭제 후", "home-after-delete-relaunch": "재시작 후 삭제 유지",
+                   "home-deleted": "삭제 후", "deeplink-write": "바로 쓰기 주소 → 글 작성", "home-after-delete-relaunch": "재시작 후 삭제 유지",
                    "slots-home-0of3": "홈 3칸 · 0/3", "slots-home-1of3": "홈 3칸 · 1/3",
                    "slots-home-2of3": "홈 3칸 · 2/3", "slots-home-3of3-celebration": "홈 3칸 · 3/3 축하",
                    "slots-home-3of3-relaunch": "3/3 재시작 (축하 반복 없음)", "slots-home-4-list": "4개째 (3칸 유지)",
