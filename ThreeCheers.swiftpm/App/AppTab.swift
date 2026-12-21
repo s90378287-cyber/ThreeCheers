@@ -75,11 +75,15 @@ final class AppRouter {
         return true
     }
 
-    /// '바로 쓰기'로 글 작성 시트를 열어 달라는 부탁 횟수 (홈이 바뀐 값을 보고 시트를 연다)
-    private(set) var composerRequests = 0
+    /// '바로 쓰기'로 글 작성 시트를 열어 달라는 부탁 횟수 (홈이 바뀐 값을 보고 시트를 연다).
+    /// 캡처용 `-openComposer YES` 로 켜면 처음부터 부탁 1개가 남아 있다.
+    private(set) var composerRequests = LaunchOptions.opensComposer ? 1 : 0
     @ObservationIgnored private var handledComposerRequests = 0
 
     func requestComposer() { composerRequests += 1 }
+
+    /// 아직 처리하지 않은 '바로 쓰기' 부탁이 있는지 (처리하지는 않는다)
+    var hasPendingComposerRequest: Bool { handledComposerRequests < composerRequests }
 
     /// 아직 처리하지 않은 '바로 쓰기' 부탁이 있으면 true (한 번만)
     func takeComposerRequest() -> Bool {

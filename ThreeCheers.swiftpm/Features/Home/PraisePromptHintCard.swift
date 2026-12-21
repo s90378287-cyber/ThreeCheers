@@ -15,6 +15,8 @@ struct PraisePromptHintCard: View {
                 }
             }
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("home.promptHint")
     }
 
     /// 작성 도움 질문 (사용자 기록이 아니라 안내 문구)

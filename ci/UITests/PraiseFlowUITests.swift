@@ -398,6 +398,17 @@ final class PraiseFlowUITests: XCTestCase {
         element("voice.cancel").tap()
         XCTAssertTrue(waitForDisappearance(of: element("voice.permission")), "취소해도 음성 기록 시트가 닫히지 않았어요")
 
+        // 홈: 기록 버튼 바로 아래에 작성 도움 카드 ('뿌듯함이 잘 안 떠오를 땐' + 질문 3개)
+        let hint = element("home.promptHint")
+        _ = scrollTo(hint)
+        XCTAssertTrue(hint.waitForExistence(timeout: 5), "홈에 '뿌듯함이 잘 안 떠오를 땐' 카드가 없어요")
+        for text in ["뿌듯함이 잘 안 떠오를 땐", "오늘 미루지 않고 해낸 일이 있나요?", "누군가에게 친절했던 순간은요?", "힘들었지만 버텨 낸 나에게 한마디 해 주세요."] {
+            XCTAssertTrue(hint.label.contains(text), "작성 도움 카드에 '\(text)' 가 없어요: \(hint.label)")
+        }
+        let voiceCardFrame = element("record.voice").frame
+        XCTAssertGreaterThanOrEqual(hint.frame.minY, voiceCardFrame.maxY - 1, "작성 도움 카드가 기록 버튼 아래에 있지 않아요")
+        shot("home-prompt-hint")
+
         // 정리: 음성으로 만든 기록 삭제
         tapTab("홈")
         let target = scrollToRow(containing: marker)
