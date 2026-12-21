@@ -39,7 +39,7 @@ struct SettingsView: View {
                 } header: {
                     Text("테마 색상")
                 } footer: {
-                    Text("고른 색이 홈·캘린더·기록하기·결산 화면에 바로 적용돼요.")
+                    Text("고른 색이 홈·캘린더·결산·설정 화면에 바로 적용돼요.")
                 }
 
                 Section("앱 정보") {

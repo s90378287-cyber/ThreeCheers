@@ -59,6 +59,7 @@
 | 앱 아이콘 V1 (`Resources/Assets.xcassets/AppIcon.appiconset`, `appIcon: .asset("AppIcon")`, `ASSETCATALOG_COMPILER_APPICON_NAME`) | ✅ | 같은 실행. 두 빌드 모두 `.app/Info.plist` 의 `CFBundleIcons > CFBundlePrimaryIcon > CFBundleIconName = AppIcon`, 앱 번들에 `AppIcon60x60@2x.png`·`Assets.car`. iOS 는 맨 위 `CFBundleIconName` 이 아니라 이 위치에 넣어서 CI 검사도 이 위치를 읽는다. swiftpm 빌드에 "Skipping duplicate build file … Assets.xcassets" 경고 1줄(빌드에는 영향 없음). 홈 화면 아이콘 모습은 실기기에서 확인 필요 |
 | 홈 부제 두 줄 (`작은 일도 좋아요,` 다음 줄바꿈, 둘째 줄 최소 0.85배) + 알림 시간 휠 재시도 UI 테스트 | ✅ | 2026-12-19 PR #3 병합본 main 41e0d40, 실행 50430052714. `** BUILD SUCCEEDED **`·`SELFTEST PASS`·`** TEST SUCCEEDED **`(`testReminderTimeChangeRelaunchAndOff` 통과). 캡처 `screenshots` 브랜치 `1-home.png` 에서 부제가 두 줄, 둘째 줄이 한 줄에 들어간 것 확인. (PR 실행 50411523113 의 실패는 UTC 자정을 넘긴 기록 개수 차이와 분 휠이 01에 멈춘 것 — 앱 코드와 무관) https://github.com/s90378287-cyber/ThreeCheers/actions/runs/50430052714 |
 | 꽃다발 낮은 크라프트지 포장지 (`#E3C29B`/`#CEAA80` 테마 무관 고정, 꽃 아래 윗선 · 허리 X 교차 · 사다리꼴 치마 · 줄기 끝단) + 얇은 두 고리 리본 (테마 색) | ✅ | 2026-12-19 PR #4, 커밋 d39cccf, 실행 50431034771. `** BUILD SUCCEEDED **`, `SELFTEST garden ok`(포장지 색 고정·리본 테마별 검사 추가)·`bouquet ok`·`SELFTEST PASS`, UI 테스트 10개 모두 첫 시도 통과. 캡처 `screenshots-pr` 브랜치 `uitest/g4-bouquet-quarter-*`·`g5-bouquet-year-*`·`g6-bouquet-empty-*`·`g7-bouquet-card-*`·`g8-year-card-*`·`zz-share-bouquet-quarter-lilac.png` 에서 라일락·연핑크·연두 모두 같은 포장지, 리본 색만 다른 것 확인 https://github.com/s90378287-cyber/ThreeCheers/actions/runs/50431034771 |
+| 기록하기 탭 제거 → 하단 탭 4개(홈·캘린더·결산·설정), '뿌듯함이 잘 안 떠오를 땐' 카드를 홈 기록 버튼 아래로 이동, 위젯 `ppudut://write` → 홈 + 글 작성 시트 | ⬜ | 2026-12-21 브랜치 `claude/remove-compose-tab` 에서 코드 수정, Linux 에서 `swiftc -parse` 문법 검사만 함. CI 컴파일·자체 점검(`four tabs`·`deep link write`·`tap tabs`)·UI 테스트(`ppudut://write` 로 글 작성 시트가 뜨고 취소 후 홈 탭인지, 권한 거부 음성 기록을 홈에서 여는지)·캡처(`3-compose-editor.png`, `uitest/*-deeplink-write.png`) 결과 대기 |
 | GitHub Actions 실행 | ✅ | 2026-12-16 실행 49816654486·49817027953·49820398504 는 결제 한도 문제로 시작되지 않았음. 사용자가 결제를 해결하고 저장소를 공개로 바꾼 뒤, macos-15 러너가 배정되지 않아(15분 대기 후 종료) `macos-26-intel` 로 옮김. 2026-12-17 실행 49950707652 부터 정상 실행 |
 
 ## 3. iPad Swift Playgrounds
@@ -67,7 +68,7 @@
 | ZIP 다운로드 → ThreeCheers.swiftpm 열기 | ⬜ | |
 | 제목 둥근 고딕 (iPad 실행 시) | ⬜ | Playgrounds Prewarm 실패로 미확인. 폰트는 앱 번들에서 찾고, 없으면 시스템 폰트로 그려져 실행에는 지장 없음 |
 | 실행 (▶︎) | ❌ | 2026-12-16 "Prewarm failed" (Documents 에 CurrentUser.txt 저장 권한 없음). Playgrounds 가 새로 만든 빈 앱도 iCloud·나의 iPad 모두에서 같은 오류 → 앱 코드가 아닌 Swift Playgrounds 쪽 문제. iPadOS 27 + Swift Playgrounds 4.7 의 알려진 버그라는 사용자 보고 있음 (Apple 공식 확인 없음) |
-| 5개 탭 이동 | ⬜ | |
+| 4개 탭 이동 (홈·캘린더·결산·설정) | ⬜ | 2026-12-21 기록하기 탭을 없애 5개 → 4개 |
 | 텍스트 기록 → 홈 목록·개수 반영 | ⬜ | |
 | 캘린더 점 표시, 결산 집계 | ⬜ | 이제 날짜 아래 '배지'(1·2·3개+)와 결산 Top 3 까지 포함. iPad 실행 자체가 아직 미확인 |
 | 기록 알림 켜기·시간 변경 | ⬜ | 알림 권한 대화상자 동작은 실제 기기에서 확인 필요 |

@@ -47,7 +47,7 @@ enum WidgetTapTarget: String, CaseIterable, Codable {
     var url: URL { PpudutDeepLink.url(for: self) }
 }
 
-/// 위젯이 여는 앱 주소. ppudut://write (기록하기), ppudut://home, ppudut://garden (결산 이번 달 정원), ppudut://summary
+/// 위젯이 여는 앱 주소. ppudut://write (홈 + 글 작성 시트), ppudut://home, ppudut://garden (결산 이번 달 정원), ppudut://summary
 enum PpudutDeepLink {
     static let scheme = "ppudut"
 

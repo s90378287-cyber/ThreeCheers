@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// '빠른 뿌듯 칩' 카드. 홈과 기록하기 탭에서 함께 쓴다.
+/// '빠른 뿌듯 칩' 카드. 홈에서 쓴다.
 ///
 /// 칩을 한 번 누르면 그 문구로 오늘의 뿌듯이 바로 저장된다. (글로 쓰지 않아도 됨)
 /// 저장되면 가벼운 진동과 함께 칩이 잠깐 진해지고, 카드 위에 "+1 뿌듯" 이 잠깐 나타난다.
@@ -153,7 +153,7 @@ struct QuickChipButton: View {
     }
 }
 
-/// 칩 모양 (홈·기록하기 칩, 칩 만들기 미리보기, 칩 관리 목록에서 같이 쓴다)
+/// 칩 모양 (홈 칩, 칩 만들기 미리보기, 칩 관리 목록에서 같이 쓴다)
 struct QuickChipCapsule: View {
     let chip: QuickPraiseChip
     var isHighlighted: Bool = false

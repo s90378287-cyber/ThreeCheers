@@ -1,11 +1,10 @@
 import Foundation
 import Observation
 
-/// 하단 탭 메뉴
+/// 하단 탭 메뉴 (홈 · 캘린더 · 결산 · 설정). 글 기록은 홈의 기록 버튼·3칸·위젯 '바로 쓰기'로 연다.
 enum AppTab: String, CaseIterable, Identifiable {
     case home
     case calendar
-    case compose
     case summary
     case settings
 
@@ -15,7 +14,6 @@ enum AppTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: return "홈"
         case .calendar: return "캘린더"
-        case .compose: return "기록하기"
         case .summary: return "결산"
         case .settings: return "설정"
         }
@@ -25,7 +23,6 @@ enum AppTab: String, CaseIterable, Identifiable {
         switch self {
         case .home: return "house"
         case .calendar: return "calendar"
-        case .compose: return "square.and.pencil"
         case .summary: return "chart.bar"
         case .settings: return "gearshape"
         }
@@ -34,12 +31,12 @@ enum AppTab: String, CaseIterable, Identifiable {
 
 extension AppTab {
     /// 위젯 딥링크. host 가 탭 이름이거나 위젯 바로가기 이름이다.
-    /// ppudut://home · ppudut://summary · ppudut://write (기록하기) · ppudut://garden (결산의 이번 달 정원)
+    /// ppudut://home · ppudut://summary · ppudut://write (홈 + 글 작성 시트) · ppudut://garden (결산의 이번 달 정원)
     init?(deepLink url: URL) {
         guard url.scheme == PpudutDeepLink.scheme, let host = url.host else { return nil }
         if let target = WidgetTapTarget(rawValue: host) {
             switch target {
-            case .write: self = .compose
+            case .write: self = .home
             case .home: self = .home
             case .garden: self = .summary
             }
@@ -52,6 +49,11 @@ extension AppTab {
     /// 결산을 이번 달 정원(월간 · 이번 달)으로 맞춰 열어야 하는 주소인지
     static func opensGarden(_ url: URL) -> Bool {
         url.scheme == PpudutDeepLink.scheme && url.host == WidgetTapTarget.garden.rawValue
+    }
+
+    /// 홈에서 글 작성 시트를 바로 열어야 하는 주소인지 (위젯 '바로 쓰기')
+    static func opensComposer(_ url: URL) -> Bool {
+        url.scheme == PpudutDeepLink.scheme && url.host == WidgetTapTarget.write.rawValue
     }
 }
 
@@ -70,6 +72,19 @@ final class AppRouter {
     func takeGardenRequest() -> Bool {
         guard handledGardenRequests < gardenRequests else { return false }
         handledGardenRequests = gardenRequests
+        return true
+    }
+
+    /// '바로 쓰기'로 글 작성 시트를 열어 달라는 부탁 횟수 (홈이 바뀐 값을 보고 시트를 연다)
+    private(set) var composerRequests = 0
+    @ObservationIgnored private var handledComposerRequests = 0
+
+    func requestComposer() { composerRequests += 1 }
+
+    /// 아직 처리하지 않은 '바로 쓰기' 부탁이 있으면 true (한 번만)
+    func takeComposerRequest() -> Bool {
+        guard handledComposerRequests < composerRequests else { return false }
+        handledComposerRequests = composerRequests
         return true
     }
 }

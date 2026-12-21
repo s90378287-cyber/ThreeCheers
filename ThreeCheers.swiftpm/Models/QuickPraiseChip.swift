@@ -1,6 +1,6 @@
 import Foundation
 
-/// 홈·기록하기 탭과 '빠른 뿌듯' 위젯의 '빠른 뿌듯 칩'.
+/// 홈과 '빠른 뿌듯' 위젯의 '빠른 뿌듯 칩'.
 ///
 /// 글을 쓰지 않아도 탭 한 번으로 오늘의 뿌듯을 남길 수 있게 하는 짧은 문장이다.
 /// 칩을 누르면 칩의 `title` 이 그대로 기록 내용이 되고, `category` 가 있으면 함께 저장된다.
@@ -19,7 +19,7 @@ struct QuickPraiseChip: Identifiable, Hashable, Codable {
     var symbol: String?
     /// 직접 고른 색 (테마 이름). 없으면 지금 테마 색
     var tintRaw: String?
-    /// 숨긴 칩 (홈·기록하기·위젯 선택지에 안 보인다. 설정 > 빠른 뿌듯 칩 관리에서 다시 보이게 할 수 있다)
+    /// 숨긴 칩 (홈·위젯 선택지에 안 보인다. 설정 > 빠른 뿌듯 칩 관리에서 다시 보이게 할 수 있다)
     var isHidden: Bool = false
 
     init(id: String, title: String, category: PraiseCategory? = nil,
