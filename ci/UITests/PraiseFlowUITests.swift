@@ -1048,16 +1048,55 @@ final class PraiseFlowUITests: XCTestCase {
             .firstMatch
     }
 
-    /// 빠른 칩을 누른다. 화면이 바뀌는 중이면 잠깐 기다린다.
-    private func tapChip(_ id: String) {
+    /// 홈의 빠른 칩을 누른다.
+    /// 칩이 바로 안 보이면 (1) 홈 탭이 선택됐는지 확인해 다시 누르고 (2) 화면을 천천히 올려(최대 8번)
+    /// LazyVGrid 가 아직 만들지 않은 칩도 찾고 (3) 그래도 없으면 위로 되돌려 본다.
+    /// 끝내 못 찾으면 그 순간의 화면 트리·스크린샷을 캡처 폴더에 남기고 실패한다.
+    private func tapChip(_ id: String, file: StaticString = #filePath, line: UInt = #line) {
         let chip = element("quickChip.\(id)")
-        XCTAssertTrue(chip.waitForExistence(timeout: 5), "빠른 칩이 없어요: \(id)")
+        if !chip.waitForExistence(timeout: 15) {
+            if !waitForSelectedTab("홈", timeout: 1) {
+                print("[UI test] 빠른 칩 \(id) 를 찾는데 홈 탭이 아니에요 [\(tabDiagnostics())]")
+                tapTab("홈")
+            }
+            var swipes = 0
+            while !chip.waitForExistence(timeout: 2) && swipes < 8 {
+                app.swipeUp(velocity: .slow)
+                swipes += 1
+            }
+            swipes = 0
+            while !chip.waitForExistence(timeout: 2) && swipes < 8 {
+                app.swipeDown(velocity: .slow)
+                swipes += 1
+            }
+        }
+        guard chip.waitForExistence(timeout: 5) else {
+            saveScreenState("chip-missing-\(id)")
+            XCTFail("빠른 칩이 없어요: \(id) [\(tabDiagnostics())]", file: file, line: line)
+            return
+        }
         var attempts = 0
         while !chip.isHittable && attempts < 10 {
             usleep(200_000)
             attempts += 1
         }
+        if !chip.isHittable { _ = bringIntoView(chip) }
         chip.tap()
+    }
+
+    /// 지금 화면의 접근성 트리(app.debugDescription)와 스크린샷을 캡처 폴더·테스트 결과에 남긴다 (실패 원인 확인용).
+    private func saveScreenState(_ name: String) {
+        let tree = app.debugDescription
+        let attachment = XCTAttachment(string: tree)
+        attachment.name = "\(name)-tree"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        if let dir = ProcessInfo.processInfo.environment["UITEST_SCREENSHOT_DIR"], !dir.isEmpty {
+            let folder = URL(fileURLWithPath: dir, isDirectory: true)
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try? Data(tree.utf8).write(to: folder.appendingPathComponent(String(format: "%02d-%@-tree.txt", shotIndex + 1, name)))
+        }
+        shot(name)
     }
 
     /// 설정의 '기록 알림' 스위치. 스위치 요소로 먼저 찾고, 없으면 식별자로 찾는다.
@@ -1191,12 +1230,19 @@ final class PraiseFlowUITests: XCTestCase {
         return false
     }
 
+    /// 아래 탭을 누르고, 그 탭이 실제로 선택될 때까지 기다린다 (최소 15초).
+    /// 느린 러너에서 누름이 먹히지 않고 이전 탭에 머문 적이 있어서(2026-12-21 main 실행 50815671391,
+    /// 캘린더 → 홈 이 바뀌지 않아 홈의 빠른 칩을 못 찾음) 선택이 안 되면 한 번 더 누른다.
     private func tapTab(_ title: String) {
-        let tab = app.tabBars.buttons[title]
-        if tab.waitForExistence(timeout: 3) {
-            tab.tap()
-        } else {
-            app.buttons[title].firstMatch.tap()
+        for attempt in 1...2 {
+            let tab = app.tabBars.buttons[title]
+            if tab.waitForExistence(timeout: 3) {
+                tab.tap()
+            } else {
+                app.buttons[title].firstMatch.tap()
+            }
+            if waitForSelectedTab(title, timeout: 15) { return }
+            print("[UI test] '\(title)' 탭을 \(attempt)번 눌렀는데 선택되지 않았어요 [\(tabDiagnostics())]")
         }
     }
 
