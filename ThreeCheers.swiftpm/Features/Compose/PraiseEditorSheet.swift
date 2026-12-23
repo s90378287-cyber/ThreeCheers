@@ -1,19 +1,40 @@
 import SwiftUI
 
 /// 텍스트로 칭찬을 작성하는 시트.
+///
+/// `editing` 에 기록을 넘기면 수정 모드로 연다: 내용·카테고리가 채워진 채로 시작하고,
+/// 저장하면 그 기록의 내용·카테고리만 바뀐다 (글·음성·빠른 기록 모두. 기록 방식과 남긴 시각은 그대로).
+/// 취소하면 아무것도 바꾸지 않는다.
 struct PraiseEditorSheet: View {
     @Environment(PraiseStore.self) private var store
     @Environment(\.dismiss) private var dismiss
 
-    @State private var content = ""
+    /// 고치는 기록 (nil 이면 새 기록)
+    private let original: PraiseEntry?
+
+    @State private var content: String
     @State private var category: PraiseCategory?
     @FocusState private var isEditorFocused: Bool
+
+    init(editing entry: PraiseEntry? = nil) {
+        original = entry
+        _content = State(initialValue: entry?.content ?? "")
+        _category = State(initialValue: entry?.category)
+    }
+
+    private var isEditing: Bool { original != nil }
 
     private var trimmedContent: String {
         content.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private var canSave: Bool { !trimmedContent.isEmpty }
+    /// 수정 모드에서 원래 기록과 달라졌는지
+    private var hasChanges: Bool {
+        guard let original else { return !trimmedContent.isEmpty }
+        return trimmedContent != original.content || category != original.category
+    }
+
+    private var canSave: Bool { !trimmedContent.isEmpty && hasChanges }
 
     var body: some View {
         NavigationStack {
@@ -26,15 +47,16 @@ struct PraiseEditorSheet: View {
                 .padding(.top, TCSpacing.md)
             }
             .tcScreenBackground()
-            .navigationTitle("오늘의 뿌듯")
+            .navigationTitle(isEditing ? "뿌듯 수정" : "오늘의 뿌듯")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("취소") { dismiss() }
+                        .accessibilityIdentifier("editor.cancel")
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                Button("뿌듯 저장하기", action: save)
+                Button(isEditing ? "수정한 내용 저장하기" : "뿌듯 저장하기", action: save)
                     .buttonStyle(TCPrimaryButtonStyle())
                     .disabled(!canSave)
                     .accessibilityIdentifier("editor.save")
@@ -45,16 +67,20 @@ struct PraiseEditorSheet: View {
             .onAppear { isEditorFocused = true }
         }
         .presentationDragIndicator(.visible)
-        .interactiveDismissDisabled(!trimmedContent.isEmpty)
+        .interactiveDismissDisabled(hasChanges)
     }
 
     // MARK: - 하위 뷰
 
     private var editor: some View {
         VStack(alignment: .leading, spacing: TCSpacing.xs) {
-            Text("오늘 어떤 순간이 나를 뿌듯하게 했나요?")
+            Text(isEditing ? "이 뿌듯을 고쳐 볼까요?" : "오늘 어떤 순간이 나를 뿌듯하게 했나요?")
                 .font(TCFont.title)
                 .foregroundStyle(TCColor.ink)
+
+            if let original {
+                editingNote(for: original)
+            }
 
             ZStack(alignment: .topLeading) {
                 if content.isEmpty {
@@ -100,6 +126,28 @@ struct PraiseEditorSheet: View {
         }
     }
 
+    /// 수정 모드 안내: 언제 어떤 방식으로 남긴 기록인지, 무엇이 바뀌는지
+    private func editingNote(for entry: PraiseEntry) -> some View {
+        Label {
+            Text("\(TCDateFormat.dayWithWeekday(entry.createdAt)) \(TCDateFormat.time(entry.createdAt))에 \(sourcePhrase(entry.source)) 남긴 기록이에요. 내용과 카테고리만 바뀌어요.")
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: entry.source.systemImage)
+        }
+        .font(TCFont.caption)
+        .foregroundStyle(TCColor.inkSecondary)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("editor.editingNote")
+    }
+
+    private func sourcePhrase(_ source: EntrySource) -> String {
+        switch source {
+        case .text: return "글로"
+        case .voice: return "음성으로"
+        case .quick: return "빠른 뿌듯으로"
+        }
+    }
+
     private var categoryPicker: some View {
         VStack(alignment: .leading, spacing: TCSpacing.xs) {
             HStack {
@@ -132,9 +180,13 @@ struct PraiseEditorSheet: View {
     // MARK: - 동작
 
     private func save() {
-        if store.add(content: trimmedContent, category: category, source: .text) {
-            dismiss()
+        let saved: Bool
+        if let original {
+            saved = store.update(original, content: trimmedContent, category: category)
+        } else {
+            saved = store.add(content: trimmedContent, category: category, source: .text)
         }
+        if saved { dismiss() }
     }
 }
 

@@ -6,6 +6,8 @@ struct HomeView: View {
     /// 글 작성 시트. 위젯 '바로 쓰기'(ppudut://write)와 캡처용 `-openComposer YES` 는 AppRouter 부탁으로 연다.
     @State private var isComposing = false
     @State private var isRecordingVoice = false
+    /// 길게 눌러 '수정'을 고른 기록. 값이 있으면 글 작성 시트를 수정 모드로 연다.
+    @State private var editingEntry: PraiseEntry?
     /// 마지막으로 3칸 축하를 보여 준 날 ("yyyy-MM-dd"). 하루 한 번만 튀어 오르고 햅틱을 울린다.
     @AppStorage(DailyCheerGoal.celebratedDayKey) private var lastCelebratedDay = ""
     /// 이번에 막 축하했는지 (앱을 다시 열면 false 로 시작해 카드만 조용히 보인다)
@@ -71,6 +73,7 @@ struct HomeView: View {
 
                     TodayPraiseListSection(
                         entries: store.todayEntries,
+                        onEdit: { editingEntry = $0 },
                         onDelete: { store.delete($0) }
                     )
                 }
@@ -99,6 +102,10 @@ struct HomeView: View {
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $isComposing) {
                 PraiseEditorSheet()
+                    .environment(store)
+            }
+            .sheet(item: $editingEntry) { entry in
+                PraiseEditorSheet(editing: entry)
                     .environment(store)
             }
         }

@@ -3,7 +3,8 @@ import XCTest
 /// 사람이 쓰듯 앱을 조작하는 자동 테스트 (GitHub Actions 의 iPhone 시뮬레이터에서 실행).
 ///
 /// 흐름: 텍스트 기록 → 저장 → 앱 재시작 후 유지 확인 → "그때의 뿌듯" 카드 확인
-///       → 캘린더 → 결산(주간·월간·연간 그래프) → 길게 눌러 삭제 → 재시작 후 삭제 유지 확인
+///       → 캘린더 → 길게 눌러 수정(취소하면 그대로 · 저장하면 캘린더·홈에 바로 반영)
+///       → 결산(주간·월간·연간 그래프) → 길게 눌러 삭제 → 재시작 후 삭제 유지 확인
 ///
 /// - 테스트용 기록은 "[UI test]" 로 시작해 실제 기록과 구분되며, 테스트 마지막에 삭제한다.
 /// - 단계별 화면은 UITEST_SCREENSHOT_DIR 폴더(PNG)와 테스트 결과 첨부로 남긴다.
@@ -235,6 +236,43 @@ final class PraiseFlowUITests: XCTestCase {
         XCTAssertTrue(row(containing: token).exists, "캘린더의 오늘 목록에 칭찬이 없어요")
         shot("calendar")
 
+        // 5-1) 캘린더에서 길게 눌러 수정: 원래 내용·카테고리가 채워져 열리고, 취소하면 아무것도 바뀌지 않는다
+        let editedText = praiseText + " and stretched"
+        let beforeLabel = scrollToRow(containing: token).label
+        var editor = openEditMenu(forRowContaining: token)
+        XCTAssertTrue(waitForText(editor, praiseText, timeout: 5), "수정 시트에 원래 내용이 없어요: \(String(describing: editor.value))")
+        XCTAssertTrue(waitForLabelContaining(element("editor.editingNote"), "글로 남긴 기록이에요", timeout: 5), "수정 시트에 기록 안내가 없어요")
+        XCTAssertTrue(element("editor.category.rest").isSelected, "수정 시트에 원래 카테고리(쉼)가 선택되어 있지 않아요")
+        appendInEditor(editor, " and stretched")
+        shot("edit-calendar-sheet")
+        element("editor.cancel").tap()
+        XCTAssertTrue(waitForDisappearance(of: editor), "취소해도 수정 시트가 닫히지 않았어요")
+        XCTAssertFalse(row(containing: "and stretched").exists, "수정을 취소했는데 내용이 바뀌었어요")
+        XCTAssertEqual(scrollToRow(containing: token).label, beforeLabel, "수정을 취소했는데 기록이 달라졌어요")
+
+        // 5-2) 다시 수정해 저장: 캘린더에 바로 반영 · 내용 말고는(시각·방식·카테고리) 그대로
+        editor = openEditMenu(forRowContaining: token)
+        appendInEditor(editor, " and stretched")
+        let saveEdit = element("editor.save")
+        XCTAssertEqual(saveEdit.label, "수정한 내용 저장하기", "수정 시트의 저장 버튼 이름이 달라요")
+        saveEdit.tap()
+        XCTAssertTrue(waitForDisappearance(of: editor), "수정을 저장해도 시트가 닫히지 않았어요")
+        let editedRow = row(containing: editedText)
+        XCTAssertTrue(editedRow.waitForExistence(timeout: 10), "캘린더에 고친 내용이 바로 나오지 않았어요: \(row(containing: token).label)")
+        XCTAssertEqual(editedRow.label, beforeLabel.replacingOccurrences(of: praiseText, with: editedText),
+                       "고친 뒤 내용 말고 다른 것(시각·방식·카테고리)도 바뀌었어요")
+        shot("edit-calendar-saved")
+
+        // 5-3) 홈에도 바로 반영 (기록이 늘지 않고 한 줄만 바뀜)
+        tapTab("홈")
+        XCTAssertTrue(scrollToRow(containing: editedText).exists, "홈에 고친 내용이 바로 반영되지 않았어요")
+        let staleRow = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier == %@ AND label CONTAINS %@ AND NOT (label CONTAINS %@)", "praise.row", token, "and stretched"
+        )).firstMatch
+        XCTAssertFalse(staleRow.exists, "홈에 고치기 전 내용이 남아 있어요: \(staleRow.label)")
+        XCTAssertEqual(try todayCount(), startCount + 1, "수정했는데 오늘 개수가 바뀌었어요")
+        shot("edit-home-reflected")
+
         // 6) 결산: 이번 주 카테고리 '쉼' 집계
         tapTab("결산")
         let restRow = app.descendants(matching: .any)
@@ -382,6 +420,28 @@ final class PraiseFlowUITests: XCTestCase {
         XCTAssertTrue(saved.label.contains("음성 기록"), "음성 기록 표시가 없어요: \(saved.label)")
         XCTAssertEqual(try todayCount(), startCount + 1, "음성 기록 뒤 오늘 개수가 1 늘지 않았어요")
         shot("home-voice-saved")
+
+        // 음성 기록도 길게 눌러 고친다: 내용·카테고리만 바뀌고 '음성 기록' 표시와 남긴 시각은 그대로
+        let voiceBefore = saved.label
+        let voiceEditor = openEditMenu(forRowContaining: marker)
+        XCTAssertTrue(waitForText(voiceEditor, marker, timeout: 5), "수정 시트에 음성 기록 내용이 없어요: \(String(describing: voiceEditor.value))")
+        XCTAssertTrue(waitForLabelContaining(element("editor.editingNote"), "음성으로 남긴 기록이에요", timeout: 5), "음성 기록 수정 안내가 없어요")
+        XCTAssertTrue(element("editor.category.growth").isSelected, "수정 시트에 원래 카테고리(성장)가 선택되어 있지 않아요")
+        appendInEditor(voiceEditor, " edited")
+        element("editor.category.kindness").tap()
+        shot("edit-voice-sheet")
+        element("editor.save").tap()
+        XCTAssertTrue(waitForDisappearance(of: voiceEditor), "음성 기록 수정을 저장해도 시트가 닫히지 않았어요")
+        let editedVoice = scrollToRow(containing: marker)
+        XCTAssertTrue(waitForLabelContaining(editedVoice, "edited", timeout: 10), "고친 음성 기록이 홈에 바로 반영되지 않았어요: \(editedVoice.label)")
+        XCTAssertTrue(editedVoice.label.contains("음성 기록"), "고친 뒤 음성 기록 표시가 사라졌어요: \(editedVoice.label)")
+        XCTAssertTrue(editedVoice.label.contains("친절"), "고친 카테고리(친절)가 보이지 않아요: \(editedVoice.label)")
+        XCTAssertFalse(editedVoice.label.contains("성장"), "예전 카테고리(성장)가 남아 있어요: \(editedVoice.label)")
+        if let time = voiceBefore.range(of: "(오전|오후) [0-9]{1,2}:[0-9]{2}", options: .regularExpression) {
+            XCTAssertTrue(editedVoice.label.contains(String(voiceBefore[time])), "고친 뒤 남긴 시각이 바뀌었어요: \(voiceBefore) → \(editedVoice.label)")
+        }
+        XCTAssertEqual(try todayCount(), startCount + 1, "음성 기록을 고쳤는데 오늘 개수가 바뀌었어요")
+        shot("edit-voice-saved")
 
         // 권한 거부: 설정 앱 안내 + 글로 쓰기 (다시 실행한 홈의 음성 기록 카드에서 연다)
         app.terminate()
@@ -1301,6 +1361,27 @@ final class PraiseFlowUITests: XCTestCase {
             usleep(500_000)
         }
         print("[UI test] 알림 권한 알림을 찾지 못했어요")
+    }
+
+    /// 기록 한 줄을 길게 눌러 메뉴(수정 · 삭제)를 열고 '수정'을 누른다. 열린 수정 시트의 글 상자를 돌려준다.
+    private func openEditMenu(forRowContaining text: String, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        let target = scrollToRow(containing: text)
+        XCTAssertTrue(target.exists, "고칠 기록이 없어요: \(text)", file: file, line: line)
+        target.press(forDuration: 1.2)
+        let editButton = app.buttons["수정"].firstMatch
+        XCTAssertTrue(editButton.waitForExistence(timeout: 10), "길게 눌러도 수정 메뉴가 나오지 않았어요", file: file, line: line)
+        XCTAssertTrue(app.buttons["삭제"].firstMatch.exists, "길게 누른 메뉴에 삭제가 없어요", file: file, line: line)
+        editButton.tap()
+        let editor = element("editor.text")
+        XCTAssertTrue(editor.waitForExistence(timeout: 15), "수정 시트가 열리지 않았어요", file: file, line: line)
+        return editor
+    }
+
+    /// 수정 시트의 글 끝에 글을 덧붙인다. 글 상자 오른쪽 아래 빈 곳을 눌러 커서를 글 끝에 둔다.
+    private func appendInEditor(_ editor: XCUIElement, _ suffix: String) {
+        editor.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.9)).tap()
+        dismissKeyboardTipIfShown()
+        editor.typeText(suffix)
     }
 
     /// 기록 한 줄을 길게 눌러 지운다.

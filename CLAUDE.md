@@ -21,6 +21,7 @@
 - 빠른 뿌듯 칩 목록(기본 8개 + 사용자 칩)은 `Models/QuickChipStore.swift`(App Group UserDefaults)에서만 읽고 바꾼다. 기본 칩 id(water 등)는 바꾸지 않는다.
 - 하단 탭은 4개(`App/AppTab.swift`: 홈 · 캘린더 · 결산 · 설정). 따로 있던 '기록하기' 탭은 홈과 겹쳐 없앴다 — 글·음성 기록은 홈의 `RecordActionSection`·3칸에서 열고, 작성 도움 카드 '뿌듯함이 잘 안 떠오를 땐'(`Features/Home/PraisePromptHintCard.swift`)은 홈의 기록 버튼 바로 아래에 있다. 위젯 '바로 쓰기'(`ppudut://write`)는 홈 탭으로 열고 `AppRouter.requestComposer()` → `HomeView` 가 글 작성 시트를 띄운다. 캡처용 `-openComposer YES` 도 홈에서 시트를 연다.
 - 앱 정체성: **하루 세 번, 나를 칭찬하는 앱.** 홈 맨 위 '오늘의 뿌듯 3칸'(`Features/Home/TodayCountCard.swift`, `home.todaySlots`) + 3칸을 채우면 축하 카드(`ThreeCheersCelebrationCard`, 하루 한 번 `@AppStorage("lastThreeCheersCelebratedDay")`). 칸 수·`N/3`·축하 문구·꽃 단계 범례는 `Models/DailyCheerGoal.swift` 에서만 정한다(위젯도 컴파일). 4개 이상 기록을 막지 않는다. `home.todayCount` 라벨은 "오늘의 뿌듯 N개"(오늘 전체 개수) 그대로 둔다 — UI 테스트가 숫자를 읽는다.
+- 기록 수정: 홈·캘린더의 `PraiseRow` 를 길게 누르면 `praiseRowMenu`(`Features/Home/PraiseRow.swift`) 메뉴 '수정'·'삭제'가 나온다(UI 테스트가 버튼 이름으로 찾는다). 수정은 `PraiseEditorSheet(editing:)` → `PraiseStore.update(_:content:category:)` 로 내용·카테고리만 바꾸고 `source`·`createdAt`·`transcript` 는 그대로 둔다(글·음성·빠른 기록 모두).
 - 위젯은 4종(오늘의 뿌듯·빠른 뿌듯·이달의 정원·잠금 화면). 위젯 확장은 SwiftData 를 열지 않고, App Group 의 요약 JSON·빠른 칩 받은 편지함만 쓴다.
 - DEBUG 꽃 그림 모음 `-renderFlowerGallery YES` 와 카드 그림은 UI 테스트가 `PPUDUT_EXPORT_DIR` 로 PNG 를 남겨 screenshots 브랜치 `uitest/g*.png`·`zz-*.png` 로 올라간다.
 - 현재 iPad Swift Playgrounds 는 "Prewarm failed" 버그로 실행 불가 (iPadOS 27.2.1). 캡처용 실행 인자는 `App/LaunchOptions.swift` (DEBUG 전용).

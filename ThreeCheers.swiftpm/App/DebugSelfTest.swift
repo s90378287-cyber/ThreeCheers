@@ -20,7 +20,7 @@ enum DebugSelfTest {
         guard UserDefaults.standard.bool(forKey: "runPersistenceSelfTest") else { return }
         // ?? 를 길게 이으면 컴파일러가 타입을 늦게 계산하므로 목록으로 차례로 돌린다
         let checks: [() -> String?] = [
-            persistenceRoundTrip, statisticsChecks, pastPraiseChecks, quickChipChecks, customChipChecks, rankingChecks,
+            persistenceRoundTrip, praiseEditChecks, statisticsChecks, pastPraiseChecks, quickChipChecks, customChipChecks, rankingChecks,
             calendarBadgeChecks, threeCheersChecks, themeContrastChecks, reminderChecks, gardenChecks, flowerSeedChecks, bouquetChecks, voiceChecks, widgetChecks, widgetOptionChecks,
         ]
         var failure: String?
@@ -80,6 +80,86 @@ enum DebugSelfTest {
             return nil
         } catch {
             return "error: \(error)"
+        }
+    }
+
+    // MARK: - 기록 수정 (길게 누르기 → 수정)
+
+    /// 글·음성 기록을 고치면 내용·카테고리만 바뀌고 기록 방식·남긴 시각·음성 원문은 그대로인지,
+    /// 빈 내용은 거절하는지, SwiftData 에 남아 저장소를 다시 열어도 고친 내용인지 확인한다.
+    private static func praiseEditChecks() -> String? {
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("selftest-edit-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        func sameMoment(_ a: Date, _ b: Date) -> Bool { abs(a.timeIntervalSince(b)) < 0.001 }
+
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let storeURL = folder.appendingPathComponent("EditSelfTest.store")
+            let twoHoursAgo = Date.now.addingTimeInterval(-2 * 60 * 60)
+            let voice = PraiseEntry(content: "점검 음성 기록", category: .rest, source: .voice,
+                                    transcript: "점검 음성 원문", createdAt: twoHoursAgo)
+            let text = PraiseEntry(content: "점검 글 기록", category: nil, source: .text,
+                                   createdAt: twoHoursAgo.addingTimeInterval(60))
+
+            let store: PraiseStore
+            do {
+                let repository = try SwiftDataPraiseRepository(storeURL: storeURL)
+                try repository.insert(voice)
+                try repository.insert(text)
+                store = PraiseStore(repository: repository, calendar: calendar)
+            }
+
+            // 1) 음성 기록: 내용(앞뒤 공백은 지움)·카테고리만 바뀐다
+            guard store.update(voice, content: "  고친 음성 기록  ", category: .growth) else {
+                return "edit: voice update failed \(store.errorMessage ?? "")"
+            }
+            guard store.entries.count == 2,
+                  let v = store.entries.first(where: { $0.id == voice.id })
+            else { return "edit: entry count changed \(store.entries.count)" }
+            guard v.content == "고친 음성 기록", v.category == .growth else { return "edit: voice content/category \(v)" }
+            guard v.source == .voice, v.transcript == "점검 음성 원문", sameMoment(v.createdAt, twoHoursAgo) else {
+                return "edit: voice source/transcript/createdAt changed \(v)"
+            }
+            guard v.updatedAt > v.createdAt else { return "edit: updatedAt not moved" }
+
+            // 2) 글 기록: 카테고리를 새로 고르고, 다시 없앨 수 있다
+            guard store.update(text, content: "고친 글 기록", category: .kindness) else { return "edit: text update failed" }
+            guard let t1 = store.entries.first(where: { $0.id == text.id }),
+                  t1.content == "고친 글 기록", t1.category == .kindness, t1.source == .text
+            else { return "edit: text update not applied" }
+            guard store.update(t1, content: t1.content, category: nil),
+                  store.entries.first(where: { $0.id == text.id })?.category == nil
+            else { return "edit: category not cleared" }
+
+            // 3) 빈 내용은 거절하고 원래 기록을 그대로 둔다 (취소와 같은 결과)
+            if store.update(text, content: "  \n ", category: .rest) { return "edit: accepted empty content" }
+            guard let t2 = store.entries.first(where: { $0.id == text.id }),
+                  t2.content == "고친 글 기록", t2.category == nil
+            else { return "edit: empty update changed the entry" }
+
+            // 4) 최대 길이를 넘으면 잘라서 저장한다
+            guard store.update(text, content: String(repeating: "가", count: PraiseEntry.maxContentLength + 20), category: nil),
+                  store.entries.first(where: { $0.id == text.id })?.content.count == PraiseEntry.maxContentLength
+            else { return "edit: long content not trimmed" }
+
+            // 5) 저장소를 다시 열어도 고친 내용이 남아 있다 (앱을 다시 켠 것과 같다)
+            let reopened = try SwiftDataPraiseRepository(storeURL: storeURL)
+            guard let saved = try reopened.fetchAll().first(where: { $0.id == voice.id }),
+                  saved.content == "고친 음성 기록", saved.category == .growth, saved.source == .voice,
+                  saved.transcript == "점검 음성 원문", sameMoment(saved.createdAt, twoHoursAgo)
+            else { return "edit: voice edit not persisted" }
+
+            // 6) 없는 기록은 고치지 않고 오류 문구를 남긴다
+            store.errorMessage = nil
+            if store.update(PraiseEntry(content: "없는 기록"), content: "고침", category: nil) { return "edit: updated a missing entry" }
+            guard store.errorMessage != nil else { return "edit: missing entry gave no message" }
+            guard store.entries.count == 2 else { return "edit: missing update changed entries" }
+
+            print("SELFTEST praiseEdit ok")
+            return nil
+        } catch {
+            return "edit: error \(error)"
         }
     }
 
