@@ -239,24 +239,24 @@ final class PraiseFlowUITests: XCTestCase {
         // 5-1) 캘린더에서 길게 눌러 수정: 원래 내용·카테고리가 채워져 열리고, 취소하면 아무것도 바뀌지 않는다
         let editedText = praiseText + " and stretched"
         let beforeLabel = scrollToRow(containing: token).label
-        var editor = openEditMenu(forRowContaining: token)
-        XCTAssertTrue(waitForText(editor, praiseText, timeout: 5), "수정 시트에 원래 내용이 없어요: \(String(describing: editor.value))")
+        var editSheet = openEditMenu(forRowContaining: token)
+        XCTAssertTrue(waitForText(editSheet, praiseText, timeout: 5), "수정 시트에 원래 내용이 없어요: \(String(describing: editSheet.value))")
         XCTAssertTrue(waitForLabelContaining(element("editor.editingNote"), "글로 남긴 기록이에요", timeout: 5), "수정 시트에 기록 안내가 없어요")
         XCTAssertTrue(element("editor.category.rest").isSelected, "수정 시트에 원래 카테고리(쉼)가 선택되어 있지 않아요")
-        appendInEditor(editor, " and stretched")
+        appendInEditor(editSheet, " and stretched")
         shot("edit-calendar-sheet")
         element("editor.cancel").tap()
-        XCTAssertTrue(waitForDisappearance(of: editor), "취소해도 수정 시트가 닫히지 않았어요")
+        XCTAssertTrue(waitForDisappearance(of: editSheet), "취소해도 수정 시트가 닫히지 않았어요")
         XCTAssertFalse(row(containing: "and stretched").exists, "수정을 취소했는데 내용이 바뀌었어요")
         XCTAssertEqual(scrollToRow(containing: token).label, beforeLabel, "수정을 취소했는데 기록이 달라졌어요")
 
         // 5-2) 다시 수정해 저장: 캘린더에 바로 반영 · 내용 말고는(시각·방식·카테고리) 그대로
-        editor = openEditMenu(forRowContaining: token)
-        appendInEditor(editor, " and stretched")
+        editSheet = openEditMenu(forRowContaining: token)
+        appendInEditor(editSheet, " and stretched")
         let saveEdit = element("editor.save")
         XCTAssertEqual(saveEdit.label, "수정한 내용 저장하기", "수정 시트의 저장 버튼 이름이 달라요")
         saveEdit.tap()
-        XCTAssertTrue(waitForDisappearance(of: editor), "수정을 저장해도 시트가 닫히지 않았어요")
+        XCTAssertTrue(waitForDisappearance(of: editSheet), "수정을 저장해도 시트가 닫히지 않았어요")
         let editedRow = row(containing: editedText)
         XCTAssertTrue(editedRow.waitForExistence(timeout: 10), "캘린더에 고친 내용이 바로 나오지 않았어요: \(row(containing: token).label)")
         XCTAssertEqual(editedRow.label, beforeLabel.replacingOccurrences(of: praiseText, with: editedText),
