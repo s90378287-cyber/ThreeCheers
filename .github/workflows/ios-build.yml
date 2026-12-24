@@ -79,18 +79,15 @@ jobs:
           ls -la "$APP" | head -20
           echo "Fonts in app bundle (title font NanumSquareRound):"
           find "$APP" -name "*.ttf" | sed "s|$APP/||" || true
-          # App Store 1.0 심사: 개인정보 매니페스트(앱·위젯)와 iPhone 전용(UIDeviceFamily = [1])
-          for B in "$APP" "$APP/PlugIns/PpudutWidget.appex"; do
-            if [ ! -d "$B" ]; then echo "(없음) $B"; continue; fi
-            M="$B/PrivacyInfo.xcprivacy"
-            if [ ! -f "$M" ]; then echo "::error::PrivacyInfo.xcprivacy 가 없어요: $B"; exit 1; fi
-            plutil -lint "$M"
-            plutil -extract NSPrivacyTracking raw -o - "$M"
-            plutil -extract NSPrivacyAccessedAPITypes json -o - "$M"; echo
-            FAMILY=$(plutil -extract UIDeviceFamily json -o - "$B/Info.plist" 2>/dev/null | tr -d "[:space:]" || echo "(none)")
-            echo "UIDeviceFamily $(basename "$B"): $FAMILY"
-            if [ "$FAMILY" != "[1]" ]; then echo "::error::UIDeviceFamily 가 iPhone 전용([1])이 아니에요: $B"; exit 1; fi
-          done
+          # App Store 1.0 심사: 개인정보 매니페스트. 이 빌드는 Package.swift(SwiftPM) 결과라
+          # supportedDeviceFamilies [.pad, .phone] → UIDeviceFamily [1,2] 가 맞다 (Swift Playgrounds 용).
+          # iPhone 전용([1]) 확인은 ci/project.yml 빌드(UI 테스트 단계 dd-ui, testflight.yml)에서 한다.
+          M="$APP/PrivacyInfo.xcprivacy"
+          if [ ! -f "$M" ]; then echo "::error::PrivacyInfo.xcprivacy 가 없어요: $APP"; exit 1; fi
+          plutil -lint "$M"
+          plutil -extract NSPrivacyTracking raw -o - "$M"
+          plutil -extract NSPrivacyAccessedAPITypes json -o - "$M"; echo
+          echo "UIDeviceFamily (SwiftPM, 참고용): $(plutil -extract UIDeviceFamily json -o - "$APP/Info.plist" 2>/dev/null | tr -d '[:space:]' || echo '(none)')"
 
       - name: Launch in iPhone simulator and capture screens
         run: |
@@ -186,7 +183,21 @@ jobs:
           echo "UI test app CFBundleIconName: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName' "$RUNNER_TEMP/dd-ui/Build/Products/Debug-iphonesimulator/ThreeCheers.app/Info.plist" 2>/dev/null || echo '(없음)')"
           echo "Swift files compiled for UI test app: $(grep -cE '^SwiftCompile .*ThreeCheers\.swiftpm/.*\.swift' "$RUNNER_TEMP/uitest.log" || true)"
           ls -la "$RUNNER_TEMP/shots/uitest" || true
+          # App Store 1.0: ci/project.yml 로 만든 앱·위젯 번들이 iPhone 전용(UIDeviceFamily = [1])이고
+          # 개인정보 매니페스트를 가졌는지 확인한다 (testflight.yml 아카이브 검사와 같은 조건)
+          UI_APP="$RUNNER_TEMP/dd-ui/Build/Products/Debug-iphonesimulator/ThreeCheers.app"
+          BUNDLE_FAIL=0
+          for B in "$UI_APP" "$UI_APP/PlugIns/PpudutWidget.appex"; do
+            if [ ! -d "$B" ]; then echo "::error::번들이 없어요: $B"; BUNDLE_FAIL=1; continue; fi
+            if [ -f "$B/PrivacyInfo.xcprivacy" ] && plutil -lint "$B/PrivacyInfo.xcprivacy"; then :; else
+              echo "::error::PrivacyInfo.xcprivacy 가 없거나 잘못됐어요: $B"; BUNDLE_FAIL=1
+            fi
+            FAMILY=$(plutil -extract UIDeviceFamily json -o - "$B/Info.plist" 2>/dev/null | tr -d '[:space:]' || echo "(none)")
+            echo "UIDeviceFamily $(basename "$B"): $FAMILY"
+            if [ "$FAMILY" != "[1]" ]; then echo "::error::UIDeviceFamily 가 iPhone 전용([1])이 아니에요: $B"; BUNDLE_FAIL=1; fi
+          done
           grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/uitest.log"
+          [ "$BUNDLE_FAIL" = 0 ]
 
       - name: Publish screenshots to the screenshots branch
         # main push → screenshots 브랜치, 같은 저장소의 PR → screenshots-pr 브랜치 (머지 전에 꽃 그림·화면 확인용)
