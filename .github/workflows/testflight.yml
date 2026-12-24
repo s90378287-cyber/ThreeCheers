@@ -159,6 +159,15 @@ jobs:
           [ -f "$APP/Assets.car" ] || { echo "::error::Assets.car 가 없어요"; FAIL=1; }
           [ -f "$APP/AppIcon60x60@2x.png" ] || { echo "::error::AppIcon60x60@2x.png 가 없어요"; FAIL=1; }
           [ "$ICON_NAME" = "AppIcon" ] || { echo "::error::CFBundleIconName 이 AppIcon 이 아니에요"; FAIL=1; }
+          # 개인정보 매니페스트 · iPhone 전용 (앱과 위젯 모두)
+          for B in "$APP" "$APP/PlugIns/PpudutWidget.appex"; do
+            [ -d "$B" ] || continue
+            [ -f "$B/PrivacyInfo.xcprivacy" ] && plutil -lint "$B/PrivacyInfo.xcprivacy" \
+              || { echo "::error::PrivacyInfo.xcprivacy 가 없거나 잘못됐어요: $B"; FAIL=1; }
+            FAMILY=$(plutil -extract UIDeviceFamily json -o - "$B/Info.plist" 2>/dev/null | tr -d "[:space:]" || echo "(none)")
+            echo "UIDeviceFamily $(basename "$B"): $FAMILY"
+            [ "$FAMILY" = "[1]" ] || { echo "::error::UIDeviceFamily 가 iPhone 전용([1])이 아니에요: $B"; FAIL=1; }
+          done
 
           # 위젯 확장: 앱 안 PlugIns 에 들어가고, 번들 ID · 빌드 번호가 맞아야 한다
           WIDGET="$APP/PlugIns/PpudutWidget.appex"

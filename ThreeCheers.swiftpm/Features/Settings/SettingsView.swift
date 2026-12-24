@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 설정 화면. 아직 구현되지 않은 항목은 비활성 + "준비 중" 으로 표시한다.
+/// 설정 화면. 아직 구현되지 않은 기능(iCloud 동기화 등)은 행을 만들지 않는다 — App Store 심사 2.1(미완성) 대비.
 struct SettingsView: View {
     @Environment(PraiseStore.self) private var store
     @Environment(ThemeManager.self) private var theme
@@ -98,7 +98,6 @@ struct SettingsView: View {
                 }
 
                 Section("기능") {
-                    ComingSoonRow(title: "iCloud 동기화", systemImage: "icloud", isReady: FeatureFlags.iCloudSync)
                     NavigationLink {
                         WidgetPreviewScreen()
                     } label: {
@@ -127,7 +126,6 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("settings.quickChips")
-                    ComingSoonRow(title: "음성 기록", systemImage: "mic", isReady: FeatureFlags.voiceRecording)
                 }
             }
             .scrollContentBackground(.hidden)
@@ -224,26 +222,6 @@ private struct ThemeSwatchButton: View {
         .accessibilityValue(isSelected ? "선택됨" : "")
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
         .accessibilityIdentifier("theme.\(option.rawValue)")
-    }
-}
-
-/// 기능 행. 준비되지 않았으면 비활성 + 배지
-private struct ComingSoonRow: View {
-    let title: String
-    let systemImage: String
-    let isReady: Bool
-
-    var body: some View {
-        HStack {
-            Label(title, systemImage: systemImage)
-                .foregroundStyle(isReady ? TCColor.ink : TCColor.inkSecondary)
-            Spacer()
-            if !isReady {
-                TCComingSoonBadge()
-            }
-        }
-        .disabled(!isReady)
-        .accessibilityElement(children: .combine)
     }
 }
 

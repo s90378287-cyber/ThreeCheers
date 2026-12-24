@@ -34,7 +34,7 @@ targets:
       - ../ThreeCheers.swiftpm/Features
       - ../ThreeCheers.swiftpm/Models
       - ../ThreeCheers.swiftpm/Services
-      # 제목용 둥근 고딕 폰트(.ttf). XcodeGen 이 리소스로 복사한다.
+      # 제목용 둥근 고딕 폰트(.ttf)·에셋·개인정보 매니페스트(PrivacyInfo.xcprivacy). XcodeGen 이 리소스로 복사한다.
       - ../ThreeCheers.swiftpm/Resources
     info:
       path: Generated/Info.plist
@@ -80,7 +80,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.threecheers.app
         # 앱 아이콘 V1 (Resources/Assets.xcassets/AppIcon.appiconset, Package.swift 의 .asset("AppIcon") 과 같은 그림)
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        TARGETED_DEVICE_FAMILY: "1,2"
+        # iPhone 전용 (1.0 심사: iPad 스크린샷 조건 없음). iPad 에서는 iPhone 앱 호환 모드로 열린다.
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: NO
 
   # 홈 화면 위젯 「뿌듯」 (작은·중간 크기). 앱과 함께 쓰는 파일만 골라 컴파일한다.
@@ -110,6 +111,7 @@ targets:
       - path: ../ThreeCheers.swiftpm/DesignSystem/Components/TCFlowerPainterMore.swift
       - path: ../ThreeCheers.swiftpm/DesignSystem/Components/TCGardenFlower.swift
       - path: ../ThreeCheers.swiftpm/Features/Widget/PpudutWidgetViews.swift
+      # 폰트·에셋 + PrivacyInfo.xcprivacy (위젯도 App Group UserDefaults 를 읽어 같은 매니페스트를 넣는다)
       - path: ../ThreeCheers.swiftpm/Resources
     info:
       path: Generated/PpudutWidget-Info.plist
@@ -132,7 +134,8 @@ targets:
       base:
         PRODUCT_NAME: PpudutWidget
         PRODUCT_BUNDLE_IDENTIFIER: com.threecheers.app.widget
-        TARGETED_DEVICE_FAMILY: "1,2"
+        # 앱과 같이 iPhone 전용
+        TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: NO
         SKIP_INSTALL: YES
 

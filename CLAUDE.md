@@ -16,6 +16,7 @@
 - 화면 확인: 같은 워크플로가 iPhone 시뮬레이터에서 5개 화면(홈·캘린더·칭찬 작성·결산·설정)을 캡처해 `screenshots` 브랜치에 올린다. 화면을 바꾸면 push 후 이 브랜치의 이미지를 직접 확인한다 (`git fetch origin screenshots`).
 - 꽃 그림(정원·꽃다발·위젯·카드)은 `DesignSystem/Components/TCFlowerPainter.swift`(Canvas 벡터), 색은 `DesignSystem/TCFlowerPalette.swift` 만 쓴다. 이모지·외부 이미지 금지. 스타일은 앱 아이콘 V1(`docs/뿌듯-AppIcon-1024.png`)과 같은 굵은 선 카툰 캐릭터: 먹갈색 외곽선(`TCFlowerPalette.outlineHex`)·플랫 채움·하이라이트 1개·꽃마다 다른 얼굴(`TCFlowerPainter.face(for:)`). 선 두께는 `lineWidth(radius:)` 로 한 그림 안에서 통일한다. 꽃다발(`TCBouquetView.swift`)은 꽃 아래(줄기 쪽)에서 낮게 감싼 크라프트지(`TCFlowerPalette.kraftHex`·`kraftShadeHex`, 테마와 상관없이 고정, 허리 X 교차 + 사다리꼴 치마 + 줄기 끝단)와 얇은 두 고리 리본(리본 색만 테마)으로 그린다 — 참고 `docs/뿌듯-꽃다발-포장지-참고.png`.
 - 앱 아이콘: `Resources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` (Package.swift `.asset("AppIcon")`, ci/project.yml `ASSETCATALOG_COMPILER_APPICON_NAME`). CI 가 `CFBundleIconName = AppIcon` 을 확인한다.
+- App Store 1.0 준비: 개인정보 매니페스트 `ThreeCheers.swiftpm/Resources/PrivacyInfo.xcprivacy`(추적 없음·수집 데이터 없음, UserDefaults 사유 `CA92.1`·`1C8F.1`)는 `ci/project.yml` 이 Resources 폴더째 앱과 위젯에 넣는다. 새 Required Reason API(파일 시각·디스크 용량·부팅 시간 등)를 쓰면 이 파일에 사유를 더한다. `ci/project.yml` 의 앱·위젯은 iPhone 전용(`TARGETED_DEVICE_FAMILY: "1"`) — CI 가 두 번들의 매니페스트와 `UIDeviceFamily = [1]` 을 확인한다. `Package.swift` 의 `supportedDeviceFamilies` 는 iPad Playgrounds 실행용이라 `.pad` 를 남긴다.
 - 위젯 확장이 함께 컴파일하는 앱 파일은 `ci/project.yml` 의 PpudutWidget sources 에 하나씩 적혀 있다. 그 파일에 앱 전용 타입(PraiseStore 등)을 쓰지 않는다.
 - 그 달의 꽃은 `Models/MonthFlowerSeedStore.swift`(UserDefaults 에 "yyyy-MM" → 꽃 영구 저장)에서 정한다. 이미 저장된 달의 꽃을 바꾸지 않는다. 꽃은 24종(`GardenFlower`), 새 꽃 그림은 `TCFlowerPainterMore.swift`.
 - 빠른 뿌듯 칩 목록(기본 8개 + 사용자 칩)은 `Models/QuickChipStore.swift`(App Group UserDefaults)에서만 읽고 바꾼다. 기본 칩 id(water 등)는 바꾸지 않는다.
@@ -31,7 +32,7 @@
    검증 결과는 `docs/VERIFICATION.md`의 표에 근거와 함께 기록한다.
 2. **가짜 사용자 기록을 실제 데이터처럼 화면에 넣지 않는다.** 데이터가 없으면 빈 상태 화면을 보여 준다.
    `#Preview` 에서 예시 데이터가 필요하면 `PreviewSamples` 처럼 이름으로 예시임을 드러내고, 앱 실행 경로에서는 절대 쓰지 않는다.
-3. 아직 구현되지 않은 기능은 `FeatureFlags` 로 끄고, UI에서 **비활성 + "준비 중" 배지**로 표시한다.
+3. 아직 구현되지 않은 기능은 `FeatureFlags` 로 끄고, **출시 화면에는 보이지 않게 숨긴다** (App Store 심사 2.1 미완성 기능 대비 — 2026-12-24 설정의 'iCloud 동기화 준비 중'·중복 '음성 기록' 행 제거). "준비 중" 배지(`TCComingSoonBadge`)를 새 화면에 쓰지 않는다.
 4. 비밀 값(API 키 등)은 커밋하지 않는다. `.gitignore` 를 지킨다.
 
 ## 구조

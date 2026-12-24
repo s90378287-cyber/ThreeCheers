@@ -79,6 +79,18 @@ jobs:
           ls -la "$APP" | head -20
           echo "Fonts in app bundle (title font NanumSquareRound):"
           find "$APP" -name "*.ttf" | sed "s|$APP/||" || true
+          # App Store 1.0 심사: 개인정보 매니페스트(앱·위젯)와 iPhone 전용(UIDeviceFamily = [1])
+          for B in "$APP" "$APP/PlugIns/PpudutWidget.appex"; do
+            if [ ! -d "$B" ]; then echo "(없음) $B"; continue; fi
+            M="$B/PrivacyInfo.xcprivacy"
+            if [ ! -f "$M" ]; then echo "::error::PrivacyInfo.xcprivacy 가 없어요: $B"; exit 1; fi
+            plutil -lint "$M"
+            plutil -extract NSPrivacyTracking raw -o - "$M"
+            plutil -extract NSPrivacyAccessedAPITypes json -o - "$M"; echo
+            FAMILY=$(plutil -extract UIDeviceFamily json -o - "$B/Info.plist" 2>/dev/null | tr -d "[:space:]" || echo "(none)")
+            echo "UIDeviceFamily $(basename "$B"): $FAMILY"
+            if [ "$FAMILY" != "[1]" ]; then echo "::error::UIDeviceFamily 가 iPhone 전용([1])이 아니에요: $B"; exit 1; fi
+          done
 
       - name: Launch in iPhone simulator and capture screens
         run: |
