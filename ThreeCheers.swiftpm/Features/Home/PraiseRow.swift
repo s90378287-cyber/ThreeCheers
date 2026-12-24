@@ -31,6 +31,21 @@ struct PraiseRow: View {
     }
 }
 
+extension View {
+    /// 기록 행을 길게 누르면 나오는 메뉴: 수정 · 삭제. 홈·캘린더가 함께 쓴다.
+    /// UI 테스트가 메뉴 버튼 이름 "수정"·"삭제" 로 찾는다. 이름을 바꾸지 않는다.
+    func praiseRowMenu(onEdit: @escaping () -> Void, onDelete: @escaping () -> Void) -> some View {
+        contextMenu {
+            Button(action: onEdit) {
+                Label("수정", systemImage: "pencil")
+            }
+            Button(role: .destructive, action: onDelete) {
+                Label("삭제", systemImage: "trash")
+            }
+        }
+    }
+}
+
 /// 카테고리 표시용 작은 칩
 struct CategoryChip: View {
     let category: PraiseCategory

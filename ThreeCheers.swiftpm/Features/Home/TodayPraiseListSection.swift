@@ -3,6 +3,7 @@ import SwiftUI
 /// 오늘 작성한 칭찬 목록. 기록이 없으면 빈 상태를 보여 준다.
 struct TodayPraiseListSection: View {
     let entries: [PraiseEntry]
+    let onEdit: (PraiseEntry) -> Void
     let onDelete: (PraiseEntry) -> Void
 
     var body: some View {
@@ -13,7 +14,7 @@ struct TodayPraiseListSection: View {
                     .foregroundStyle(TCColor.ink)
                 Spacer()
                 if !entries.isEmpty {
-                    Text("길게 눌러 삭제")
+                    Text("길게 눌러 수정·삭제")
                         .font(TCFont.caption)
                         .foregroundStyle(TCColor.inkSecondary)
                 }
@@ -33,13 +34,7 @@ struct TodayPraiseListSection: View {
                 VStack(spacing: TCSpacing.sm) {
                     ForEach(entries) { entry in
                         PraiseRow(entry: entry)
-                            .contextMenu {
-                                Button(role: .destructive) {
-                                    onDelete(entry)
-                                } label: {
-                                    Label("삭제", systemImage: "trash")
-                                }
-                            }
+                            .praiseRowMenu(onEdit: { onEdit(entry) }, onDelete: { onDelete(entry) })
                     }
                 }
             }

@@ -5,6 +5,8 @@ struct PraiseCalendarView: View {
     @Environment(PraiseStore.self) private var store
     @State private var displayedMonth: Date = .now
     @State private var selectedDate: Date = .now
+    /// 길게 눌러 '수정'을 고른 기록. 값이 있으면 글 작성 시트를 수정 모드로 연다.
+    @State private var editingEntry: PraiseEntry?
 
     private var calendar: Calendar { store.calendar }
 
@@ -39,6 +41,10 @@ struct PraiseCalendarView: View {
             }
             .tcScreenBackground()
             .toolbar(.hidden, for: .navigationBar)
+            .sheet(item: $editingEntry) { entry in
+                PraiseEditorSheet(editing: entry)
+                    .environment(store)
+            }
         }
     }
 
@@ -126,9 +132,17 @@ struct PraiseCalendarView: View {
         let entries = store.entries(on: selectedDate)
 
         return VStack(alignment: .leading, spacing: TCSpacing.sm) {
-            Text(TCDateFormat.dayWithWeekday(selectedDate))
-                .font(TCFont.title)
-                .foregroundStyle(TCColor.ink)
+            HStack {
+                Text(TCDateFormat.dayWithWeekday(selectedDate))
+                    .font(TCFont.title)
+                    .foregroundStyle(TCColor.ink)
+                Spacer()
+                if !entries.isEmpty {
+                    Text("길게 눌러 수정·삭제")
+                        .font(TCFont.caption)
+                        .foregroundStyle(TCColor.inkSecondary)
+                }
+            }
 
             if entries.isEmpty {
                 TCCard {
@@ -141,6 +155,7 @@ struct PraiseCalendarView: View {
             } else {
                 ForEach(entries) { entry in
                     PraiseRow(entry: entry)
+                        .praiseRowMenu(onEdit: { editingEntry = entry }, onDelete: { store.delete(entry) })
                 }
             }
         }

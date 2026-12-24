@@ -140,6 +140,29 @@ final class PraiseStore {
         return imported
     }
 
+    /// 이미 남긴 칭찬의 내용·카테고리를 고친다. 성공하면 true.
+    /// 글·음성·빠른 기록 모두 같은 방식으로 고치고, 기록 방식(`source`)·남긴 시각(`createdAt`)·
+    /// 음성 원문(`transcript`)·오디오 파일은 그대로 둔다. 바뀐 시각은 `updatedAt` 에만 남긴다.
+    @discardableResult
+    func update(_ entry: PraiseEntry, content: String, category: PraiseCategory?) -> Bool {
+        let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return false }
+
+        // 화면이 들고 있던 값이 오래됐을 수 있으니 저장소에서 읽은 최신 기록을 기준으로 고친다.
+        var edited = entries.first(where: { $0.id == entry.id }) ?? entry
+        edited.content = String(trimmed.prefix(PraiseEntry.maxContentLength))
+        edited.category = category
+        edited.updatedAt = .now
+        do {
+            try repository.update(edited)
+            reload()
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
     func delete(_ entry: PraiseEntry) {
         do {
             try repository.delete(id: entry.id)
