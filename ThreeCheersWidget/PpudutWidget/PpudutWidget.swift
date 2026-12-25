@@ -81,6 +81,8 @@ struct PpudutTodayEntryView: View {
         }
         .containerBackground(for: .widget) { PpudutWidgetBackground(theme: entry.theme) }
         .widgetURL(entry.tap.url)
+        // 앱의 설정 > 언어 / Language 에서 고른 언어로 그린다 (App Group 의 같은 값)
+        .environment(\.locale, L10n.locale)
     }
 }
 
@@ -99,6 +101,8 @@ struct PpudutQuickWidget: Widget {
             }
             .containerBackground(for: .widget) { PpudutWidgetBackground(theme: entry.theme) }
             .widgetURL(entry.tap.url)
+            // 앱의 설정 > 언어 / Language 에서 고른 언어로 그린다 (App Group 의 같은 값)
+            .environment(\.locale, L10n.locale)
         }
         .configurationDisplayName("빠른 뿌듯")
         .description("칩을 누르면 앱을 열지 않고 바로 오늘의 뿌듯으로 남겨요.")
@@ -135,6 +139,8 @@ struct PpudutGardenEntryView: View {
         }
         .containerBackground(for: .widget) { PpudutWidgetBackground(theme: entry.theme) }
         .widgetURL(entry.tap.url)
+        // 앱의 설정 > 언어 / Language 에서 고른 언어로 그린다 (App Group 의 같은 값)
+        .environment(\.locale, L10n.locale)
     }
 }
 
@@ -172,6 +178,8 @@ struct PpudutLockEntryView: View {
         }
         .containerBackground(for: .widget) { Color.clear }
         .widgetURL(entry.tap.url)
+        // 앱의 설정 > 언어 / Language 에서 고른 언어로 그린다 (App Group 의 같은 값)
+        .environment(\.locale, L10n.locale)
     }
 }
 

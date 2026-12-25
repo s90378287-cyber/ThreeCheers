@@ -19,7 +19,7 @@ enum DictationEvent: Equatable {
     case text(String)
     /// 받아쓰기가 끝남 (멈춤·시간 초과·인식 완료)
     case finished
-    /// 오류 — 사용자에게 보여 줄 한국어 문구
+    /// 오류 — 사용자에게 보여 줄 문구 (앱 언어)
     case failed(String)
 }
 
@@ -61,13 +61,14 @@ enum DictationError: Error {
     case unavailable
 }
 
-/// Apple Speech(SFSpeechRecognizer, ko-KR) + AVAudioEngine 실시간 받아쓰기.
+/// Apple Speech(SFSpeechRecognizer) + AVAudioEngine 실시간 받아쓰기.
+/// 인식 언어는 앱 언어를 따른다: 한국어 ko-KR, 영어 en-US (`L10n.speechLocaleIdentifier`, 받아쓰기를 열 때 정한다).
 /// 기기 안 인식(requiresOnDeviceRecognition)을 먼저 쓰고, 기기가 지원하지 않거나 기기 인식이
 /// 글을 하나도 내지 못하고 실패하면 한 번만 Apple 서버 인식으로 다시 시작한다.
 /// 녹음 소리는 파일로 남기지 않는다 (글만 저장).
 @MainActor
 final class AppleSpeechTranscriber: SpeechTranscribing {
-    private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "ko-KR"))
+    private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: L10n.speechLocaleIdentifier))
     private let audioEngine = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
@@ -136,7 +137,7 @@ final class AppleSpeechTranscriber: SpeechTranscribing {
                 } catch {}
             }
             stopAudio()
-            onEvent?(receivedText ? .finished : .failed("목소리를 알아듣지 못했어요. 다시 말하거나 글로 써 주세요."))
+            onEvent?(receivedText ? .finished : .failed(String(localized: "목소리를 알아듣지 못했어요. 다시 말하거나 글로 써 주세요.", bundle: .l10n)))
             return
         }
         if isFinal {
@@ -221,13 +222,13 @@ final class ScriptedTranscriber: SpeechTranscribing {
                 self.onEvent?(.text(self.spoken.joined(separator: " ")))
             }
             guard !Task.isCancelled, let self else { return }
-            self.onEvent?(words.isEmpty ? .failed("목소리를 알아듣지 못했어요. 다시 말하거나 글로 써 주세요.") : .finished)
+            self.onEvent?(words.isEmpty ? .failed(String(localized: "목소리를 알아듣지 못했어요. 다시 말하거나 글로 써 주세요.", bundle: .l10n)) : .finished)
         }
     }
 
     func stop() {
         feeding?.cancel()
-        onEvent?(spoken.isEmpty ? .failed("목소리를 알아듣지 못했어요. 다시 말하거나 글로 써 주세요.") : .finished)
+        onEvent?(spoken.isEmpty ? .failed(String(localized: "목소리를 알아듣지 못했어요. 다시 말하거나 글로 써 주세요.", bundle: .l10n)) : .finished)
     }
 
     func cancel() {

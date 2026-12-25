@@ -30,9 +30,9 @@ struct YearPraiseCardView: View {
             }
 
             HStack(spacing: TCSpacing.xs) {
-                stat(value: "\(card.total)", unit: "개", title: "모은 뿌듯")
-                stat(value: "\(card.recordedDays)", unit: "일", title: "기록한 날")
-                stat(value: "\(card.longestStreak)", unit: "일", title: "가장 긴 연속")
+                stat(value: "\(card.total)", unit: String(localized: "unit.count", defaultValue: "개", bundle: .l10n), title: String(localized: "모은 뿌듯", bundle: .l10n))
+                stat(value: "\(card.recordedDays)", unit: String(localized: "unit.days", defaultValue: "일", bundle: .l10n), title: String(localized: "기록한 날", bundle: .l10n))
+                stat(value: "\(card.longestStreak)", unit: String(localized: "unit.days", defaultValue: "일", bundle: .l10n), title: String(localized: "가장 긴 연속", bundle: .l10n))
             }
 
             if !card.top.isEmpty {

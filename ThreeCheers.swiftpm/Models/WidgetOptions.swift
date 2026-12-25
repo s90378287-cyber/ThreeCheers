@@ -14,12 +14,12 @@ enum WidgetThemeChoice: String, CaseIterable, Codable {
 
     var title: String {
         switch self {
-        case .app: return "앱 테마 따르기"
-        case .lilac: return "라일락"
-        case .pink: return "연핑크"
-        case .blue: return "연블루"
-        case .mint: return "연두"
-        case .lemon: return "레몬"
+        case .app: return String(localized: "앱 테마 따르기", bundle: .l10n)
+        case .lilac: return String(localized: "라일락", bundle: .l10n)
+        case .pink: return String(localized: "연핑크", bundle: .l10n)
+        case .blue: return String(localized: "연블루", bundle: .l10n)
+        case .mint: return String(localized: "연두", bundle: .l10n)
+        case .lemon: return String(localized: "레몬", bundle: .l10n)
         }
     }
 
@@ -38,9 +38,9 @@ enum WidgetTapTarget: String, CaseIterable, Codable {
 
     var title: String {
         switch self {
-        case .write: return "바로 쓰기"
-        case .home: return "홈"
-        case .garden: return "이달의 정원"
+        case .write: return String(localized: "바로 쓰기", bundle: .l10n)
+        case .home: return String(localized: "홈", bundle: .l10n)
+        case .garden: return String(localized: "이달의 정원", bundle: .l10n)
         }
     }
 

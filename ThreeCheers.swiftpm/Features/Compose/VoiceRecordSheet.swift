@@ -85,7 +85,7 @@ struct VoiceRecordSheet: View {
 
     private var micSection: some View {
         VStack(spacing: TCSpacing.sm) {
-            Text(phase == .listening ? "듣고 있어요. 편하게 말해 주세요." : "마이크를 누르면 다시 받아써요.")
+            Text(phase == .listening ? String(localized: "듣고 있어요. 편하게 말해 주세요.", bundle: .l10n) : String(localized: "마이크를 누르면 다시 받아써요.", bundle: .l10n))
                 .font(TCFont.title)
                 .foregroundStyle(TCColor.ink)
                 .multilineTextAlignment(.center)
@@ -105,7 +105,7 @@ struct VoiceRecordSheet: View {
             }
             .buttonStyle(TCPressableStyle())
             .disabled(phase == .preparing)
-            .accessibilityLabel(phase == .listening ? "받아쓰기 멈추기" : "받아쓰기 시작")
+            .accessibilityLabel(phase == .listening ? String(localized: "받아쓰기 멈추기", bundle: .l10n) : String(localized: "받아쓰기 시작", bundle: .l10n))
             .accessibilityIdentifier("voice.mic")
 
             Text(VoiceDraft.elapsedText(elapsed))
@@ -115,7 +115,7 @@ struct VoiceRecordSheet: View {
                 .accessibilityLabel("녹음 시간 \(VoiceDraft.spokenElapsed(elapsed))")
                 .accessibilityIdentifier("voice.elapsed")
 
-            Text(transcriber.isOnDevice ? "기기 안에서 받아써요 · 최대 1분" : "Apple 음성 인식으로 받아써요 · 최대 1분")
+            Text(transcriber.isOnDevice ? String(localized: "기기 안에서 받아써요 · 최대 1분", bundle: .l10n) : String(localized: "Apple 음성 인식으로 받아써요 · 최대 1분", bundle: .l10n))
                 .font(TCFont.micro)
                 .foregroundStyle(TCColor.inkSecondary)
                 .accessibilityIdentifier("voice.engine")
@@ -130,13 +130,13 @@ struct VoiceRecordSheet: View {
                 .foregroundStyle(TCColor.ink)
             Group {
                 if phase == .listening {
-                    Text(draft.text.isEmpty ? "말하는 내용이 여기에 바로 적혀요" : draft.text)
+                    Text(draft.text.isEmpty ? String(localized: "말하는 내용이 여기에 바로 적혀요", bundle: .l10n) : draft.text)
                         .font(TCFont.body)
                         .foregroundStyle(draft.text.isEmpty ? TCColor.inkDisabled : TCColor.ink)
                         .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 8)
-                        .accessibilityLabel(draft.text.isEmpty ? "아직 받아쓴 글이 없어요" : draft.text)
+                        .accessibilityLabel(draft.text.isEmpty ? String(localized: "아직 받아쓴 글이 없어요", bundle: .l10n) : draft.text)
                 } else {
                     TextEditor(text: $draft.text)
                         .font(TCFont.body)
@@ -209,9 +209,9 @@ struct VoiceRecordSheet: View {
 
     private func permissionTitle(_ reason: DictationPermission) -> String {
         switch reason {
-        case .microphoneDenied: return "마이크 권한이 꺼져 있어요"
-        case .speechDenied: return "음성 인식 권한이 꺼져 있어요"
-        case .unavailable: return "지금은 음성 인식을 쓸 수 없어요"
+        case .microphoneDenied: return String(localized: "마이크 권한이 꺼져 있어요", bundle: .l10n)
+        case .speechDenied: return String(localized: "음성 인식 권한이 꺼져 있어요", bundle: .l10n)
+        case .unavailable: return String(localized: "지금은 음성 인식을 쓸 수 없어요", bundle: .l10n)
         case .granted: return ""
         }
     }
@@ -219,9 +219,9 @@ struct VoiceRecordSheet: View {
     private func permissionMessage(_ reason: DictationPermission) -> String {
         switch reason {
         case .microphoneDenied, .speechDenied:
-            return "설정 앱 > 뿌듯에서 마이크와 음성 인식을 허용하면 말로 기록할 수 있어요. 지금은 아래에 글로 써도 돼요."
+            return String(localized: "설정 앱 > 뿌듯에서 마이크와 음성 인식을 허용하면 말로 기록할 수 있어요. 지금은 아래에 글로 써도 돼요.", bundle: .l10n)
         case .unavailable:
-            return "이 기기에서 한국어 음성 인식을 쓸 수 없어요. 아래에 글로 써 주세요."
+            return String(localized: "이 기기에서 한국어 음성 인식을 쓸 수 없어요. 아래에 글로 써 주세요.", bundle: .l10n)
         case .granted:
             return ""
         }
@@ -293,7 +293,7 @@ struct VoiceRecordSheet: View {
             phase = .listening
             startClock()
         } catch {
-            notice = "받아쓰기를 시작하지 못했어요. 글로 써 주세요."
+            notice = String(localized: "받아쓰기를 시작하지 못했어요. 글로 써 주세요.", bundle: .l10n)
             phase = .editing
         }
     }

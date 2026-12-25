@@ -124,8 +124,8 @@ struct SummaryView: View {
                         TCCard {
                             TCEmptyState(
                                 systemImage: "chart.bar",
-                                title: "\(periodName)에 남긴 뿌듯이 아직 없어요",
-                                message: "뿌듯을 남기면 여기에서 그래프로 모아 볼 수 있어요."
+                                title: String(localized: "\(periodName)에 남긴 뿌듯이 아직 없어요", bundle: .l10n),
+                                message: String(localized: "뿌듯을 남기면 여기에서 그래프로 모아 볼 수 있어요.", bundle: .l10n)
                             )
                         }
                     }
@@ -152,8 +152,8 @@ struct SummaryView: View {
             let card = YearPraiseCard(statistics: statistics)
             let bouquet = PraiseBouquet(interval: interval, entries: store.entries, calendar: store.calendar)
             ShareImageSheet(
-                title: "올해의 뿌듯 카드",
-                shareTitle: "\(String(card.year))년 올해의 뿌듯 카드",
+                title: String(localized: "올해의 뿌듯 카드", bundle: .l10n),
+                shareTitle: String(localized: "\(String(card.year))년 올해의 뿌듯 카드", bundle: .l10n),
                 imageDescription: card.spokenSummary,
                 exportName: "zz-share-year-card-\(ThemeManager.shared.selected.rawValue)",
                 cardSize: YearPraiseCardView.size
@@ -170,9 +170,9 @@ struct SummaryView: View {
             let bouquet = PraiseBouquet(interval: interval, entries: store.entries, calendar: store.calendar)
             let title = PraiseBouquet.title(isYear: period == .year, start: interval.start, calendar: store.calendar)
             ShareImageSheet(
-                title: "꽃다발 선물하기",
+                title: String(localized: "꽃다발 선물하기", bundle: .l10n),
                 shareTitle: title,
-                imageDescription: "\(title) 카드. 뿌듯 \(bouquet.total)개, 꽃 \(bouquet.bloomCount)송이",
+                imageDescription: String(localized: "\(title) 카드. 뿌듯 \(bouquet.total)개, 꽃 \(bouquet.bloomCount)송이", bundle: .l10n),
                 exportName: "zz-share-bouquet-\(period.rawValue)-\(ThemeManager.shared.selected.rawValue)",
                 cardSize: BouquetShareCard.size
             ) {

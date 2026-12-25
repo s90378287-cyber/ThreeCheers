@@ -105,10 +105,10 @@ struct WidgetSnapshot: Codable, Equatable {
     /// 오늘 개수에 맞춘 짧은 응원 (홈의 3칸과 같은 리듬)
     static func cheer(todayCount: Int) -> String {
         switch todayCount {
-        case ..<1: return "오늘의 첫 뿌듯을 남겨 볼까요?"
-        case 1: return "좋은 시작이에요! 두 칸 남았어요."
-        case 2: return "한 칸만 더 채워 봐요."
-        default: return "오늘의 3칸을 다 채웠어요!"
+        case ..<1: return String(localized: "오늘의 첫 뿌듯을 남겨 볼까요?", bundle: .l10n)
+        case 1: return String(localized: "좋은 시작이에요! 두 칸 남았어요.", bundle: .l10n)
+        case 2: return String(localized: "한 칸만 더 채워 봐요.", bundle: .l10n)
+        default: return String(localized: "오늘의 3칸을 다 채웠어요!", bundle: .l10n)
         }
     }
 

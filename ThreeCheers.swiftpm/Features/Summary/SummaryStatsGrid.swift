@@ -9,15 +9,15 @@ struct SummaryStatsGrid: View {
         let average = statistics.averagePerRecordedDay.formatted(.number.precision(.fractionLength(0...1)))
 
         LazyVGrid(columns: columns, spacing: TCSpacing.sm) {
-            StatTile(title: "뿌듯 수", value: "\(statistics.total)", unit: "개",
+            StatTile(title: String(localized: "뿌듯 수", bundle: .l10n), value: "\(statistics.total)", unit: String(localized: "unit.count", defaultValue: "개", bundle: .l10n),
                      caption: nil, tone: TCColor.accentSoft)
-            StatTile(title: "기록한 날", value: "\(statistics.recordedDays)", unit: "일",
-                     caption: statistics.elapsedDays > 0 ? "\(statistics.elapsedDays)일 중" : nil,
+            StatTile(title: String(localized: "기록한 날", bundle: .l10n), value: "\(statistics.recordedDays)", unit: String(localized: "unit.days", defaultValue: "일", bundle: .l10n),
+                     caption: statistics.elapsedDays > 0 ? String(localized: "\(statistics.elapsedDays)일 중", bundle: .l10n) : nil,
                      tone: TCColor.secondarySoft)
-            StatTile(title: "최장 연속", value: "\(statistics.longestStreak)", unit: "일",
-                     caption: "하루도 빠짐없이", tone: TCColor.secondarySoft)
-            StatTile(title: "하루 평균", value: average, unit: "개",
-                     caption: "기록한 날 기준", tone: TCColor.accentSoft)
+            StatTile(title: String(localized: "최장 연속", bundle: .l10n), value: "\(statistics.longestStreak)", unit: String(localized: "unit.days", defaultValue: "일", bundle: .l10n),
+                     caption: String(localized: "하루도 빠짐없이", bundle: .l10n), tone: TCColor.secondarySoft)
+            StatTile(title: String(localized: "하루 평균", bundle: .l10n), value: average, unit: String(localized: "unit.count", defaultValue: "개", bundle: .l10n),
+                     caption: String(localized: "기록한 날 기준", bundle: .l10n), tone: TCColor.accentSoft)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("summary.stats")

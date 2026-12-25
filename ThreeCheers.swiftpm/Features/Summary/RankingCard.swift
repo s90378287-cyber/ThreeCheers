@@ -9,8 +9,8 @@ struct RankingCard: View {
 
     private var subtitle: String {
         items.count < 3
-            ? "\(periodName) 기록을 모았어요. 뿌듯을 더 남기면 순위가 채워져요."
-            : "\(periodName) 가장 많이 남긴 뿌듯이에요."
+            ? String(localized: "\(periodName) 기록을 모았어요. 뿌듯을 더 남기면 순위가 채워져요.", bundle: .l10n)
+            : String(localized: "\(periodName) 가장 많이 남긴 뿌듯이에요.", bundle: .l10n)
     }
 
     var body: some View {
@@ -66,7 +66,7 @@ private struct RankingRow: View {
                     .foregroundStyle(TCColor.ink)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(item.category?.label ?? "미분류")
+                Text(item.category?.label ?? String(localized: "미분류", bundle: .l10n))
                     .font(TCFont.caption)
                     .foregroundStyle(TCColor.inkSecondary)
             }
@@ -94,7 +94,7 @@ private struct RankingRow: View {
 #Preview {
     RankingCard(
         items: PraiseRanking.top(3, from: PreviewSamples.rankingEntries),
-        periodName: "이번 달"
+        periodName: String(localized: "이번 달", bundle: .l10n)
     )
     .padding()
     .tcScreenBackground()

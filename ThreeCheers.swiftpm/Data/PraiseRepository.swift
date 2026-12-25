@@ -22,8 +22,8 @@ enum PraiseRepositoryError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notFound: return "기록을 찾을 수 없어요."
-        case .saveFailed: return "기록을 저장하지 못했어요. 잠시 후 다시 시도해 주세요."
+        case .notFound: return String(localized: "기록을 찾을 수 없어요.", bundle: .l10n)
+        case .saveFailed: return String(localized: "기록을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.", bundle: .l10n)
         }
     }
 }

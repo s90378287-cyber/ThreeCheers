@@ -9,10 +9,10 @@ struct TrendChartCard: View {
 
     private var title: String {
         switch period {
-        case .week: return "하루하루의 뿌듯"
-        case .month: return "날짜별 뿌듯"
-        case .quarter: return "석 달의 뿌듯"
-        case .year: return "달별 뿌듯"
+        case .week: return String(localized: "하루하루의 뿌듯", bundle: .l10n)
+        case .month: return String(localized: "날짜별 뿌듯", bundle: .l10n)
+        case .quarter: return String(localized: "석 달의 뿌듯", bundle: .l10n)
+        case .year: return String(localized: "달별 뿌듯", bundle: .l10n)
         }
     }
 
@@ -30,10 +30,10 @@ struct TrendChartCard: View {
         guard let busiest = statistics.busiestBucket else { return nil }
         switch period {
         case .week, .month, .quarter:
-            return "\(TCDateFormat.monthDay(busiest.start))에 가장 많이 남겼어요 · \(busiest.count)개"
+            return String(localized: "\(TCDateFormat.monthDay(busiest.start))에 가장 많이 남겼어요 · \(busiest.count)개", bundle: .l10n)
         case .year:
             let month = statistics.calendar.component(.month, from: busiest.start)
-            return "\(month)월에 가장 많이 남겼어요 · \(busiest.count)개"
+            return String(localized: "\(TCDateFormat.monthName(month))에 가장 많이 남겼어요 · \(busiest.count)개", bundle: .l10n)
         }
     }
 
@@ -53,8 +53,8 @@ struct TrendChartCard: View {
 
                 Chart(statistics.buckets) { bucket in
                     BarMark(
-                        x: .value("기간", bucket.start, unit: unit),
-                        y: .value("뿌듯", bucket.count)
+                        x: .value(String(localized: "기간", bundle: .l10n), bucket.start, unit: unit),
+                        y: .value(String(localized: "chart.cheers", defaultValue: "뿌듯", bundle: .l10n), bucket.count)
                     )
                     .foregroundStyle(bucket.start == busiestStart ? TCColor.chartBarHighlight : TCColor.chartBar)
                     .cornerRadius(period == .month || period == .quarter ? 1.5 : 4)
@@ -72,7 +72,7 @@ struct TrendChartCard: View {
                 }
                 .chartXAxis { xAxis }
                 .frame(height: 170)
-                .environment(\.locale, Locale(identifier: "ko_KR"))
+                .environment(\.locale, L10n.locale)
             }
         }
         .accessibilityElement(children: .contain)
@@ -98,7 +98,7 @@ struct TrendChartCard: View {
             AxisMarks(values: .stride(by: .month)) { value in
                 AxisValueLabel {
                     if let date = value.as(Date.self) {
-                        Text("\(statistics.calendar.component(.month, from: date))월")
+                        Text(TCDateFormat.shortMonthName(statistics.calendar.component(.month, from: date)))
                     }
                 }
                 .font(TCFont.micro)
@@ -120,7 +120,7 @@ struct TrendChartCard: View {
     private func accessibilityName(for date: Date) -> String {
         switch period {
         case .week, .month, .quarter: return TCDateFormat.monthDay(date)
-        case .year: return "\(statistics.calendar.component(.month, from: date))월"
+        case .year: return TCDateFormat.monthName(statistics.calendar.component(.month, from: date))
         }
     }
 }

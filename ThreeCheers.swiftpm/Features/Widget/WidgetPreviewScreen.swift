@@ -20,37 +20,37 @@ struct WidgetPreviewScreen: View {
 
                 editHint
 
-                section(title: "작은 크기", identifier: "widget.section.small") {
-                    preview(name: "오늘의 뿌듯", note: "누르면 바로 쓰기", width: 158, identifier: "widget.preview.small") {
+                section(title: String(localized: "작은 크기", bundle: .l10n), identifier: "widget.section.small") {
+                    preview(name: String(localized: "오늘의 뿌듯", bundle: .l10n), note: String(localized: "누르면 바로 쓰기", bundle: .l10n), width: 158, identifier: "widget.preview.small") {
                         PpudutTodaySmallView(snapshot: snapshot, theme: theme)
                     }
-                    preview(name: "이달의 꽃", note: "누르면 이달의 정원", width: 158, identifier: "widget.preview.gardenSmall") {
+                    preview(name: String(localized: "이달의 꽃", bundle: .l10n), note: String(localized: "누르면 이달의 정원", bundle: .l10n), width: 158, identifier: "widget.preview.gardenSmall") {
                         PpudutGardenSmallView(snapshot: snapshot, theme: theme)
                     }
                 }
 
-                section(title: "중간 크기", identifier: "widget.section.medium") {
-                    preview(name: "오늘의 기록 3줄", note: "+ 쓰기 · 누르면 바로 쓰기", width: 338, identifier: "widget.preview.todayLines") {
+                section(title: String(localized: "중간 크기", bundle: .l10n), identifier: "widget.section.medium") {
+                    preview(name: String(localized: "오늘의 기록 3줄", bundle: .l10n), note: String(localized: "+ 쓰기 · 누르면 바로 쓰기", bundle: .l10n), width: 338, identifier: "widget.preview.todayLines") {
                         PpudutTodayLinesView(snapshot: snapshot, theme: theme)
                     }
-                    preview(name: "빠른 뿌듯", note: "칩을 누르면 앱을 열지 않고 바로 저장", width: 338, identifier: "widget.preview.quick") {
+                    preview(name: String(localized: "빠른 뿌듯", bundle: .l10n), note: String(localized: "칩을 누르면 앱을 열지 않고 바로 저장", bundle: .l10n), width: 338, identifier: "widget.preview.quick") {
                         PpudutQuickWidgetView(snapshot: snapshot, theme: theme,
                                               chips: WidgetChipDefaults.chips(WidgetChipDefaults.ids, available: chipStore.visibleChips)) { chip in
                             PpudutChipLabel(chip: chip, theme: theme)
                         }
                     }
-                    preview(name: "이달의 정원", note: "누르면 이달의 정원", width: 338, identifier: "widget.preview.medium") {
+                    preview(name: String(localized: "이달의 정원", bundle: .l10n), note: String(localized: "누르면 이달의 정원", bundle: .l10n), width: 338, identifier: "widget.preview.medium") {
                         PpudutGardenMediumView(snapshot: snapshot, theme: theme)
                     }
                 }
 
-                section(title: "잠금 화면", identifier: "widget.section.lock") {
-                    lockPreview(name: "원형", width: 76, height: 76, identifier: "widget.preview.lockCircular") {
+                section(title: String(localized: "잠금 화면", bundle: .l10n), identifier: "widget.section.lock") {
+                    lockPreview(name: String(localized: "원형", bundle: .l10n), width: 76, height: 76, identifier: "widget.preview.lockCircular") {
                         PpudutLockCircularView(snapshot: snapshot)
                             .frame(width: 64, height: 64)
                             .background(Circle().fill(.white.opacity(0.16)))
                     }
-                    lockPreview(name: "사각형", width: 186, height: 76, identifier: "widget.preview.lockRectangular") {
+                    lockPreview(name: String(localized: "사각형", bundle: .l10n), width: 186, height: 76, identifier: "widget.preview.lockRectangular") {
                         PpudutLockRectangularView(snapshot: snapshot)
                             .frame(width: 168, height: 64)
                     }
@@ -58,12 +58,12 @@ struct WidgetPreviewScreen: View {
 
                 TCCard {
                     VStack(alignment: .leading, spacing: TCSpacing.xs) {
-                        Label(embedded ? "위젯을 추가할 수 있어요" : "이 빌드에는 위젯이 없어요",
+                        Label(embedded ? String(localized: "위젯을 추가할 수 있어요", bundle: .l10n) : String(localized: "이 빌드에는 위젯이 없어요", bundle: .l10n),
                               systemImage: embedded ? "checkmark.circle" : "desktopcomputer")
                             .font(TCFont.headline)
                             .foregroundStyle(TCColor.ink)
                         Text(embedded
-                             ? "홈 화면 빈 곳을 길게 누르고 왼쪽 위 + 버튼을 눌러 '뿌듯'을 찾아 추가해요. 잠금 화면은 잠금 화면을 길게 누르고 '사용자화'에서 추가해요."
+                             ? String(localized: "홈 화면 빈 곳을 길게 누르고 왼쪽 위 + 버튼을 눌러 '뿌듯'을 찾아 추가해요. 잠금 화면은 잠금 화면을 길게 누르고 '사용자화'에서 추가해요.", bundle: .l10n)
                              : "Swift Playgrounds 로 만든 앱에는 위젯 확장이 들어가지 않아요. 위젯은 Mac 의 Xcode 로 빌드하고 App Group(group.com.ppudut.app)을 켠 앱에서 홈 화면에 추가할 수 있어요. 위 그림은 실제 위젯과 같은 화면의 미리보기예요.")
                             .font(TCFont.callout)
                             .foregroundStyle(TCColor.inkSecondary)
@@ -93,9 +93,9 @@ struct WidgetPreviewScreen: View {
                     .foregroundStyle(TCColor.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 4) {
-                    hintRow("paintpalette", "위젯 테마: " + WidgetThemeChoice.allCases.map(\.title).joined(separator: " · "))
-                    hintRow("square.grid.3x1.below.line.grid.1x2", "빠른 칩 1 · 2 · 3번: 기본 칩과 직접 만든 칩 \(chipStore.visibleChips.count)가지 중에서")
-                    hintRow("hand.tap", "누를 때 열릴 화면: " + WidgetTapTarget.allCases.map(\.title).joined(separator: " · "))
+                    hintRow("paintpalette", String(localized: "위젯 테마: \(WidgetThemeChoice.allCases.map(\.title).joined(separator: " · "))", bundle: .l10n))
+                    hintRow("square.grid.3x1.below.line.grid.1x2", String(localized: "빠른 칩 1 · 2 · 3번: 기본 칩과 직접 만든 칩 \(chipStore.visibleChips.count)가지 중에서", bundle: .l10n))
+                    hintRow("hand.tap", String(localized: "누를 때 열릴 화면: \(WidgetTapTarget.allCases.map(\.title).joined(separator: " · "))", bundle: .l10n))
                 }
             }
         }

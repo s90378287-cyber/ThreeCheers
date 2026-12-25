@@ -60,9 +60,9 @@ final class QuickChipStore {
         /// 화면에 보여 주는 안내
         var message: String {
             switch self {
-            case .empty: return "칩 문구를 적어 주세요."
-            case .tooLong: return "칩 문구는 공백 포함 \(QuickPraiseChip.titleLimit)자까지 쓸 수 있어요."
-            case .duplicate(let title): return "'\(title)' 칩이 이미 있어요."
+            case .empty: return String(localized: "칩 문구를 적어 주세요.", bundle: .l10n)
+            case .tooLong: return String(localized: "칩 문구는 공백 포함 \(QuickPraiseChip.titleLimit)자까지 쓸 수 있어요.", bundle: .l10n)
+            case .duplicate(let title): return String(localized: "'\(title)' 칩이 이미 있어요.", bundle: .l10n)
             }
         }
     }
@@ -159,13 +159,14 @@ final class QuickChipStore {
     /// 기본 칩 복원: 기본 칩 8개를 처음 문구·아이콘으로 되돌려 모두 보이게 하고 맨 앞에 처음 순서대로 둔다.
     /// 직접 만든 칩은 그대로 (뒤에) 둔다. 직접 만든 칩 문구가 기본 칩과 같으면 그 칩은 숨긴다.
     func restoreDefaults() {
-        let builtInKeys = Set(QuickPraiseChip.builtIns.map { Self.comparisonKey($0.title) })
+        let builtIns = QuickPraiseChip.builtIns
+        let builtInKeys = Set(builtIns.map { Self.comparisonKey($0.title) })
         let customs = chips.filter { !$0.isBuiltIn }.map { chip -> QuickPraiseChip in
             var chip = chip
             if builtInKeys.contains(Self.comparisonKey(chip.title)) { chip.isHidden = true }
             return chip
         }
-        chips = QuickPraiseChip.builtIns + customs
+        chips = builtIns + customs
         save()
     }
 
@@ -181,10 +182,18 @@ final class QuickChipStore {
               let stored = try? JSONDecoder().decode([QuickPraiseChip].self, from: data),
               !stored.isEmpty
         else { return QuickPraiseChip.builtIns }
+        // 기본 칩 문구를 고치지 않았다면 지금 앱 언어의 문구로 보여 준다 (언어를 바꿔도 따라 바뀐다)
+        let defaultTitles = Dictionary(uniqueKeysWithValues: QuickPraiseChip.builtIns.map { ($0.id, $0.title) })
+        let current = stored.map { chip -> QuickPraiseChip in
+            guard QuickPraiseChip.hasDefaultTitle(chip), let title = defaultTitles[chip.id] else { return chip }
+            var chip = chip
+            chip.title = title
+            return chip
+        }
         // 앱이 업데이트되며 새 기본 칩이 생겼다면 뒤에 붙인다
-        let known = Set(stored.map(\.id))
+        let known = Set(current.map(\.id))
         let missing = QuickPraiseChip.builtIns.filter { !known.contains($0.id) }
-        var result = stored + missing
+        var result = current + missing
         if !result.contains(where: { !$0.isHidden }), !result.isEmpty {
             result[0].isHidden = false
         }

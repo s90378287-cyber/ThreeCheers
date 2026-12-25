@@ -25,6 +25,7 @@
 - 기록 수정: 홈·캘린더의 `PraiseRow` 를 길게 누르면 `praiseRowMenu`(`Features/Home/PraiseRow.swift`) 메뉴 '수정'·'삭제'가 나온다(UI 테스트가 버튼 이름으로 찾는다). 수정은 `PraiseEditorSheet(editing:)` → `PraiseStore.update(_:content:category:)` 로 내용·카테고리만 바꾸고 `source`·`createdAt`·`transcript` 는 그대로 둔다(글·음성·빠른 기록 모두).
 - 위젯은 4종(오늘의 뿌듯·빠른 뿌듯·이달의 정원·잠금 화면). 위젯 확장은 SwiftData 를 열지 않고, App Group 의 요약 JSON·빠른 칩 받은 편지함만 쓴다.
 - DEBUG 꽃 그림 모음 `-renderFlowerGallery YES` 와 카드 그림은 UI 테스트가 `PPUDUT_EXPORT_DIR` 로 PNG 를 남겨 screenshots 브랜치 `uitest/g*.png`·`zz-*.png` 로 올라간다.
+- 영어 화면: CI 캡처는 `en-*.png`(`-AppleLanguages "(en)" -AppleLocale en_US`), UI 테스트 `EnglishLocaleUITests`(영어 시스템 → 앱 안에서 한국어 → 시스템 따라가기). DEBUG 실행 인자 `-appLanguage system|ko|en`.
 - 현재 iPad Swift Playgrounds 는 "Prewarm failed" 버그로 실행 불가 (iPadOS 27.2.1). 캡처용 실행 인자는 `App/LaunchOptions.swift` (DEBUG 전용).
 
 ## 절대 규칙
@@ -57,8 +58,13 @@ docs/               검증 체크리스트 등 문서
 - 색상·폰트·간격은 반드시 `TCColor`, `TCFont`, `TCSpacing`, `TCRadius` 토큰을 사용한다. 하드코딩 금지.
 - View는 저장소 구현을 직접 알지 않는다. `@Environment(PraiseStore.self)` 만 사용한다.
 - 저장 방식 교체(메모리 → SwiftData)는 `PraiseRepository` 구현체만 바꿔서 해결한다.
-- 사용자에게 보이는 문구는 한국어, 해요체.
-- 날짜 표시는 `ko_KR` 로케일.
+- 사용자에게 보이는 문구의 원문은 한국어, 해요체. 영어 번역은 `ThreeCheers.swiftpm/Resources/Localizable.xcstrings`(sourceLanguage ko, ko·en, 앱·위젯 공통). 앱 이름·권한 문구는 `InfoPlist.xcstrings`(영어 이름 ThreeCheers).
+  - `Text("…")`·`Button("…")` 같은 SwiftUI 글자는 그대로 쓰면 카탈로그 키가 된다. 코드에서 만드는 `String` 은 `String(localized: "…", bundle: .l10n)` 로 쓴다 (`Bundle.l10n` = 앱 언어 번들, `Models/AppLanguage.swift`).
+  - 새 글자를 넣으면 카탈로그에 영어 번역을 함께 넣는다. CI(`ci/l10n_check.py`)가 컴파일러가 뽑은 키(.stringsdata)마다 영어 번역이 있는지 검사해 빠지면 실패한다. 영어 복수형은 xcstrings `substitutions`(plural one/other).
+  - 한국어 조사(을/를, 이/가)는 키를 둘로 나눈다. 뜻이 겹치는 짧은 글자는 `String(localized: "unit.count", defaultValue: "개", …)` 처럼 영문 키 + defaultValue.
+  - 앱 언어(설정 > 언어 / Language: 시스템 따라가기·한국어·English)는 App Group UserDefaults `ppudut.appLanguage` 에 저장하고 위젯도 같은 값을 읽는다. AppleLanguages 는 바꾸지 않는다. 이미 저장한 기록 내용은 번역하지 않는다 (기본 빠른 칩은 처음 문구 그대로면 현재 언어로 보여 준다).
+- 날짜·월·요일 표시는 앱 언어 로캘 `L10n.locale`(`TCDateFormat`, `Calendar.praise`). 월 이름은 `TCDateFormat.monthName(_:)`·`shortMonthName(_:)` 을 쓰고 `"\(n)월"` 을 직접 만들지 않는다.
+- 음성 받아쓰기 로캘은 앱 언어를 따른다 (`L10n.speechLocaleIdentifier`: ko-KR · en-US).
 
 ## 디자인 방향
 - 따뜻한 크림색 배경, 라벤더·피치 포인트 컬러

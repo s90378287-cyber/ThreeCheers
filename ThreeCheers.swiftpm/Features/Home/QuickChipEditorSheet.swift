@@ -43,7 +43,7 @@ struct QuickChipEditorSheet: View {
     private var previewChip: QuickPraiseChip {
         let shown = QuickChipStore.normalizedTitle(title)
         return QuickPraiseChip(id: editingChip?.id ?? "preview",
-                               title: shown.isEmpty ? "칩 문구" : shown,
+                               title: shown.isEmpty ? String(localized: "칩 문구", bundle: .l10n) : shown,
                                category: editingChip?.category,
                                symbol: symbol, tintRaw: tintRaw)
     }
@@ -64,7 +64,7 @@ struct QuickChipEditorSheet: View {
                 .padding(.vertical, TCSpacing.md)
             }
             .tcScreenBackground()
-            .navigationTitle(editingChip == nil ? "빠른 칩 만들기" : "빠른 칩 수정")
+            .navigationTitle(editingChip == nil ? String(localized: "빠른 칩 만들기", bundle: .l10n) : String(localized: "빠른 칩 수정", bundle: .l10n))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -174,7 +174,7 @@ struct QuickChipEditorSheet: View {
                 .font(TCFont.headline)
                 .foregroundStyle(TCColor.ink)
             HStack(spacing: TCSpacing.xs) {
-                tintSwatch(raw: nil, title: "테마 색", fill: TCColor.accentSoft, stroke: TCColor.accent)
+                tintSwatch(raw: nil, title: String(localized: "테마 색", bundle: .l10n), fill: TCColor.accentSoft, stroke: TCColor.accent)
                 ForEach(AppTheme.allCases) { theme in
                     tintSwatch(raw: theme.rawValue, title: theme.title,
                                fill: theme.palette.accentSoft, stroke: theme.palette.accent)
@@ -227,10 +227,10 @@ struct QuickChipEditorSheet: View {
                 if done {
                     dismiss()
                 } else {
-                    actionNotice = "빠른 칩은 하나 이상 남겨 둬야 해요."
+                    actionNotice = String(localized: "빠른 칩은 하나 이상 남겨 둬야 해요.", bundle: .l10n)
                 }
             } label: {
-                Label(chip.isBuiltIn ? "이 칩 숨기기" : "이 칩 지우기",
+                Label(chip.isBuiltIn ? String(localized: "이 칩 숨기기", bundle: .l10n) : String(localized: "이 칩 지우기", bundle: .l10n),
                       systemImage: chip.isBuiltIn ? "eye.slash" : "trash")
                     .font(TCFont.callout.weight(.semibold))
                     .frame(maxWidth: .infinity)
@@ -242,8 +242,8 @@ struct QuickChipEditorSheet: View {
             .accessibilityIdentifier("quickChipEditor.remove")
 
             Text(actionNotice ?? (chip.isBuiltIn
-                 ? "기본 칩은 숨겨 둘 수 있어요. 설정 > 빠른 뿌듯 칩 관리에서 다시 보이게 할 수 있어요."
-                 : "이미 이 칩으로 남긴 기록은 지워지지 않아요."))
+                 ? String(localized: "기본 칩은 숨겨 둘 수 있어요. 설정 > 빠른 뿌듯 칩 관리에서 다시 보이게 할 수 있어요.", bundle: .l10n)
+                 : String(localized: "이미 이 칩으로 남긴 기록은 지워지지 않아요.", bundle: .l10n)))
                 .font(TCFont.caption)
                 .foregroundStyle(actionNotice == nil ? TCColor.inkSecondary : TCColor.secondaryStrong)
                 .fixedSize(horizontal: false, vertical: true)

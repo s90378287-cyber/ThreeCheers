@@ -177,7 +177,7 @@ final class ReminderSettings {
             authorization = .denied
             isEnabled = false
             persistEnabled(false)
-            warning = "알림 권한이 꺼져 있어요. 아이폰 설정 앱 > 뿌듯 > 알림에서 허용해 주세요."
+            warning = String(localized: "알림 권한이 꺼져 있어요. 아이폰 설정 앱 > 뿌듯 > 알림에서 허용해 주세요.", bundle: .l10n)
             return
         }
 
@@ -189,7 +189,7 @@ final class ReminderSettings {
         do {
             try await schedule()
         } catch {
-            warning = "알림을 예약하지 못했어요. 잠시 후 다시 시도해 주세요."
+            warning = String(localized: "알림을 예약하지 못했어요. 잠시 후 다시 시도해 주세요.", bundle: .l10n)
         }
         await refreshScheduled()
     }
@@ -205,7 +205,7 @@ final class ReminderSettings {
         do {
             try await schedule()
         } catch {
-            warning = "알림을 예약하지 못했어요. 잠시 후 다시 시도해 주세요."
+            warning = String(localized: "알림을 예약하지 못했어요. 잠시 후 다시 시도해 주세요.", bundle: .l10n)
         }
         await refreshScheduled()
     }
@@ -215,7 +215,7 @@ final class ReminderSettings {
     func refreshAuthorization() async {
         authorization = Self.authorization(of: await scheduler.authorizationStatus())
         if authorization == .denied {
-            warning = isEnabled ? "알림 권한이 꺼져 있어요. 아이폰 설정 앱 > 뿌듯 > 알림에서 허용해 주세요." : nil
+            warning = isEnabled ? String(localized: "알림 권한이 꺼져 있어요. 아이폰 설정 앱 > 뿌듯 > 알림에서 허용해 주세요.", bundle: .l10n) : nil
         } else if authorization == .granted {
             warning = nil
         }
@@ -292,8 +292,8 @@ final class ReminderSettings {
     /// 매일 그 시각에 울리는 '기록 알림' 요청
     static func makeRequest(hour: Int, minute: Int) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
-        content.title = "오늘의 뿌듯"
-        content.body = "오늘 물 한 잔 마신 것도 뿌듯해요. 10초만 눌러 볼까요?"
+        content.title = String(localized: "오늘의 뿌듯", bundle: .l10n)
+        content.body = String(localized: "오늘 물 한 잔 마신 것도 뿌듯해요. 10초만 눌러 볼까요?", bundle: .l10n)
         content.sound = .default
 
         let trigger = UNCalendarNotificationTrigger(

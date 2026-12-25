@@ -20,23 +20,23 @@ struct YearHighlightsCard: View {
 
         if let busiest = statistics.busiestBucket {
             let month = calendar.component(.month, from: busiest.start)
-            items.append(Highlight(id: "month", systemImage: "crown", title: "가장 뿌듯했던 달",
-                                   value: "\(month)월 · \(busiest.count)개"))
+            items.append(Highlight(id: "month", systemImage: "crown", title: String(localized: "가장 뿌듯했던 달", bundle: .l10n),
+                                   value: String(localized: "\(TCDateFormat.monthName(month)) · \(busiest.count)개", bundle: .l10n)))
         }
         if statistics.longestStreak > 0 {
-            items.append(Highlight(id: "streak", systemImage: "flame", title: "가장 길게 이어 간 기록",
-                                   value: "\(statistics.longestStreak)일 연속"))
+            items.append(Highlight(id: "streak", systemImage: "flame", title: String(localized: "가장 길게 이어 간 기록", bundle: .l10n),
+                                   value: String(localized: "\(statistics.longestStreak)일 연속", bundle: .l10n)))
         }
         if let top = statistics.topCategory, let category = top.category {
-            items.append(Highlight(id: "category", systemImage: category.systemImage, title: "가장 많이 남긴 뿌듯",
-                                   value: "\(category.label) · \(top.count)개"))
+            items.append(Highlight(id: "category", systemImage: category.systemImage, title: String(localized: "가장 많이 남긴 뿌듯", bundle: .l10n),
+                                   value: String(localized: "\(category.label) · \(top.count)개", bundle: .l10n)))
         }
         if let weekday = statistics.topWeekdayIndex {
-            items.append(Highlight(id: "weekday", systemImage: "calendar", title: "자주 기록한 요일",
-                                   value: "\(PraiseStatistics.weekdayLabels[weekday])요일"))
+            items.append(Highlight(id: "weekday", systemImage: "calendar", title: String(localized: "자주 기록한 요일", bundle: .l10n),
+                                   value: PraiseStatistics.weekdayNames[weekday]))
         }
         if let time = statistics.topTimeOfDay {
-            items.append(Highlight(id: "time", systemImage: "clock", title: "주로 기록한 시간",
+            items.append(Highlight(id: "time", systemImage: "clock", title: String(localized: "주로 기록한 시간", bundle: .l10n),
                                    value: "\(time.label) (\(time.hours))"))
         }
         return items

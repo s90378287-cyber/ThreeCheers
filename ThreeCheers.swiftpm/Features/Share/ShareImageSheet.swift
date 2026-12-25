@@ -55,8 +55,8 @@ struct ShareImageSheet<Card: View>: View {
                         Button {
                             saver.save(image) { error in
                                 saveMessage = error == nil
-                                    ? "사진 앱에 저장했어요."
-                                    : "사진에 저장하지 못했어요. 설정 앱에서 사진 접근을 허용해 주세요."
+                                    ? String(localized: "사진 앱에 저장했어요.", bundle: .l10n)
+                                    : String(localized: "사진에 저장하지 못했어요. 설정 앱에서 사진 접근을 허용해 주세요.", bundle: .l10n)
                             }
                         } label: {
                             Label("사진에 저장", systemImage: "photo.on.rectangle")
@@ -109,7 +109,7 @@ struct ShareImageSheet<Card: View>: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(imageDescription)
                 // 숫자에 천 단위 쉼표가 붙지 않도록 String 으로 만든다 (LocalizedStringKey 보간은 "1,080" 이 된다)
-                .accessibilityValue(String(Int(image.size.width * image.scale)) + " × " + String(Int(image.size.height * image.scale)) + " 그림")
+                .accessibilityValue(Self.imageSizeDescription(image))
                 .accessibilityIdentifier("share.preview")
         } else {
             ProgressView("카드를 만들고 있어요")
@@ -119,13 +119,20 @@ struct ShareImageSheet<Card: View>: View {
     }
 
     @MainActor
+    /// "1080 × 1920 그림". 숫자에 천 단위 쉼표가 붙지 않도록 String 으로 넣는다.
+    static func imageSizeDescription(_ image: UIImage) -> String {
+        let width = String(Int(image.size.width * image.scale))
+        let height = String(Int(image.size.height * image.scale))
+        return String(localized: "\(width) × \(height) 그림", bundle: .l10n)
+    }
+
     private func render() {
         guard image == nil else { return }
         let renderer = ImageRenderer(
             content: card
                 .frame(width: cardSize.width, height: cardSize.height)
                 .environment(\.dynamicTypeSize, .large)
-                .environment(\.locale, Locale(identifier: "ko_KR"))
+                .environment(\.locale, L10n.locale)
         )
         renderer.scale = 3
         renderer.isOpaque = true

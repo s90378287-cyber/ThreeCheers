@@ -11,12 +11,12 @@ struct PastPraiseCard: View {
         let from = calendar.startOfDay(for: entry.createdAt)
         let to = calendar.startOfDay(for: .now)
         let parts = calendar.dateComponents([.year, .day], from: from, to: to)
-        if let years = parts.year, years >= 1 { return "\(years)년 전" }
+        if let years = parts.year, years >= 1 { return String(localized: "\(years)년 전", bundle: .l10n) }
         let days = calendar.dateComponents([.day], from: from, to: to).day ?? 0
         switch days {
-        case ..<1: return "오늘"
-        case 1: return "어제"
-        default: return "\(days)일 전"
+        case ..<1: return String(localized: "오늘", bundle: .l10n)
+        case 1: return String(localized: "어제", bundle: .l10n)
+        default: return String(localized: "\(days)일 전", bundle: .l10n)
         }
     }
 

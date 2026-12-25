@@ -10,12 +10,15 @@ enum AppTab: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// 마지막으로 본 탭 (앱 언어를 바꿔 화면을 새로 만들 때 그대로 돌아온다. 앱을 다시 켜면 처음 탭)
+    static var lastSelected: AppTab?
+
     var title: String {
         switch self {
-        case .home: return "홈"
-        case .calendar: return "캘린더"
-        case .summary: return "결산"
-        case .settings: return "설정"
+        case .home: return String(localized: "홈", bundle: .l10n)
+        case .calendar: return String(localized: "캘린더", bundle: .l10n)
+        case .summary: return String(localized: "결산", bundle: .l10n)
+        case .settings: return String(localized: "설정", bundle: .l10n)
         }
     }
 

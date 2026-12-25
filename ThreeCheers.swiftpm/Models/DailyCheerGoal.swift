@@ -31,13 +31,15 @@ enum DailyCheerGoal {
 
     /// 3개를 넘었을 때만 덧붙이는 작은 글 "오늘 N개"
     static func extraText(_ count: Int) -> String? {
-        count > target ? "오늘 \(count)개" : nil
+        count > target ? String(localized: "오늘 \(count)개", bundle: .l10n) : nil
     }
 
     /// 화면 읽기용 카운터 설명. 예) "3칸 중 2칸 채웠어요", "3칸 모두 채웠어요, 오늘 5개"
     static func counterAccessibilityValue(_ count: Int) -> String {
-        let main = isComplete(count) ? "\(target)칸 모두 채웠어요" : "\(target)칸 중 \(filled(count))칸 채웠어요"
-        if let extra = extraText(count) { return "\(main), \(extra)" }
+        let main = isComplete(count)
+            ? String(localized: "\(target)칸 모두 채웠어요", bundle: .l10n)
+            : String(localized: "\(target)칸 중 \(filled(count))칸 채웠어요", bundle: .l10n)
+        if let extra = extraText(count) { return main + ", " + extra }
         return main
     }
 
@@ -49,17 +51,17 @@ enum DailyCheerGoal {
 
     /// 칸 하나의 화면 읽기 문구. index 는 0부터.
     static func slotAccessibilityLabel(index: Int, content: String?) -> String {
-        guard let content else { return "빈 칸" }
-        return "오늘의 칭찬 \(index + 1)번째: \(content)"
+        guard let content else { return String(localized: "빈 칸", bundle: .l10n) }
+        return String(localized: "오늘의 칭찬 \(index + 1)번째: \(content)", bundle: .l10n)
     }
 
     /// 3칸 카드 아래 한 줄 안내
     static func hint(_ count: Int) -> String {
         switch count {
-        case ..<1: return "세 칸을 채우면 오늘의 꽃이 활짝 피어요."
-        case 1: return "봉오리가 맺혔어요. 두 칸 남았어요."
-        case 2: return "꽃이 반쯤 피었어요. 한 칸만 더!"
-        default: return "오늘의 꽃이 활짝 피었어요."
+        case ..<1: return String(localized: "세 칸을 채우면 오늘의 꽃이 활짝 피어요.", bundle: .l10n)
+        case 1: return String(localized: "봉오리가 맺혔어요. 두 칸 남았어요.", bundle: .l10n)
+        case 2: return String(localized: "꽃이 반쯤 피었어요. 한 칸만 더!", bundle: .l10n)
+        default: return String(localized: "오늘의 꽃이 활짝 피었어요.", bundle: .l10n)
         }
     }
 
@@ -79,11 +81,14 @@ enum DailyCheerGoal {
     /// 축하 문구 다섯 가지 (첫 문구에 그 달 꽃 이름이 들어간다)
     static func celebrationMessages(flowerName: String) -> [String] {
         [
-            "오늘도 나를 세 번 칭찬했어요. \(flowerName)\(subjectParticle(flowerName)) 활짝 피었어요.",
-            "3/3! 오늘만큼은 나를 충분히 안아 준 하루예요.",
-            "세 번의 칭찬, 그만큼 잘하고 있어요.",
-            "오늘의 뿌듯이 가득 찼어요. 내일의 나도 기대돼요.",
-            "작은 칭찬 세 개가 오늘을 든든하게 만들었어요.",
+            // 한국어 조사(이/가)는 받침에 따라 문장을 따로 둔다 (영어는 둘 다 같은 번역)
+            subjectParticle(flowerName) == "이"
+                ? String(localized: "오늘도 나를 세 번 칭찬했어요. \(flowerName)이 활짝 피었어요.", bundle: .l10n)
+                : String(localized: "오늘도 나를 세 번 칭찬했어요. \(flowerName)가 활짝 피었어요.", bundle: .l10n),
+            String(localized: "3/3! 오늘만큼은 나를 충분히 안아 준 하루예요.", bundle: .l10n),
+            String(localized: "세 번의 칭찬, 그만큼 잘하고 있어요.", bundle: .l10n),
+            String(localized: "오늘의 뿌듯이 가득 찼어요. 내일의 나도 기대돼요.", bundle: .l10n),
+            String(localized: "작은 칭찬 세 개가 오늘을 든든하게 만들었어요.", bundle: .l10n),
         ]
     }
 
@@ -110,10 +115,14 @@ enum DailyCheerGoal {
     }
 
     /// 꽃 성장 단계 범례 (개수 · 이름). `GardenBloom(count:)` 0·1·2·3 과 같은 순서.
-    static let stageLegend: [Stage] = [
-        Stage(count: 0, label: "흙"), Stage(count: 1, label: "봉오리"),
-        Stage(count: 2, label: "반쯤"), Stage(count: 3, label: "활짝"),
-    ]
+    static var stageLegend: [Stage] {
+        [
+            Stage(count: 0, label: String(localized: "흙", bundle: .l10n)),
+            Stage(count: 1, label: String(localized: "봉오리", bundle: .l10n)),
+            Stage(count: 2, label: String(localized: "반쯤", bundle: .l10n)),
+            Stage(count: 3, label: String(localized: "활짝", bundle: .l10n)),
+        ]
+    }
 
     /// "0 흙 · 1 봉오리 · 2 반쯤 · 3 활짝"
     static var stageLegendLine: String {

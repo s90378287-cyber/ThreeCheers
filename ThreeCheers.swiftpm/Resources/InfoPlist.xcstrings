@@ -1,0 +1,78 @@
+{
+  "sourceLanguage": "ko",
+  "strings": {
+    "CFBundleDisplayName": {
+      "comment": "홈 화면 아이콘 아래 앱 이름",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ThreeCheers"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "뿌듯"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "comment": "음성 기록",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ThreeCheers needs microphone access so you can record cheers by voice. Audio is never saved."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "말로 뿌듯을 기록하려면 마이크 권한이 필요해요. 녹음 소리는 저장하지 않아요."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "comment": "꽃다발·올해의 뿌듯 카드 저장",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ThreeCheers needs permission to add photos so it can save your cheer cards to Photos."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "뿌듯 카드를 사진 앱에 저장하려면 사진 추가 권한이 필요해요."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "comment": "음성 받아쓰기",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ThreeCheers needs speech recognition to turn what you say into text."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "말한 내용을 글자로 받아쓰려면 음성 인식 권한이 필요해요."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

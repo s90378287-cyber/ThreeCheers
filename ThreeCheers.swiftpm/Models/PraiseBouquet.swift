@@ -239,10 +239,10 @@ struct PraiseBouquet: Equatable {
     /// "4분기의 뿌듯 꽃다발" / "2026년의 나에게 주는 꽃다발"
     static func title(isYear: Bool, start: Date, calendar: Calendar = .praise) -> String {
         if isYear {
-            return "\(calendar.component(.year, from: start))년의 나에게 주는 꽃다발"
+            return String(localized: "\(String(calendar.component(.year, from: start)))년의 나에게 주는 꽃다발", bundle: .l10n)
         }
         let quarter = (calendar.component(.month, from: start) - 1) / 3 + 1
-        return "\(quarter)분기의 뿌듯 꽃다발"
+        return String(localized: "\(quarter)분기의 뿌듯 꽃다발", bundle: .l10n)
     }
 
     // MARK: - 배치
