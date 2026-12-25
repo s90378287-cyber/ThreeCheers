@@ -824,7 +824,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No records yet for %@"
+            "value": "%@: no records yet"
           }
         },
         "ko": {
@@ -2466,7 +2466,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kept my cool"
+            "value": "Kept calm"
           }
         },
         "ko": {
@@ -2514,7 +2514,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "forsythia"
+            "value": "Forsythia"
           }
         },
         "ko": {
@@ -3256,7 +3256,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "morning glory"
+            "value": "Morning Glory"
           }
         },
         "ko": {
@@ -3608,7 +3608,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "daisy"
+            "value": "Daisy"
           }
         },
         "ko": {
@@ -3656,7 +3656,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "camellia"
+            "value": "Camellia"
           }
         },
         "ko": {
@@ -3688,7 +3688,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "lavender"
+            "value": "Lavender"
           }
         },
         "ko": {
@@ -3864,7 +3864,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "plum blossom"
+            "value": "Plum Blossom"
           }
         },
         "ko": {
@@ -3954,7 +3954,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "magnolia"
+            "value": "Magnolia"
           }
         },
         "ko": {
@@ -4034,7 +4034,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "forget-me-not"
+            "value": "Forget-Me-Not"
           }
         },
         "ko": {
@@ -4082,7 +4082,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "dandelion"
+            "value": "Dandelion"
           }
         },
         "ko": {
@@ -4290,7 +4290,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "zinnia"
+            "value": "Zinnia"
           }
         },
         "ko": {
@@ -4322,7 +4322,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "cherry blossom"
+            "value": "Cherry Blossom"
           }
         },
         "ko": {
@@ -5012,7 +5012,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Learned something"
+            "value": "Learned"
           }
         },
         "ko": {
@@ -5204,7 +5204,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "hydrangea"
+            "value": "Hydrangea"
           }
         },
         "ko": {
@@ -5348,7 +5348,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "anemone"
+            "value": "Anemone"
           }
         },
         "ko": {
@@ -5476,7 +5476,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "baby's breath"
+            "value": "Baby's Breath"
           }
         },
         "ko": {
@@ -5652,7 +5652,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "lotus"
+            "value": "Lotus"
           }
         },
         "ko": {
@@ -6404,7 +6404,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Worked out/walked"
+            "value": "Exercised"
           }
         },
         "ko": {
@@ -6548,7 +6548,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "canola flower"
+            "value": "Canola Flower"
           }
         },
         "ko": {
@@ -6564,7 +6564,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "lily of the valley"
+            "value": "Lily of the Valley"
           }
         },
         "ko": {
@@ -6922,7 +6922,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Woke up early"
+            "value": "Woke early"
           }
         },
         "ko": {
@@ -6986,7 +6986,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "peony"
+            "value": "Peony"
           }
         },
         "ko": {
@@ -7146,7 +7146,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "rose"
+            "value": "Rose"
           }
         },
         "ko": {
@@ -7226,7 +7226,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rested on time"
+            "value": "Rested"
           }
         },
         "ko": {
@@ -7674,7 +7674,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "carnation"
+            "value": "Carnation"
           }
         },
         "ko": {
@@ -7802,7 +7802,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "cosmos"
+            "value": "Cosmos"
           }
         },
         "ko": {
@@ -7898,7 +7898,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "tulip"
+            "value": "Tulip"
           }
         },
         "ko": {
@@ -7930,7 +7930,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "freesia"
+            "value": "Freesia"
           }
         },
         "ko": {
@@ -8042,7 +8042,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finished a task"
+            "value": "Did a task"
           }
         },
         "ko": {
@@ -8058,7 +8058,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "sunflower"
+            "value": "Sunflower"
           }
         },
         "ko": {
