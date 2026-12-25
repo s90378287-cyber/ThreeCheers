@@ -1901,6 +1901,22 @@
         }
       }
     },
+    "CALENDAR": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CALENDAR"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CALENDAR"
+          }
+        }
+      }
+    },
     "Mac 빌드 필요": {
       "localizations": {
         "en": {
@@ -1917,6 +1933,22 @@
         }
       }
     },
+    "SUMMARY": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RECAP"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SUMMARY"
+          }
+        }
+      }
+    },
     "Swift Playgrounds 로 만든 앱에는 위젯 확장이 들어가지 않아요. 위젯은 Mac 의 Xcode 로 빌드하고 App Group(group.com.ppudut.app)을 켠 앱에서 홈 화면에 추가할 수 있어요. 위 그림은 실제 위젯과 같은 화면의 미리보기예요.": {
       "localizations": {
         "en": {
@@ -1929,6 +1961,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Swift Playgrounds 로 만든 앱에는 위젯 확장이 들어가지 않아요. 위젯은 Mac 의 Xcode 로 빌드하고 App Group(group.com.ppudut.app)을 켠 앱에서 홈 화면에 추가할 수 있어요. 위 그림은 실제 위젯과 같은 화면의 미리보기예요."
+          }
+        }
+      }
+    },
+    "TODAY": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TODAY"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TODAY"
           }
         }
       }
