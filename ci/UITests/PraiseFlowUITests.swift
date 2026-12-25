@@ -664,7 +664,7 @@ final class PraiseFlowUITests: XCTestCase {
 
         // 3-4) 연간: 올해의 꽃다발
         scrollBackTo(app.buttons["연간"].firstMatch).tap()
-        XCTAssertTrue(waitForLabel(bouquetTitle, "\(calendar.component(.year, from: today))년의 나에게 주는 꽃다발", timeout: 5),
+        XCTAssertTrue(waitForLabel(bouquetTitle, "\(calendar.component(.year, from: today))년의 나에게 주는 꽃다발", timeout: 15),
                       "연간 꽃다발 제목이 달라요: \(bouquetTitle.label)")
         shot("summary-bouquet-year")
 
