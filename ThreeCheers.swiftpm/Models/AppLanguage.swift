@@ -20,9 +20,8 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     /// 저장 키 (App Group)
     static let storageKey = "ppudut.appLanguage"
 
-    static var defaults: UserDefaults {
-        UserDefaults(suiteName: WidgetSnapshot.appGroupID) ?? .standard
-    }
+    /// 한 번만 만든다 (글자·날짜를 그릴 때마다 불리므로 매번 새로 만들면 화면이 느려진다)
+    static let defaults: UserDefaults = UserDefaults(suiteName: WidgetSnapshot.appGroupID) ?? .standard
 
     /// 지금 고른 언어 (처음에는 시스템 따라가기)
     static var selected: AppLanguage {
@@ -40,10 +39,11 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     }
 
     /// iOS 가 이 앱에 고른 언어 (아이폰 언어 또는 iOS 설정의 앱별 언어). 지원하지 않는 언어면 한국어.
-    static var systemCode: String {
+    /// 아이폰 언어를 바꾸면 iOS 가 앱을 새로 띄우므로 실행 동안 한 번만 계산한다.
+    static let systemCode: String = {
         let preferred = Bundle.main.preferredLocalizations.first ?? "ko"
         return preferred.hasPrefix("en") ? "en" : "ko"
-    }
+    }()
 
     /// 설정 화면에 보이는 이름. 언어 이름은 그 언어 그대로 쓴다 (한국어 · English).
     var title: String {
@@ -64,11 +64,18 @@ enum L10n {
 
     /// 날짜·숫자 표시와 SwiftUI 글자 찾기에 쓰는 로캘.
     /// 아이폰 언어와 같은 언어면 아이폰 로캘(지역 형식 포함), 다르면 ko_KR / en_US.
-    static var locale: Locale {
-        let code = code
-        if Locale.current.language.languageCode?.identifier == code { return .current }
-        return Locale(identifier: code == "ko" ? "ko_KR" : "en_US")
-    }
+    static var locale: Locale { locales[code] ?? Locale(identifier: "ko_KR") }
+
+    private static let locales: [String: Locale] = {
+        var result: [String: Locale] = [:]
+        for code in ["ko", "en"] {
+            let current = Locale.current
+            result[code] = current.language.languageCode?.identifier == code
+                ? current
+                : Locale(identifier: code == "ko" ? "ko_KR" : "en_US")
+        }
+        return result
+    }()
 
     /// 음성 받아쓰기 로캘 (SFSpeechRecognizer)
     static var speechLocaleIdentifier: String { isKorean ? "ko-KR" : "en-US" }

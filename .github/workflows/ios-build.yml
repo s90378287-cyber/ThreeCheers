@@ -203,13 +203,14 @@ jobs:
             -retry-tests-on-failure -test-iterations 2 \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/uitest.log" \
             | grep -E "Test Case|error:|XCTAssert|\*\* TEST|\*\* BUILD" || true
-          echo "UI test app bundle:"; ls -la "$RUNNER_TEMP/dd-ui/Build/Products/Debug-iphonesimulator/ThreeCheers.app" | head -15 || true
-          echo "UI test app CFBundleIconName: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName' "$RUNNER_TEMP/dd-ui/Build/Products/Debug-iphonesimulator/ThreeCheers.app/Info.plist" 2>/dev/null || echo '(없음)')"
+          # 번들 검사 결과는 로그가 잘려도 보이게 screenshots 브랜치 uitest/bundle-check.txt 에도 남긴다
+          CHECK="$RUNNER_TEMP/shots/uitest/bundle-check.txt"
+          {
+          UI_APP="$RUNNER_TEMP/dd-ui/Build/Products/Debug-iphonesimulator/ThreeCheers.app"
+          echo "UI test app CFBundleIconName: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconName' "$UI_APP/Info.plist" 2>/dev/null || echo '(없음)')"
           echo "Swift files compiled for UI test app: $(grep -cE '^SwiftCompile .*ThreeCheers\.swiftpm/.*\.swift' "$RUNNER_TEMP/uitest.log" || true)"
-          ls -la "$RUNNER_TEMP/shots/uitest" || true
           # App Store 1.0: ci/project.yml 로 만든 앱·위젯 번들이 iPhone 전용(UIDeviceFamily = [1])이고
           # 개인정보 매니페스트를 가졌는지 확인한다 (testflight.yml 아카이브 검사와 같은 조건)
-          UI_APP="$RUNNER_TEMP/dd-ui/Build/Products/Debug-iphonesimulator/ThreeCheers.app"
           BUNDLE_FAIL=0
           for B in "$UI_APP" "$UI_APP/PlugIns/PpudutWidget.appex"; do
             if [ ! -d "$B" ]; then echo "::error::번들이 없어요: $B"; BUNDLE_FAIL=1; continue; fi
@@ -230,8 +231,11 @@ jobs:
           # 위젯까지 포함한 번역 검사 (카탈로그에만 있고 코드에서 안 쓰는 키는 경고로만 보여 준다)
           python3 ci/l10n_check.py ThreeCheers.swiftpm/Resources/Localizable.xcstrings "$RUNNER_TEMP/dd-ui/Build/Intermediates.noindex" \
             --report "$RUNNER_TEMP/shots/uitest/l10n-missing.txt" --stale || BUNDLE_FAIL=1
+          echo "BUNDLE_FAIL=$BUNDLE_FAIL"
+          } 2>&1 | tee "$CHECK"
+          echo "UI test screenshots: $(ls "$RUNNER_TEMP/shots/uitest" | wc -l | tr -d ' ') files"
+          grep -q "BUNDLE_FAIL=0" "$CHECK"
           grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/uitest.log"
-          [ "$BUNDLE_FAIL" = 0 ]
 
       - name: Publish screenshots to the screenshots branch
         # main push → screenshots 브랜치, 같은 저장소의 PR → screenshots-pr 브랜치 (머지 전에 꽃 그림·화면 확인용)

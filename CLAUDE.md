@@ -62,7 +62,7 @@ docs/               검증 체크리스트 등 문서
   - `Text("…")`·`Button("…")` 같은 SwiftUI 글자는 그대로 쓰면 카탈로그 키가 된다. 코드에서 만드는 `String` 은 `String(localized: "…", bundle: .l10n)` 로 쓴다 (`Bundle.l10n` = 앱 언어 번들, `Models/AppLanguage.swift`).
   - 새 글자를 넣으면 카탈로그에 영어 번역을 함께 넣는다. CI(`ci/l10n_check.py`)가 컴파일러가 뽑은 키(.stringsdata)마다 영어 번역이 있는지 검사해 빠지면 실패한다. 영어 복수형은 xcstrings `substitutions`(plural one/other).
   - 한국어 조사(을/를, 이/가)는 키를 둘로 나눈다. 뜻이 겹치는 짧은 글자는 `String(localized: "unit.count", defaultValue: "개", …)` 처럼 영문 키 + defaultValue.
-  - 앱 언어(설정 > 언어 / Language: 시스템 따라가기·한국어·English)는 App Group UserDefaults `ppudut.appLanguage` 에 저장하고 위젯도 같은 값을 읽는다. AppleLanguages 는 바꾸지 않는다. 이미 저장한 기록 내용은 번역하지 않는다 (기본 빠른 칩은 처음 문구 그대로면 현재 언어로 보여 준다).
+  - 앱 언어(설정 > 언어 / Language: 시스템 따라가기·한국어·English)는 App Group UserDefaults `ppudut.appLanguage` 에 저장하고 위젯도 같은 값을 읽는다. 앱 화면은 `App/AppLanguageSettings.swift`(@Observable) 로 바뀐 것을 알고 다시 그린다. `L10n`·`Bundle.l10n` 은 글자마다 불리므로 UserDefaults·로캘을 새로 만들지 않는다(캐시). AppleLanguages 는 바꾸지 않는다. 이미 저장한 기록 내용은 번역하지 않는다 (기본 빠른 칩은 처음 문구 그대로면 현재 언어로 보여 준다).
 - 날짜·월·요일 표시는 앱 언어 로캘 `L10n.locale`(`TCDateFormat`, `Calendar.praise`). 월 이름은 `TCDateFormat.monthName(_:)`·`shortMonthName(_:)` 을 쓰고 `"\(n)월"` 을 직접 만들지 않는다.
 - 음성 받아쓰기 로캘은 앱 언어를 따른다 (`L10n.speechLocaleIdentifier`: ko-KR · en-US).
 

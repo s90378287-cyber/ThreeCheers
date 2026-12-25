@@ -9,8 +9,6 @@ struct ThreeCheersApp: App {
         pastPraiseRule: LaunchOptions.pastPraiseRule
     )
     @Environment(\.scenePhase) private var scenePhase
-    /// 앱 언어 (설정 > 언어 / Language). 바뀌면 화면 전체를 그 언어로 새로 만든다.
-    @AppStorage(AppLanguage.storageKey, store: AppLanguage.defaults) private var languageRaw = AppLanguage.system.rawValue
 
     init() {
         // 제목용 둥근 고딕(나눔스퀘어라운드)을 화면을 그리기 전에 등록한다.
@@ -48,7 +46,8 @@ struct ThreeCheersApp: App {
     private var mainView: some View {
         RootTabView()
             // 코드에서 만든 글자(String(localized:bundle: .l10n))까지 새 언어로 다시 계산되게 화면을 새로 만든다
-            .id(languageRaw)
+            // (앱 언어: 설정 > 언어 / Language → AppLanguageSettings)
+            .id(AppLanguageSettings.shared.selected)
             // SwiftUI 글자(Text("…") 등)·날짜 형식이 고른 언어를 따르게 한다
             .environment(\.locale, L10n.locale)
             .environment(store)
@@ -71,7 +70,7 @@ struct ThreeCheersApp: App {
             // 빠른 뿌듯 칩을 만들거나 고치면 위젯의 칩 선택지·빠른 뿌듯 위젯도 새로 그린다
             .onChange(of: QuickChipStore.shared.chips) { _, _ in WidgetSnapshotPublisher.reloadWidgets() }
             // 언어를 바꾸면 기본 칩 문구·위젯·예약된 알림 문구를 새 언어로 바꾼다
-            .onChange(of: languageRaw) { _, _ in
+            .onChange(of: AppLanguageSettings.shared.selected) { _, _ in
                 QuickChipStore.shared.reload()
                 WidgetSnapshotPublisher.reloadWidgets()
                 Task { await ReminderSettings.shared.activateOnLaunch() }

@@ -6,7 +6,6 @@ struct SettingsView: View {
     @Environment(ThemeManager.self) private var theme
     @Environment(QuickChipStore.self) private var chipStore
     /// 앱 언어 (App Group 에 저장 — 위젯도 같은 값을 읽는다). 바꾸면 ThreeCheersApp 이 화면·위젯·알림을 새로 그린다.
-    @AppStorage(AppLanguage.storageKey, store: AppLanguage.defaults) private var languageRaw = AppLanguage.system.rawValue
 
     /// 기록 알림 설정 (기기에 저장되는 실제 예약)
     private var reminder: ReminderSettings { ReminderSettings.shared }
@@ -44,9 +43,12 @@ struct SettingsView: View {
 
                 Section {
                     // 어느 언어로 보고 있어도 찾을 수 있게 두 언어를 함께 적는다
-                    Picker(selection: $languageRaw) {
+                    Picker(selection: Binding(
+                        get: { AppLanguageSettings.shared.selected },
+                        set: { AppLanguageSettings.shared.select($0) }
+                    )) {
                         ForEach(AppLanguage.allCases) { language in
-                            Text(verbatim: language.title).tag(language.rawValue)
+                            Text(verbatim: language.title).tag(language)
                         }
                     } label: {
                         Label {

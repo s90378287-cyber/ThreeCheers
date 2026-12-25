@@ -56,7 +56,9 @@ final class EnglishLocaleUITests: XCTestCase {
 
         // 2) 앱 안에서 한국어로 바꾸면 바로 한국어 탭이 된다
         choose(language: "한국어", in: picker)
-        XCTAssertTrue(app.tabBars.buttons["홈"].waitForExistence(timeout: 20),
+        let switched = app.tabBars.buttons["홈"].waitForExistence(timeout: 20)
+        if !switched { shot("lang-fail-after-ko") }
+        XCTAssertTrue(switched,
                       "한국어를 골랐는데 탭이 바뀌지 않았어요. 탭: \(tabTitles())")
         XCTAssertTrue(app.navigationBars["설정"].waitForExistence(timeout: 15),
                       "한국어를 고른 뒤 설정 화면에 남아 있지 않아요")
