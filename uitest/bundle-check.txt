@@ -1,0 +1,16 @@
+UI test app CFBundleIconName: AppIcon
+Swift files compiled for UI test app: 119
+/Users/runner/work/_temp/dd-ui/Build/Products/Debug-iphonesimulator/ThreeCheers.app/PrivacyInfo.xcprivacy: OK
+UIDeviceFamily ThreeCheers.app: [1]
+ThreeCheers.app ko.lproj: InfoPlist.strings Localizable.strings 
+ThreeCheers.app en.lproj: InfoPlist.strings Localizable.strings Localizable.stringsdict 
+/Users/runner/work/_temp/dd-ui/Build/Products/Debug-iphonesimulator/ThreeCheers.app/PlugIns/PpudutWidget.appex/PrivacyInfo.xcprivacy: OK
+UIDeviceFamily PpudutWidget.appex: [1]
+PpudutWidget.appex ko.lproj: InfoPlist.strings Localizable.strings 
+PpudutWidget.appex en.lproj: InfoPlist.strings Localizable.strings Localizable.stringsdict 
+en CFBundleDisplayName (ci/project.yml): ThreeCheers
+stringsdata 파일 120개, 뽑은 키 472개, 카탈로그 키 457개
+UNUSED	'Swift Playgrounds 로 만든 앱에는 위젯 확장이 들어가지 않아요. 위젯은 Mac 의 Xcode 로 빌드하고 App Group(group.com.ppudut.app)을 켠 앱에서 홈 화면에 추가할 수 있어요. 위 그림은 실제 위젯과 같은 화면의 미리보기예요.'
+코드에서 찾지 못한 카탈로그 키 1개 (경고)
+L10N CHECK PASS
+BUNDLE_FAIL=0

@@ -1,0 +1,23 @@
+Test Case '-[ThreeCheersUITests.EnglishLocaleUITests testEnglishLocaleSmoke]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.EnglishLocaleUITests testEnglishLocaleSmoke]' passed (141.436 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testAFlowerSeedArrivesOnceAndStays]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testAFlowerSeedArrivesOnceAndStays]' passed (63.544 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testBTodaySlotsFillAndCelebrateOnce]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testBTodaySlotsFillAndCelebrateOnce]' passed (332.638 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testCustomQuickChipAddTapRelaunchRankAndDelete]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testCustomQuickChipAddTapRelaunchRankAndDelete]' passed (779.504 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testFlowerGalleryRendersAllThemes]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testFlowerGalleryRendersAllThemes]' passed (66.110 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testQuickChipsCalendarBadgesSummaryRankingAndReminder]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testQuickChipsCalendarBadgesSummaryRankingAndReminder]' passed (547.658 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testReminderTimeChangeRelaunchAndOff]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testReminderTimeChangeRelaunchAndOff]' passed (342.952 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testSwitchThemePersistsAndRestoresLilac]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testSwitchThemePersistsAndRestoresLilac]' passed (216.686 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testVoiceDictationSavesVoicePraise]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testVoiceDictationSavesVoicePraise]' passed (322.068 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testWidgetPreviewAndDeepLinks]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testWidgetPreviewAndDeepLinks]' passed (508.796 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testWriteRelaunchViewAndDeletePraise]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testWriteRelaunchViewAndDeletePraise]' passed (710.150 seconds).
+** TEST SUCCEEDED **
