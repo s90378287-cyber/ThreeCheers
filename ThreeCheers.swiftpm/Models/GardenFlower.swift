@@ -30,30 +30,30 @@ enum GardenFlower: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .cherry: return "벚꽃"
-        case .tulip: return "튤립"
-        case .sunflower: return "해바라기"
-        case .daisy: return "데이지"
-        case .lavender: return "라벤더"
-        case .cosmos: return "코스모스"
-        case .hydrangea: return "수국"
-        case .zinnia: return "백일홍"
-        case .rose: return "장미"
-        case .dandelion: return "민들레"
-        case .carnation: return "카네이션"
-        case .camellia: return "동백"
-        case .freesia: return "프리지아"
-        case .forgetMeNot: return "물망초"
-        case .lilyOfTheValley: return "은방울꽃"
-        case .magnolia: return "목련"
-        case .babysBreath: return "안개꽃"
-        case .forsythia: return "개나리"
-        case .anemone: return "아네모네"
-        case .peony: return "작약"
-        case .lotus: return "연꽃"
-        case .morningGlory: return "나팔꽃"
-        case .plumBlossom: return "매화"
-        case .canola: return "유채꽃"
+        case .cherry: return String(localized: "벚꽃", bundle: .l10n)
+        case .tulip: return String(localized: "튤립", bundle: .l10n)
+        case .sunflower: return String(localized: "해바라기", bundle: .l10n)
+        case .daisy: return String(localized: "데이지", bundle: .l10n)
+        case .lavender: return String(localized: "라벤더", bundle: .l10n)
+        case .cosmos: return String(localized: "코스모스", bundle: .l10n)
+        case .hydrangea: return String(localized: "수국", bundle: .l10n)
+        case .zinnia: return String(localized: "백일홍", bundle: .l10n)
+        case .rose: return String(localized: "장미", bundle: .l10n)
+        case .dandelion: return String(localized: "민들레", bundle: .l10n)
+        case .carnation: return String(localized: "카네이션", bundle: .l10n)
+        case .camellia: return String(localized: "동백", bundle: .l10n)
+        case .freesia: return String(localized: "프리지아", bundle: .l10n)
+        case .forgetMeNot: return String(localized: "물망초", bundle: .l10n)
+        case .lilyOfTheValley: return String(localized: "은방울꽃", bundle: .l10n)
+        case .magnolia: return String(localized: "목련", bundle: .l10n)
+        case .babysBreath: return String(localized: "안개꽃", bundle: .l10n)
+        case .forsythia: return String(localized: "개나리", bundle: .l10n)
+        case .anemone: return String(localized: "아네모네", bundle: .l10n)
+        case .peony: return String(localized: "작약", bundle: .l10n)
+        case .lotus: return String(localized: "연꽃", bundle: .l10n)
+        case .morningGlory: return String(localized: "나팔꽃", bundle: .l10n)
+        case .plumBlossom: return String(localized: "매화", bundle: .l10n)
+        case .canola: return String(localized: "유채꽃", bundle: .l10n)
         }
     }
 

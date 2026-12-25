@@ -42,22 +42,37 @@ struct QuickPraiseChip: Identifiable, Hashable, Codable {
     var tintTheme: AppTheme? { tintRaw.flatMap(AppTheme.init(rawValue:)) }
 
     /// 앱이 처음부터 주는 칩인지
-    var isBuiltIn: Bool { Self.builtIns.contains { $0.id == id } }
+    var isBuiltIn: Bool { Self.builtInTitleKeys[id] != nil }
 
     /// 칩 문구 최대 글자 수 (공백 포함)
     static let titleLimit = 15
 
-    /// 기본 칩 8개. 화면에 보여 주는 처음 순서 (자주 쓰는 순서).
-    static let builtIns: [QuickPraiseChip] = [
-        QuickPraiseChip(id: "water", title: "물 한 잔 마심", category: .selfCare),
-        QuickPraiseChip(id: "task", title: "할 일 1개 끝냄", category: .effort),
-        QuickPraiseChip(id: "walk", title: "운동·산책함", category: .effort),
-        QuickPraiseChip(id: "rest", title: "제때 쉼", category: .rest),
-        QuickPraiseChip(id: "wake", title: "일찍 일어남", category: .selfCare),
-        QuickPraiseChip(id: "held", title: "감정 참고 넘김", category: .courage),
-        QuickPraiseChip(id: "kind", title: "친절했음", category: .kindness),
-        QuickPraiseChip(id: "learn", title: "새로 배움", category: .growth),
+    /// 기본 칩 8개. 화면에 보여 주는 처음 순서 (자주 쓰는 순서). 문구는 지금 앱 언어로.
+    static var builtIns: [QuickPraiseChip] {
+        [
+            QuickPraiseChip(id: "water", title: String(localized: "물 한 잔 마심", bundle: .l10n), category: .selfCare),
+            QuickPraiseChip(id: "task", title: String(localized: "할 일 1개 끝냄", bundle: .l10n), category: .effort),
+            QuickPraiseChip(id: "walk", title: String(localized: "운동·산책함", bundle: .l10n), category: .effort),
+            QuickPraiseChip(id: "rest", title: String(localized: "제때 쉼", bundle: .l10n), category: .rest),
+            QuickPraiseChip(id: "wake", title: String(localized: "일찍 일어남", bundle: .l10n), category: .selfCare),
+            QuickPraiseChip(id: "held", title: String(localized: "감정 참고 넘김", bundle: .l10n), category: .courage),
+            QuickPraiseChip(id: "kind", title: String(localized: "친절했음", bundle: .l10n), category: .kindness),
+            QuickPraiseChip(id: "learn", title: String(localized: "새로 배움", bundle: .l10n), category: .growth),
+        ]
+    }
+
+    /// 기본 칩의 처음 문구 (한국어 원문 = Localizable.xcstrings 키)
+    static let builtInTitleKeys: [String: String] = [
+        "water": "물 한 잔 마심", "task": "할 일 1개 끝냄", "walk": "운동·산책함", "rest": "제때 쉼",
+        "wake": "일찍 일어남", "held": "감정 참고 넘김", "kind": "친절했음", "learn": "새로 배움",
     ]
+
+    /// 저장된 기본 칩 문구가 (어느 언어로든) 처음 문구 그대로인지.
+    /// 그대로면 앱 언어를 바꿀 때 문구도 따라 바뀌고, 사용자가 고친 문구는 그대로 둔다.
+    static func hasDefaultTitle(_ chip: QuickPraiseChip) -> Bool {
+        guard let key = builtInTitleKeys[chip.id] else { return false }
+        return L10n.allTranslations(of: key).contains(chip.title)
+    }
 
     /// 기본 칩을 id 로 찾는다 (사용자가 바꾼 문구는 `QuickChipStore.chip(id:)` 로 찾는다)
     static func builtIn(id: String) -> QuickPraiseChip? {
@@ -95,25 +110,25 @@ enum QuickChipStyle {
     /// 아이콘 읽기 이름 (VoiceOver)
     static func symbolName(_ symbol: String) -> String {
         switch symbol {
-        case "star": return "별"
-        case "heart": return "하트"
-        case "leaf": return "잎"
-        case "drop": return "물방울"
-        case "sun.max": return "해"
-        case "moon": return "달"
-        case "book": return "책"
-        case "pencil": return "연필"
-        case "figure.walk": return "걷기"
-        case "dumbbell": return "운동"
-        case "fork.knife": return "식사"
-        case "cup.and.saucer": return "차"
-        case "bed.double": return "잠"
-        case "music.note": return "음악"
-        case "paintbrush": return "그림"
-        case "house": return "집"
-        case "phone": return "연락"
-        case "checkmark.circle": return "완료"
-        default: return "아이콘"
+        case "star": return String(localized: "symbol.star", defaultValue: "별", bundle: .l10n)
+        case "heart": return String(localized: "symbol.heart", defaultValue: "하트", bundle: .l10n)
+        case "leaf": return String(localized: "symbol.leaf", defaultValue: "잎", bundle: .l10n)
+        case "drop": return String(localized: "symbol.drop", defaultValue: "물방울", bundle: .l10n)
+        case "sun.max": return String(localized: "symbol.sun", defaultValue: "해", bundle: .l10n)
+        case "moon": return String(localized: "symbol.moon", defaultValue: "달", bundle: .l10n)
+        case "book": return String(localized: "symbol.book", defaultValue: "책", bundle: .l10n)
+        case "pencil": return String(localized: "symbol.pencil", defaultValue: "연필", bundle: .l10n)
+        case "figure.walk": return String(localized: "symbol.walk", defaultValue: "걷기", bundle: .l10n)
+        case "dumbbell": return String(localized: "symbol.dumbbell", defaultValue: "운동", bundle: .l10n)
+        case "fork.knife": return String(localized: "symbol.meal", defaultValue: "식사", bundle: .l10n)
+        case "cup.and.saucer": return String(localized: "symbol.tea", defaultValue: "차", bundle: .l10n)
+        case "bed.double": return String(localized: "symbol.bed", defaultValue: "잠", bundle: .l10n)
+        case "music.note": return String(localized: "symbol.music", defaultValue: "음악", bundle: .l10n)
+        case "paintbrush": return String(localized: "symbol.paintbrush", defaultValue: "그림", bundle: .l10n)
+        case "house": return String(localized: "symbol.house", defaultValue: "집", bundle: .l10n)
+        case "phone": return String(localized: "symbol.phone", defaultValue: "연락", bundle: .l10n)
+        case "checkmark.circle": return String(localized: "symbol.check", defaultValue: "완료", bundle: .l10n)
+        default: return String(localized: "symbol.icon", defaultValue: "아이콘", bundle: .l10n)
         }
     }
 }

@@ -14,6 +14,8 @@ import AppleProductTypes
 
 let package = Package(
     name: "ThreeCheers",
+    // 화면 글자 원문은 한국어. 번역은 Resources/Localizable.xcstrings (ko · en), 앱 이름·권한 문구는 InfoPlist.xcstrings
+    defaultLocalization: "ko",
     platforms: [
         .iOS("17.0")
     ],

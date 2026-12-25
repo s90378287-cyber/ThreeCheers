@@ -37,7 +37,8 @@ struct VoiceDraft: Equatable {
     /// 화면 읽기용: "7초", "1분 5초"
     static func spokenElapsed(_ seconds: Int) -> String {
         let value = max(0, seconds)
-        if value < 60 { return "\(value)초" }
-        return value % 60 == 0 ? "\(value / 60)분" : "\(value / 60)분 \(value % 60)초"
+        if value < 60 { return String(localized: "\(value)초", bundle: .l10n) }
+        return value % 60 == 0 ? String(localized: "\(value / 60)분", bundle: .l10n)
+            : String(localized: "\(value / 60)분 \(value % 60)초", bundle: .l10n)
     }
 }

@@ -24,8 +24,8 @@ struct TodayPraiseListSection: View {
                 TCCard {
                     TCEmptyState(
                         systemImage: "sparkles",
-                        title: "아직 오늘의 뿌듯 기록이 없어요",
-                        message: "물 한 잔 챙겨 마신 것도 뿌듯한 일이에요.\n첫 뿌듯함을 남겨 보세요."
+                        title: String(localized: "아직 오늘의 뿌듯 기록이 없어요", bundle: .l10n),
+                        message: String(localized: "물 한 잔 챙겨 마신 것도 뿌듯한 일이에요.\n첫 뿌듯함을 남겨 보세요.", bundle: .l10n)
                     )
                 }
             } else {

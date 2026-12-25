@@ -19,7 +19,7 @@ struct CategoryBreakdownCard: View {
 
                 Chart(rows) { row in
                     SectorMark(
-                        angle: .value("개수", row.count),
+                        angle: .value(String(localized: "개수", bundle: .l10n), row.count),
                         innerRadius: .ratio(0.62),
                         angularInset: 1.5
                     )

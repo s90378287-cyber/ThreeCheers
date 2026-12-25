@@ -61,7 +61,7 @@ struct YearHeatmapCard: View {
         let recorded = counts.filter { $0 > 0 }.count
 
         return HStack(spacing: cell * gapRatio) {
-            Text("\(monthNumber)월")
+            Text(TCDateFormat.shortMonthName(monthNumber))
                 .font(TCFont.micro)
                 .foregroundStyle(TCColor.inkSecondary)
                 .lineLimit(1)
@@ -74,7 +74,7 @@ struct YearHeatmapCard: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(monthNumber)월, \(recorded)일 기록, 뿌듯 \(counts.reduce(0, +))개")
+        .accessibilityLabel("\(TCDateFormat.monthName(monthNumber)), \(recorded)일 기록, 뿌듯 \(counts.reduce(0, +))개")
     }
 
     private func color(for count: Int, on day: Date) -> Color {

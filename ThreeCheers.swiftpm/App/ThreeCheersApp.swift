@@ -15,6 +15,7 @@ struct ThreeCheersApp: App {
         TCFontLoader.registerBundledFonts()
 
         #if DEBUG
+        LaunchOptions.applyAppLanguageIfRequested()
         DebugSelfTest.runIfRequested()
         LaunchOptions.resetCheerCelebrationIfRequested()
         #endif
@@ -44,6 +45,11 @@ struct ThreeCheersApp: App {
 
     private var mainView: some View {
         RootTabView()
+            // 코드에서 만든 글자(String(localized:bundle: .l10n))까지 새 언어로 다시 계산되게 화면을 새로 만든다
+            // (앱 언어: 설정 > 언어 / Language → AppLanguageSettings)
+            .id(AppLanguageSettings.shared.selected)
+            // SwiftUI 글자(Text("…") 등)·날짜 형식이 고른 언어를 따르게 한다
+            .environment(\.locale, L10n.locale)
             .environment(store)
             .environment(ThemeManager.shared)
             // 다크 모드 대응 전까지 라이트 모드로 고정
@@ -63,6 +69,12 @@ struct ThreeCheersApp: App {
             .onChange(of: ThemeManager.shared.selected) { _, _ in publishWidgetSnapshot() }
             // 빠른 뿌듯 칩을 만들거나 고치면 위젯의 칩 선택지·빠른 뿌듯 위젯도 새로 그린다
             .onChange(of: QuickChipStore.shared.chips) { _, _ in WidgetSnapshotPublisher.reloadWidgets() }
+            // 언어를 바꾸면 기본 칩 문구·위젯·예약된 알림 문구를 새 언어로 바꾼다
+            .onChange(of: AppLanguageSettings.shared.selected) { _, _ in
+                QuickChipStore.shared.reload()
+                WidgetSnapshotPublisher.reloadWidgets()
+                Task { await ReminderSettings.shared.activateOnLaunch() }
+            }
             .environment(MonthFlowerSeedStore.shared)
             .environment(QuickChipStore.shared)
             .task {

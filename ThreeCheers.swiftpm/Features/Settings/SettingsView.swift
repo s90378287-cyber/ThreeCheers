@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Environment(PraiseStore.self) private var store
     @Environment(ThemeManager.self) private var theme
     @Environment(QuickChipStore.self) private var chipStore
+    /// 앱 언어 (App Group 에 저장 — 위젯도 같은 값을 읽는다). 바꾸면 ThreeCheersApp 이 화면·위젯·알림을 새로 그린다.
 
     /// 기록 알림 설정 (기기에 저장되는 실제 예약)
     private var reminder: ReminderSettings { ReminderSettings.shared }
@@ -16,11 +17,9 @@ struct SettingsView: View {
         return "\(version) (\(build))"
     }
 
-    /// Info.plist 의 표시 이름. 앱 이름을 바꾸면 이 화면도 함께 바뀐다.
+    /// 앱 이름: 한국어 '뿌듯', 영어 'ThreeCheers' (홈 화면 아이콘 이름은 InfoPlist.xcstrings 의 CFBundleDisplayName)
     private var appName: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
-            ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
-            ?? "뿌듯"
+        String(localized: "뿌듯", bundle: .l10n)
     }
 
     var body: some View {
@@ -42,6 +41,29 @@ struct SettingsView: View {
                     Text("고른 색이 홈·캘린더·결산·설정 화면에 바로 적용돼요.")
                 }
 
+                Section {
+                    // 어느 언어로 보고 있어도 찾을 수 있게 두 언어를 함께 적는다
+                    Picker(selection: Binding(
+                        get: { AppLanguageSettings.shared.selected },
+                        set: { AppLanguageSettings.shared.select($0) }
+                    )) {
+                        ForEach(AppLanguage.allCases) { language in
+                            Text(verbatim: language.title).tag(language)
+                        }
+                    } label: {
+                        Label {
+                            Text(verbatim: "언어 / Language")
+                        } icon: {
+                            Image(systemName: "globe")
+                        }
+                        .foregroundStyle(TCColor.ink)
+                    }
+                    .tint(TCColor.accent)
+                    .accessibilityIdentifier("settings.language")
+                } footer: {
+                    Text("앱 화면과 위젯에 바로 적용돼요. 앱 이름과 권한 안내는 아이폰의 언어 설정을 따라요.")
+                }
+
                 Section("앱 정보") {
                     LabeledContent("앱 이름", value: appName)
                     LabeledContent("버전", value: appVersion)
@@ -50,7 +72,7 @@ struct SettingsView: View {
                 Section {
                     LabeledContent(
                         "저장 방식",
-                        value: store.isPersistent ? "기기에 저장" : "임시 저장"
+                        value: store.isPersistent ? String(localized: "기기에 저장", bundle: .l10n) : String(localized: "임시 저장", bundle: .l10n)
                     )
                 } header: {
                     Text("데이터")
@@ -152,9 +174,9 @@ struct SettingsView: View {
 
     private var reminderStatusText: String {
         if let scheduled = reminder.scheduledTimeText {
-            return "매일 \(scheduled)에 알림이 예약되어 있어요"
+            return String(localized: "매일 \(scheduled)에 알림이 예약되어 있어요", bundle: .l10n)
         }
-        return reminder.isEnabled ? "켜져 있지만 아직 예약된 알림이 없어요" : "예약된 알림이 없어요"
+        return reminder.isEnabled ? String(localized: "켜져 있지만 아직 예약된 알림이 없어요", bundle: .l10n) : String(localized: "예약된 알림이 없어요", bundle: .l10n)
     }
 
     private var reminderEnabledBinding: Binding<Bool> {
@@ -219,7 +241,7 @@ private struct ThemeSwatchButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(option.title) 테마")
-        .accessibilityValue(isSelected ? "선택됨" : "")
+        .accessibilityValue(isSelected ? String(localized: "선택됨", bundle: .l10n) : "")
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
         .accessibilityIdentifier("theme.\(option.rawValue)")
     }

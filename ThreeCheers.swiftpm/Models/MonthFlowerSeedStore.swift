@@ -123,7 +123,11 @@ final class MonthFlowerSeedStore {
 
     /// '꽃씨 도착' 문구
     static func arrivalMessage(month: Int, flower: GardenFlower) -> String {
-        "\(month)월의 꽃씨 '\(flower.label)'\(objectParticle(flower.label)) 받았어요! 오늘부터 하나씩 틔워 볼까요?"
+        // 한국어 조사(을/를)는 받침에 따라 문장을 따로 둔다 (영어는 둘 다 같은 번역)
+        let name = flower.label
+        return objectParticle(name) == "을"
+            ? String(localized: "\(TCDateFormat.monthName(month))의 꽃씨 '\(name)'을 받았어요! 오늘부터 하나씩 틔워 볼까요?", bundle: .l10n)
+            : String(localized: "\(TCDateFormat.monthName(month))의 꽃씨 '\(name)'를 받았어요! 오늘부터 하나씩 틔워 볼까요?", bundle: .l10n)
     }
 
     /// 받침이 있으면 '을', 없으면 '를'

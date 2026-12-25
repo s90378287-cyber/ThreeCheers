@@ -31,9 +31,9 @@ enum ReminderTime {
         return calendar.date(from: components) ?? now
     }
 
-    /// "오후 9:30"
+    /// "오후 9:30" (영어 "9:30 PM")
     static func text(hour: Int, minute: Int, calendar: Calendar = .praise) -> String {
         date(hour: hour, minute: minute, calendar: calendar)
-            .formatted(.dateTime.hour().minute().locale(Locale(identifier: "ko_KR")))
+            .formatted(.dateTime.hour().minute().locale(L10n.locale))
     }
 }

@@ -22,7 +22,7 @@ struct PraiseStatistics {
         let category: PraiseCategory?
         let count: Int
         var id: String { category?.rawValue ?? "uncategorized" }
-        var label: String { category?.label ?? "미분류" }
+        var label: String { category?.label ?? String(localized: "미분류", bundle: .l10n) }
     }
 
     /// 기록한 시간대
@@ -33,21 +33,21 @@ struct PraiseStatistics {
 
         var label: String {
             switch self {
-            case .dawn: return "새벽"
-            case .morning: return "오전"
-            case .afternoon: return "오후"
-            case .evening: return "저녁"
-            case .night: return "밤"
+            case .dawn: return String(localized: "새벽", bundle: .l10n)
+            case .morning: return String(localized: "오전", bundle: .l10n)
+            case .afternoon: return String(localized: "오후", bundle: .l10n)
+            case .evening: return String(localized: "저녁", bundle: .l10n)
+            case .night: return String(localized: "밤", bundle: .l10n)
             }
         }
 
         var hours: String {
             switch self {
-            case .dawn: return "0~6시"
-            case .morning: return "6~12시"
-            case .afternoon: return "12~18시"
-            case .evening: return "18~22시"
-            case .night: return "22~24시"
+            case .dawn: return String(localized: "0~6시", bundle: .l10n)
+            case .morning: return String(localized: "6~12시", bundle: .l10n)
+            case .afternoon: return String(localized: "12~18시", bundle: .l10n)
+            case .evening: return String(localized: "18~22시", bundle: .l10n)
+            case .night: return String(localized: "22~24시", bundle: .l10n)
             }
         }
 
@@ -62,8 +62,14 @@ struct PraiseStatistics {
         }
     }
 
-    /// 요일 이름 (index 0 = 일요일, Calendar 의 weekday 1)
-    static let weekdayLabels = ["일", "월", "화", "수", "목", "금", "토"]
+    /// 그래프 축의 짧은 요일 이름 (index 0 = 일요일, Calendar 의 weekday 1). 한국어 "일", 영어 "Sun"
+    static var weekdayLabels: [String] {
+        let calendar = Calendar.praise
+        return L10n.isKorean ? calendar.veryShortWeekdaySymbols : calendar.shortWeekdaySymbols
+    }
+
+    /// 문장 속 요일 이름 (index 0 = 일요일). 한국어 "일요일", 영어 "Sunday"
+    static var weekdayNames: [String] { Calendar.praise.weekdaySymbols }
 
     let interval: DateInterval
     let granularity: Granularity

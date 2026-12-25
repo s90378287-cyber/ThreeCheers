@@ -54,9 +54,9 @@ enum EntrySource: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .text: return "텍스트"
-        case .voice: return "음성"
-        case .quick: return "빠른 기록"
+        case .text: return String(localized: "텍스트", bundle: .l10n)
+        case .voice: return String(localized: "음성", bundle: .l10n)
+        case .quick: return String(localized: "빠른 기록", bundle: .l10n)
         }
     }
 

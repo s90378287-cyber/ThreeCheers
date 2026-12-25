@@ -19,6 +19,10 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     # TestFlight 업로드(.github/workflows/testflight.yml) 자동 서명용 팀
     DEVELOPMENT_TEAM: 93KA7V67F7
+    # 다국어 (원문 한국어 + 영어): Resources/Localizable.xcstrings · InfoPlist.xcstrings 를 앱과 위젯에 함께 넣는다.
+    # 컴파일러가 코드의 번역 대상 글자를 .stringsdata 로 뽑아 CI 가 카탈로그 누락을 검사한다 (ci/l10n_check.py)
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
 
 targets:
   ThreeCheers:
@@ -34,13 +38,18 @@ targets:
       - ../ThreeCheers.swiftpm/Features
       - ../ThreeCheers.swiftpm/Models
       - ../ThreeCheers.swiftpm/Services
-      # 제목용 둥근 고딕 폰트(.ttf)·에셋·개인정보 매니페스트(PrivacyInfo.xcprivacy). XcodeGen 이 리소스로 복사한다.
+      # 제목용 둥근 고딕 폰트(.ttf)·에셋·개인정보 매니페스트(PrivacyInfo.xcprivacy)·다국어 카탈로그(*.xcstrings).
+      # XcodeGen 이 리소스로 복사한다 (xcstrings 는 ko.lproj · en.lproj 로 컴파일된다).
       - ../ThreeCheers.swiftpm/Resources
     info:
       path: Generated/Info.plist
       properties:
+        # 영어 이름(ThreeCheers)·영어 권한 문구는 Resources/InfoPlist.xcstrings
         CFBundleDisplayName: 뿌듯
         CFBundleDevelopmentRegion: ko
+        CFBundleLocalizations:
+          - ko
+          - en
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # App Store Connect 업로드 때 수출 규정(암호화) 질문을 건너뛴다 (표준 암호화만 씀)
@@ -91,6 +100,8 @@ targets:
     sources:
       - path: ../ThreeCheersWidget/PpudutWidget
       - path: ../ThreeCheers.swiftpm/Models/WidgetSnapshot.swift
+      # 앱 언어(설정 > 언어 / Language)를 App Group 에서 읽어 위젯도 같은 언어로 그린다
+      - path: ../ThreeCheers.swiftpm/Models/AppLanguage.swift
       - path: ../ThreeCheers.swiftpm/Models/WidgetOptions.swift
       - path: ../ThreeCheers.swiftpm/Models/WidgetQuickPraiseInbox.swift
       - path: ../ThreeCheers.swiftpm/Models/QuickPraiseChip.swift
@@ -112,12 +123,16 @@ targets:
       - path: ../ThreeCheers.swiftpm/DesignSystem/Components/TCGardenFlower.swift
       - path: ../ThreeCheers.swiftpm/Features/Widget/PpudutWidgetViews.swift
       # 폰트·에셋 + PrivacyInfo.xcprivacy (위젯도 App Group UserDefaults 를 읽어 같은 매니페스트를 넣는다)
+      # + Localizable.xcstrings (위젯 글자·위젯 편집 선택지 번역)
       - path: ../ThreeCheers.swiftpm/Resources
     info:
       path: Generated/PpudutWidget-Info.plist
       properties:
         CFBundleDisplayName: 뿌듯
         CFBundleDevelopmentRegion: ko
+        CFBundleLocalizations:
+          - ko
+          - en
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:

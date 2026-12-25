@@ -6,7 +6,7 @@ import Foundation
 enum FeatureFlags {
     /// 음성 기록 (2026-12-16 켬 — 말하면 실시간 받아쓰기 후 글로 저장, 녹음 파일은 남기지 않음. 마이크 권한 필요)
     static let voiceRecording = true
-    /// 한국어 음성 인식 (2026-12-16 켬 — Speech ko-KR, 기기 안 인식 우선·안 되면 서버 인식. 권한 필요)
+    /// 음성 인식 (2026-12-16 켬 — 앱 언어에 맞춰 Speech ko-KR / en-US, 기기 안 인식 우선·안 되면 서버 인식. 권한 필요)
     static let speechRecognition = true
     /// SwiftData 영구 저장 (2026-12-16 켬. CI 시뮬레이터 자체 점검으로 저장·재열기·수정·삭제 확인)
     static let persistentStorage = true

@@ -34,16 +34,16 @@ struct PatternCard: View {
 
                 if showsWeekdays {
                     section(
-                        title: "요일별",
-                        caption: statistics.topWeekdayIndex.map { "\(PraiseStatistics.weekdayLabels[$0])요일에 가장 많이 남겼어요" },
+                        title: String(localized: "요일별", bundle: .l10n),
+                        caption: statistics.topWeekdayIndex.map { String(localized: "\(PraiseStatistics.weekdayNames[$0])에 가장 많이 남겼어요", bundle: .l10n) },
                         bars: weekdayBars,
                         highlight: statistics.topWeekdayIndex
                     )
                 }
 
                 section(
-                    title: "시간대별",
-                    caption: statistics.topTimeOfDay.map { "\($0.label)(\($0.hours))에 가장 많이 남겼어요" },
+                    title: String(localized: "시간대별", bundle: .l10n),
+                    caption: statistics.topTimeOfDay.map { String(localized: "\($0.label)(\($0.hours))에 가장 많이 남겼어요", bundle: .l10n) },
                     bars: timeBars,
                     highlight: statistics.topTimeOfDay?.rawValue
                 )
@@ -71,8 +71,8 @@ struct PatternCard: View {
 
             Chart(bars) { bar in
                 BarMark(
-                    x: .value("구간", bar.label),
-                    y: .value("뿌듯", bar.count)
+                    x: .value(String(localized: "구간", bundle: .l10n), bar.label),
+                    y: .value(String(localized: "chart.cheers", defaultValue: "뿌듯", bundle: .l10n), bar.count)
                 )
                 .foregroundStyle(bar.id == highlight ? TCColor.chartBarHighlight : TCColor.chartBar)
                 .cornerRadius(4)

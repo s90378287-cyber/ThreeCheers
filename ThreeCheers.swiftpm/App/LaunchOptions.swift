@@ -56,6 +56,15 @@ enum LaunchOptions {
 
     /// 오늘 3칸 축하를 이미 봤다는 기록을 지운다. 자동 사용 테스트가 '하루 한 번 축하'를 처음부터 확인할 때
     /// `-resetCheerCelebration YES` 로 켠다. (기록은 건드리지 않는다)
+    /// `-appLanguage system|ko|en`: 앱 언어(설정 > 언어 / Language)를 정하고 시작한다 (UI 테스트 정리용, DEBUG 전용)
+    static func applyAppLanguageIfRequested() {
+        #if DEBUG
+        if let raw = UserDefaults.standard.string(forKey: "appLanguage"), let language = AppLanguage(rawValue: raw) {
+            AppLanguage.selected = language
+        }
+        #endif
+    }
+
     static func resetCheerCelebrationIfRequested() {
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "resetCheerCelebration") {

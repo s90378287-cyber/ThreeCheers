@@ -25,11 +25,11 @@ struct PraiseGardenCard: View {
     private var footer: String {
         if totalFlowers == 0 {
             return isCurrentMonth
-                ? "아직 핀 꽃이 없어요. 오늘 뿌듯을 남기면 첫 꽃이 펴요."
-                : "\(monthNumber)월에는 핀 꽃이 없어요. 잔디가 다음 꽃을 기다리고 있어요."
+                ? String(localized: "아직 핀 꽃이 없어요. 오늘 뿌듯을 남기면 첫 꽃이 펴요.", bundle: .l10n)
+                : String(localized: "\(TCDateFormat.monthName(monthNumber))에는 핀 꽃이 없어요. 잔디가 다음 꽃을 기다리고 있어요.", bundle: .l10n)
         }
-        let prefix = isCurrentMonth ? "이번 달" : "\(monthNumber)월에는"
-        return "\(prefix) \(totalFlowers)개의 뿌듯으로 정원이 채워졌어요. \(bloomedDays)일 동안 꽃이 폈어요."
+        let prefix = isCurrentMonth ? String(localized: "이번 달", bundle: .l10n) : String(localized: "\(TCDateFormat.monthName(monthNumber))에는", bundle: .l10n)
+        return String(localized: "\(prefix) \(totalFlowers)개의 뿌듯으로 정원이 채워졌어요. \(bloomedDays)일 동안 꽃이 폈어요.", bundle: .l10n)
     }
 
     var body: some View {
@@ -155,8 +155,8 @@ private struct GardenSpotView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(
                 spot.bloom.hasFlower
-                    ? "\(spot.dayNumber)일, 꽃 \(spot.entryCount)송이"
-                    : "\(spot.dayNumber)일, 아직 꽃이 없어요"
+                    ? String(localized: "\(spot.dayNumber)일, 꽃 \(spot.entryCount)송이", bundle: .l10n)
+                    : String(localized: "\(spot.dayNumber)일, 아직 꽃이 없어요", bundle: .l10n)
             )
             .accessibilityIdentifier("garden.spot")
         }

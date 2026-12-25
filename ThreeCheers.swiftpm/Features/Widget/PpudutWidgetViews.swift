@@ -115,8 +115,9 @@ struct PpudutTodayLinesView: View {
     }
 
     private var linesLabel: String {
-        if snapshot.todayTexts.isEmpty { return "오늘의 뿌듯 0개. 아직 오늘의 뿌듯이 없어요." }
-        return "오늘의 뿌듯 \(snapshot.todayCount)개. " + snapshot.todayTexts.prefix(WidgetSnapshot.todayTextLimit).joined(separator: ", ")
+        if snapshot.todayTexts.isEmpty { return String(localized: "오늘의 뿌듯 0개. 아직 오늘의 뿌듯이 없어요.", bundle: .l10n) }
+        let lines = snapshot.todayTexts.prefix(WidgetSnapshot.todayTextLimit).joined(separator: ", ")
+        return String(localized: "오늘의 뿌듯 \(snapshot.todayCount)개. \(lines)", bundle: .l10n)
     }
 }
 
@@ -226,7 +227,7 @@ struct PpudutGardenSmallView: View {
         let flower = snapshot.flower()
         let palette = theme.palette
         VStack(alignment: .leading, spacing: 2) {
-            Text("\(snapshot.month())월의 꽃 · \(flower.label)")
+            Text("\(TCDateFormat.monthName(snapshot.month()))의 꽃 · \(flower.label)")
                 .font(TCFont.caption)
                 .foregroundStyle(palette.accent)
                 .lineLimit(1)
@@ -248,7 +249,7 @@ struct PpudutGardenSmallView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(snapshot.month())월의 꽃 \(flower.label). 이번 달 \(snapshot.recordedDays)일 기록")
+        .accessibilityLabel("\(TCDateFormat.monthName(snapshot.month()))의 꽃 \(flower.label). 이번 달 \(snapshot.recordedDays)일 기록")
     }
 }
 
@@ -261,7 +262,7 @@ struct PpudutGardenMediumView: View {
         let flower = snapshot.flower()
         HStack(spacing: TCSpacing.sm) {
             VStack(alignment: .leading, spacing: TCSpacing.xxs) {
-                Text("\(snapshot.month())월의 정원")
+                Text("\(TCDateFormat.monthName(snapshot.month()))의 정원")
                     .font(TCFont.caption)
                     .foregroundStyle(theme.palette.accent)
                 Text(flower.label)
@@ -283,7 +284,7 @@ struct PpudutGardenMediumView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(snapshot.month())월의 정원, \(flower.label). 이번 달 \(snapshot.recordedDays)일 기록, 뿌듯 \(snapshot.monthTotal)개")
+        .accessibilityLabel("\(TCDateFormat.monthName(snapshot.month()))의 정원, \(flower.label). 이번 달 \(snapshot.recordedDays)일 기록, 뿌듯 \(snapshot.monthTotal)개")
     }
 }
 
@@ -353,11 +354,11 @@ struct PpudutLockRectangularView: View {
 
     static func shortCheer(todayCount: Int) -> String {
         switch todayCount {
-        case 0: return "첫 뿌듯을 남겨 볼까요?"
-        case 1: return "좋은 시작이에요"
-        case 2: return "하나만 더 남겨 봐요"
-        case 3: return "오늘 목표를 채웠어요"
-        default: return "오늘 \(todayCount)개, 목표를 넘었어요"
+        case 0: return String(localized: "첫 뿌듯을 남겨 볼까요?", bundle: .l10n)
+        case 1: return String(localized: "좋은 시작이에요", bundle: .l10n)
+        case 2: return String(localized: "하나만 더 남겨 봐요", bundle: .l10n)
+        case 3: return String(localized: "오늘 목표를 채웠어요", bundle: .l10n)
+        default: return String(localized: "오늘 \(todayCount)개, 목표를 넘었어요", bundle: .l10n)
         }
     }
 

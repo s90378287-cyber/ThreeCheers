@@ -12,10 +12,10 @@ enum SummaryPeriod: String, CaseIterable, Identifiable {
     /// 위쪽 선택 버튼 이름
     var title: String {
         switch self {
-        case .week: return "주간"
-        case .month: return "월간"
-        case .quarter: return "분기"
-        case .year: return "연간"
+        case .week: return String(localized: "주간", bundle: .l10n)
+        case .month: return String(localized: "월간", bundle: .l10n)
+        case .quarter: return String(localized: "분기", bundle: .l10n)
+        case .year: return String(localized: "연간", bundle: .l10n)
         }
     }
 
@@ -54,14 +54,14 @@ enum SummaryPeriod: String, CaseIterable, Identifiable {
     /// 이번 기간이면 "이번 주" 같은 이름, 아니면 nil
     func relativeName(offset: Int) -> String? {
         switch (self, offset) {
-        case (.week, 0): return "이번 주"
-        case (.week, -1): return "지난주"
-        case (.month, 0): return "이번 달"
-        case (.month, -1): return "지난달"
-        case (.quarter, 0): return "이번 분기"
-        case (.quarter, -1): return "지난 분기"
-        case (.year, 0): return "올해"
-        case (.year, -1): return "작년"
+        case (.week, 0): return String(localized: "이번 주", bundle: .l10n)
+        case (.week, -1): return String(localized: "지난주", bundle: .l10n)
+        case (.month, 0): return String(localized: "이번 달", bundle: .l10n)
+        case (.month, -1): return String(localized: "지난달", bundle: .l10n)
+        case (.quarter, 0): return String(localized: "이번 분기", bundle: .l10n)
+        case (.quarter, -1): return String(localized: "지난 분기", bundle: .l10n)
+        case (.year, 0): return String(localized: "올해", bundle: .l10n)
+        case (.year, -1): return String(localized: "작년", bundle: .l10n)
         default: return nil
         }
     }
@@ -76,7 +76,7 @@ enum SummaryPeriod: String, CaseIterable, Identifiable {
             return TCDateFormat.yearMonth(interval.start)
         case .quarter:
             let quarter = (calendar.component(.month, from: interval.start) - 1) / 3 + 1
-            return "\(TCDateFormat.year(interval.start)) \(quarter)분기"
+            return String(localized: "\(TCDateFormat.year(interval.start)) \(quarter)분기", bundle: .l10n)
         case .year:
             return TCDateFormat.year(interval.start)
         }

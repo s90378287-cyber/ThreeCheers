@@ -116,7 +116,7 @@ struct QuickChipManageView: View {
                     .frame(maxWidth: 190, alignment: .leading)
                     .fixedSize(horizontal: true, vertical: false)
                 Spacer(minLength: TCSpacing.xs)
-                Text(chip.isBuiltIn ? "기본" : "내 칩")
+                Text(chip.isBuiltIn ? String(localized: "기본", bundle: .l10n) : String(localized: "내 칩", bundle: .l10n))
                     .font(TCFont.micro)
                     .foregroundStyle(chip.isBuiltIn ? TCColor.inkSecondary : TCColor.accent)
                     .padding(.horizontal, TCSpacing.xs)
@@ -130,17 +130,17 @@ struct QuickChipManageView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(chip.title + (chip.isBuiltIn ? ", 기본 칩" : ", 내가 만든 칩"))
+        .accessibilityLabel(chip.title + (chip.isBuiltIn ? String(localized: ", 기본 칩", bundle: .l10n) : String(localized: ", 내가 만든 칩", bundle: .l10n)))
         .accessibilityHint("눌러서 고쳐요")
         .accessibilityIdentifier("settings.chips.row.\(chip.id)")
     }
 
     private func hide(_ chip: QuickPraiseChip) {
-        notice = chipStore.setHidden(true, id: chip.id) ? nil : "빠른 칩은 하나 이상 남겨 둬야 해요."
+        notice = chipStore.setHidden(true, id: chip.id) ? nil : String(localized: "빠른 칩은 하나 이상 남겨 둬야 해요.", bundle: .l10n)
     }
 
     private func remove(_ chip: QuickPraiseChip) {
-        notice = chipStore.delete(id: chip.id) ? nil : "빠른 칩은 하나 이상 남겨 둬야 해요."
+        notice = chipStore.delete(id: chip.id) ? nil : String(localized: "빠른 칩은 하나 이상 남겨 둬야 해요.", bundle: .l10n)
     }
 
     /// 보이는 칩 목록 안에서 옮긴 것을 전체 목록 위치로 바꿔 저장한다.
