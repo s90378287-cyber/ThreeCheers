@@ -74,6 +74,31 @@ struct QuickPraiseChip: Identifiable, Hashable, Codable {
         return L10n.allTranslations(of: key).contains(chip.title)
     }
 
+    /// 기본 칩 문구(지원하는 모든 언어) → 기본 칩 id. 앞뒤·연속 공백을 정리한 문구로 찾는다.
+    private static let builtInIDsByTitle: [String: String] = {
+        var result: [String: String] = [:]
+        for (id, key) in builtInTitleKeys {
+            for title in L10n.allTranslations(of: key) {
+                result[normalized(title)] = id
+            }
+        }
+        return result
+    }()
+
+    private static func normalized(_ text: String) -> String {
+        text.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+    }
+
+    /// 기록 문구가 (어느 언어로든) 기본 칩 처음 문구 그대로면 그 칩 id
+    static func builtInID(matchingTitle title: String) -> String? {
+        builtInIDsByTitle[normalized(title)]
+    }
+
+    /// 기본 칩의 지금 앱 언어 문구 (처음 문구 기준. 사용자가 고친 칩 문구와는 상관없다)
+    static func currentBuiltInTitle(id: String) -> String? {
+        builtInTitleKeys[id].map { L10n.lookup($0) }
+    }
+
     /// 기본 칩을 id 로 찾는다 (사용자가 바꾼 문구는 `QuickChipStore.chip(id:)` 로 찾는다)
     static func builtIn(id: String) -> QuickPraiseChip? {
         builtIns.first { $0.id == id }

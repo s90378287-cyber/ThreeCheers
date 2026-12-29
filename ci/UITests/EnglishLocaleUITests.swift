@@ -86,7 +86,90 @@ final class EnglishLocaleUITests: XCTestCase {
         shot("lang-settings-en")
     }
 
+    /// 아이폰은 한국어(CI 시뮬레이터 기본)인데 앱 안에서 English 를 고른 경우 (1.1 영문 모드 미번역 4곳).
+    /// 한국어로 기본 칩 '물 한 잔 마심'을 남긴 뒤 영어로 켜서 확인한다:
+    /// 홈 작성 도움 질문 3줄 · 기록 목록·3칸의 기본 칩 문구 · 캘린더 요일 머리글 · 결산 Top 3 (Day by Day 축은 캡처로 확인)
+    func testInAppEnglishOnKoreanSystem() throws {
+        app.launchArguments = ["-appLanguage", "ko"]
+        app.launch()
+        let count = element("home.todayCount")
+        XCTAssertTrue(count.waitForExistence(timeout: 20), "홈 오늘 개수 카드가 없어요")
+        let before = Int(count.label.filter(\.isNumber)) ?? 0
+        let water = element("quickChip.water")
+        XCTAssertTrue(water.waitForExistence(timeout: 15), "기본 칩 '물 한 잔 마심'이 없어요")
+        water.tap()
+        XCTAssertTrue(waitForCount(before + 1, timeout: 15), "칩을 눌렀는데 오늘 개수가 늘지 않았어요: \(count.label)")
+
+        // 앱 안에서 English (아이폰 언어는 그대로 한국어)
+        app.terminate()
+        app.launchArguments = ["-appLanguage", "en"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 20), "English 를 골랐는데 탭이 영어가 아니에요. 탭: \(tabTitles())")
+
+        // 1) 작성 도움 카드 질문 3줄
+        let hint = element("home.promptHint")
+        XCTAssertTrue(hint.waitForExistence(timeout: 15), "작성 도움 카드가 없어요")
+        for phrase in ["When Nothing Comes to Mind", "without putting it off", "kind to someone", "making it through"] {
+            XCTAssertTrue(hint.label.contains(phrase), "작성 도움 카드에 '\(phrase)'가 없어요: \(hint.label)")
+        }
+        XCTAssertFalse(containsHangul(hint.label), "작성 도움 카드에 한글이 남았어요: \(hint.label)")
+
+        // 4) 한국어로 남긴 기본 칩 기록이 영어로 보인다 (저장된 문구는 그대로, 보여 줄 때만 바꾼다)
+        let englishRow = row(containing: "Drank water")
+        XCTAssertTrue(englishRow.waitForExistence(timeout: 15), "한국어로 남긴 기본 칩 기록이 영어로 보이지 않아요")
+        XCTAssertFalse(row(containing: "물 한 잔 마심").exists, "기록 목록에 기본 칩 한국어 문구가 남았어요")
+        shot("en-in-app-home")
+
+        // 2) 캘린더 요일 머리글
+        tapTab("Calendar")
+        let weekdays = app.descendants(matching: .any).matching(identifier: "calendar.weekday")
+        XCTAssertTrue(weekdays.firstMatch.waitForExistence(timeout: 15), "캘린더 요일 머리글이 없어요")
+        let headers = weekdays.allElementsBoundByIndex.map(\.label)
+        XCTAssertEqual(headers.count, 7, "요일 머리글이 7개가 아니에요: \(headers)")
+        XCTAssertFalse(headers.contains { containsHangul($0) }, "캘린더 요일 머리글이 한국어예요: \(headers)")
+        XCTAssertTrue(headers.contains("Mon"), "캘린더 요일 머리글에 Mon 이 없어요: \(headers)")
+        shot("en-in-app-calendar")
+
+        // 3)·4) 결산: Day by Day(주간 그래프 축은 캡처) · Top 3 에 기본 칩이 영어로
+        tapTab("Recap")
+        let rankingRow = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "summary.ranking.row", "Drank water")).firstMatch
+        var swipes = 0
+        while !rankingRow.exists && swipes < 6 { app.swipeUp(); swipes += 1 }
+        XCTAssertTrue(rankingRow.waitForExistence(timeout: 15), "Top 3 에 기본 칩이 영어로 보이지 않아요")
+        XCTAssertFalse(containsHangul(rankingRow.label), "Top 3 줄에 한글이 남았어요: \(rankingRow.label)")
+        app.swipeDown(); app.swipeDown(); app.swipeDown()
+        shot("en-in-app-summary")
+
+        // 정리: 테스트로 남긴 기록 지우기 (영어 메뉴 'Delete')
+        tapTab("Home")
+        let target = row(containing: "Drank water")
+        XCTAssertTrue(target.waitForExistence(timeout: 15))
+        target.press(forDuration: 1.2)
+        let delete = app.buttons["Delete"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 15), "영어 삭제 메뉴가 나오지 않았어요")
+        delete.tap()
+        XCTAssertTrue(waitForCount(before, timeout: 15), "테스트 기록을 지우지 못했어요: \(element("home.todayCount").label)")
+    }
+
     // MARK: - 도우미
+
+    /// 홈 '오늘의 뿌듯 N개' 숫자가 n 이 될 때까지 (최소 15초)
+    private func waitForCount(_ n: Int, timeout: TimeInterval) -> Bool {
+        let count = element("home.todayCount")
+        let deadline = Date().addingTimeInterval(max(timeout, 15))
+        repeat {
+            if count.exists, Int(count.label.filter(\.isNumber)) == n { return true }
+            usleep(300_000)
+        } while Date() < deadline
+        return false
+    }
+
+    private func row(containing text: String) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "praise.row", text))
+            .firstMatch
+    }
 
     private func element(_ identifier: String) -> XCUIElement {
         app.descendants(matching: .any)[identifier].firstMatch

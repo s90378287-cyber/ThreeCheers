@@ -36,7 +36,7 @@ struct PastPraiseCard: View {
                         .foregroundStyle(TCColor.secondaryStrong)
                 }
 
-                Text(entry.content)
+                Text(entry.displayContent)
                     .font(TCFont.body)
                     .foregroundStyle(TCColor.ink)
                     .lineLimit(5)

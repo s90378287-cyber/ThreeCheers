@@ -64,6 +64,9 @@ docs/               검증 체크리스트 등 문서
   - 한국어 조사(을/를, 이/가)는 키를 둘로 나눈다. 뜻이 겹치는 짧은 글자는 `String(localized: "unit.count", defaultValue: "개", …)` 처럼 영문 키 + defaultValue.
   - 앱 언어(설정 > 언어 / Language: 시스템 따라가기·한국어·English)는 App Group UserDefaults `ppudut.appLanguage` 에 저장하고 위젯도 같은 값을 읽는다. 앱 화면은 `App/AppLanguageSettings.swift`(@Observable) 로 바뀐 것을 알고 다시 그린다. `L10n`·`Bundle.l10n` 은 글자마다 불리므로 UserDefaults·로캘을 새로 만들지 않는다(캐시). AppleLanguages 는 바꾸지 않는다. 이미 저장한 기록 내용은 번역하지 않는다 (기본 빠른 칩은 처음 문구 그대로면 현재 언어로 보여 준다).
 - 날짜·월·요일 표시는 앱 언어 로캘 `L10n.locale`(`TCDateFormat`, `Calendar.praise`). 월 이름은 `TCDateFormat.monthName(_:)`·`shortMonthName(_:)` 을 쓰고 `"\(n)월"` 을 직접 만들지 않는다.
+  - 요일 이름은 `TCDateFormat.shortWeekdaySymbols`·`weekdayHeaders(firstWeekday:)`·`shortWeekday(of:)` 만 쓴다. `PraiseStore.calendar` 는 앱을 켤 때 만들어져 앱 안에서 언어를 바꿔도 로캘이 그대로이므로 그 달력의 `…WeekdaySymbols` 나 차트 `format: .dateTime.weekday` 로 글자를 만들지 않는다.
+  - 화면 글자를 `static let` 에 담지 않는다 (처음 읽은 언어로 굳는다). `static var` 로 그릴 때마다 찾는다.
+- 기록 내용은 `PraiseEntry.displayContent` 로 보여 준다: 기본 빠른 칩 8종으로 남긴 빠른 기록(`source == .quick`)은 저장된 언어와 상관없이 지금 앱 언어 문구로, 직접 쓴 글은 원문 그대로(번역 금지). `PraiseRanking` 은 기본 칩을 `chip:<id>` 로 합쳐 센다. 위젯 요약은 `todayChipIDs`·`languageCode` 를 함께 남기고 위젯은 `todayLines` 로 그린다.
 - 음성 받아쓰기 로캘은 앱 언어를 따른다 (`L10n.speechLocaleIdentifier`: ko-KR · en-US).
 
 ## 디자인 방향

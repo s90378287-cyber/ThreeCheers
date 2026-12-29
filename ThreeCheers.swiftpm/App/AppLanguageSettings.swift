@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import WidgetKit
 
 /// 설정 > 언어 / Language 선택을 화면에 알리는 매니저 (앱 전용, `ThemeManager` 와 같은 방식).
 ///
@@ -16,10 +17,12 @@ final class AppLanguageSettings {
         selected = AppLanguage.selected
     }
 
-    /// 언어를 고르고 저장한다.
+    /// 언어를 고르고 저장한다. 홈 화면 위젯도 바로 새 언어로 다시 그리게 한다
+    /// (위젯은 App Group 의 같은 설정을 읽는다. 요약 글자는 `ThreeCheersApp` 이 새 언어로 다시 남긴다).
     func select(_ language: AppLanguage) {
         guard language != selected else { return }
         AppLanguage.selected = language
         selected = language
+        WidgetCenter.shared.reloadAllTimelines()
     }
 }

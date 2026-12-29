@@ -109,7 +109,7 @@ private struct TodayCheerSlot: View {
                     .fill(TCColor.category(entry.category))
                     .frame(width: 8, height: 8)
             }
-            Text(entry.content)
+            Text(entry.displayContent)
                 .font(TCFont.caption)
                 .foregroundStyle(TCColor.ink)
                 .lineLimit(2)
@@ -122,7 +122,7 @@ private struct TodayCheerSlot: View {
         .background(shape.fill(TCColor.accentSoft))
         .overlay(shape.strokeBorder(TCColor.accentMid, lineWidth: 1))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(DailyCheerGoal.slotAccessibilityLabel(index: index, content: entry.content))
+        .accessibilityLabel(DailyCheerGoal.slotAccessibilityLabel(index: index, content: entry.displayContent))
     }
 
     private var emptySlot: some View {

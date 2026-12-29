@@ -25,6 +25,10 @@ struct WidgetSnapshot: Codable, Equatable {
     var themeRaw: String
     /// 오늘 남긴 뿌듯 문장 (최근 것부터 최대 3개, '오늘의 기록 3줄' 위젯용). 기기 안 App Group 폴더에만 남는다.
     var todayTexts: [String] = []
+    /// `todayTexts` 와 같은 순서의 기본 빠른 칩 id (기본 칩으로 남긴 빠른 기록이 아니면 ""). 위젯이 지금 앱 언어로 바꿔 보여 준다
+    var todayChipIDs: [String] = []
+    /// 요약을 만든 앱 언어 ("ko" / "en"). 위젯 글자는 App Group 의 앱 언어 설정(`AppLanguage`)으로 그린다
+    var languageCode: String? = nil
     /// 이번 달에 받은 꽃씨 (`GardenFlower.rawValue`). 없으면 예전 공식 꽃.
     var flowerRaw: String? = nil
 
@@ -58,15 +62,17 @@ struct WidgetSnapshot: Codable, Equatable {
                 todayEntries.append(entry)
             }
         }
-        let texts = todayEntries
+        let todayShown = todayEntries
             .sorted { $0.createdAt > $1.createdAt }
             .prefix(todayTextLimit)
-            .map(\.content)
+        let texts = todayShown.map(\.displayContent)
+        let chipIDs = todayShown.map { $0.builtInChipID ?? "" }
         let weekday = calendar.component(.weekday, from: month.start)
         let blanks = (weekday - calendar.firstWeekday + 7) % 7
         return WidgetSnapshot(generatedAt: now, dayStart: dayStart, todayCount: today, monthStart: month.start,
                               monthDayCounts: counts, leadingBlanks: blanks, themeRaw: themeRaw,
-                              todayTexts: Array(texts), flowerRaw: flower?.rawValue)
+                              todayTexts: Array(texts), todayChipIDs: Array(chipIDs), languageCode: L10n.code,
+                              flowerRaw: flower?.rawValue)
     }
 
     /// 아무 기록이 없는 요약 (요약 파일이 아직 없을 때)
@@ -84,19 +90,31 @@ struct WidgetSnapshot: Codable, Equatable {
             copy.dayStart = calendar.startOfDay(for: now)
             copy.todayCount = 0
             copy.todayTexts = []
+            copy.todayChipIDs = []
         }
         return copy
     }
 
     /// 위젯의 빠른 칩으로 하나 남겼을 때, 앱이 새 요약을 남기기 전까지 위젯이 바로 보여 줄 값
-    func recording(content: String, at now: Date, calendar: Calendar = .praise) -> WidgetSnapshot {
+    func recording(content: String, chipID: String? = nil, at now: Date, calendar: Calendar = .praise) -> WidgetSnapshot {
         var copy = adjusted(to: now, calendar: calendar)
         copy.generatedAt = now
         copy.todayCount += 1
         let day = calendar.component(.day, from: now)
         if copy.monthDayCounts.indices.contains(day - 1) { copy.monthDayCounts[day - 1] += 1 }
+        let ids = copy.todayChipIDs.count == copy.todayTexts.count ? copy.todayChipIDs : Array(repeating: "", count: copy.todayTexts.count)
         copy.todayTexts = Array(([content] + copy.todayTexts).prefix(Self.todayTextLimit))
+        copy.todayChipIDs = Array(([chipID ?? ""] + ids).prefix(Self.todayTextLimit))
         return copy
+    }
+
+    /// 위젯에 보여 줄 오늘의 기록 줄. 기본 빠른 칩으로 남긴 줄은 지금 앱 언어 문구로, 직접 쓴 글은 그대로.
+    var todayLines: [String] {
+        todayTexts.enumerated().map { index, text in
+            guard todayChipIDs.indices.contains(index), !todayChipIDs[index].isEmpty,
+                  let title = QuickPraiseChip.currentBuiltInTitle(id: todayChipIDs[index]) else { return text }
+            return title
+        }
     }
 
     /// 이번 달 기록이 가장 많은 날의 개수 (이달의 꽃 크기)
@@ -142,6 +160,7 @@ struct WidgetSnapshot: Codable, Equatable {
 extension WidgetSnapshot {
     private enum CodingKeys: String, CodingKey {
         case generatedAt, dayStart, todayCount, monthStart, monthDayCounts, leadingBlanks, themeRaw, todayTexts, flowerRaw
+        case todayChipIDs, languageCode
     }
 
     /// 예전 앱이 남긴 요약(todayTexts 없음)도 읽는다
@@ -156,5 +175,7 @@ extension WidgetSnapshot {
         themeRaw = try container.decode(String.self, forKey: .themeRaw)
         todayTexts = try container.decodeIfPresent([String].self, forKey: .todayTexts) ?? []
         flowerRaw = try container.decodeIfPresent(String.self, forKey: .flowerRaw)
+        todayChipIDs = try container.decodeIfPresent([String].self, forKey: .todayChipIDs) ?? []
+        languageCode = try container.decodeIfPresent(String.self, forKey: .languageCode)
     }
 }

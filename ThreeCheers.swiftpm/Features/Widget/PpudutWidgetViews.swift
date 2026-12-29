@@ -85,7 +85,7 @@ struct PpudutTodayLinesView: View {
                 PpudutWriteButton(theme: theme)
             }
 
-            if snapshot.todayTexts.isEmpty {
+            if snapshot.todayLines.isEmpty {
                 Spacer(minLength: 0)
                 Text("아직 오늘의 뿌듯이 없어요.\n+ 쓰기로 첫 줄을 남겨 볼까요?")
                     .font(TCFont.caption)
@@ -94,7 +94,7 @@ struct PpudutTodayLinesView: View {
                 Spacer(minLength: 0)
             } else {
                 VStack(alignment: .leading, spacing: 5) {
-                    ForEach(Array(snapshot.todayTexts.prefix(WidgetSnapshot.todayTextLimit).enumerated()), id: \.offset) { _, text in
+                    ForEach(Array(snapshot.todayLines.prefix(WidgetSnapshot.todayTextLimit).enumerated()), id: \.offset) { _, text in
                         HStack(spacing: 6) {
                             Circle()
                                 .fill(palette.accentMid)
@@ -115,8 +115,8 @@ struct PpudutTodayLinesView: View {
     }
 
     private var linesLabel: String {
-        if snapshot.todayTexts.isEmpty { return String(localized: "오늘의 뿌듯 0개. 아직 오늘의 뿌듯이 없어요.", bundle: .l10n) }
-        let lines = snapshot.todayTexts.prefix(WidgetSnapshot.todayTextLimit).joined(separator: ", ")
+        if snapshot.todayLines.isEmpty { return String(localized: "오늘의 뿌듯 0개. 아직 오늘의 뿌듯이 없어요.", bundle: .l10n) }
+        let lines = snapshot.todayLines.prefix(WidgetSnapshot.todayTextLimit).joined(separator: ", ")
         return String(localized: "오늘의 뿌듯 \(snapshot.todayCount)개. \(lines)", bundle: .l10n)
     }
 }

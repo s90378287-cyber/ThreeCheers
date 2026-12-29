@@ -83,10 +83,15 @@ struct TrendChartCard: View {
     private var xAxis: some AxisContent {
         switch period {
         case .week:
-            AxisMarks(values: .stride(by: .day)) { _ in
-                AxisValueLabel(format: .dateTime.weekday(.narrow), centered: true)
-                    .font(TCFont.micro)
-                    .foregroundStyle(TCColor.inkSecondary)
+            AxisMarks(values: .stride(by: .day)) { value in
+                // 요일 이름은 앱 언어로 직접 넣는다 (차트의 날짜 형식은 아이폰 언어를 따라 한국어로 남을 수 있어서)
+                AxisValueLabel(centered: true) {
+                    if let date = value.as(Date.self) {
+                        Text(verbatim: TCDateFormat.shortWeekday(of: date))
+                    }
+                }
+                .font(TCFont.micro)
+                .foregroundStyle(TCColor.inkSecondary)
             }
         case .month:
             AxisMarks(values: .stride(by: .day, count: 7)) { _ in

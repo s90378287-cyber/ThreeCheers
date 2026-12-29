@@ -63,10 +63,7 @@ struct PraiseStatistics {
     }
 
     /// 그래프 축의 짧은 요일 이름 (index 0 = 일요일, Calendar 의 weekday 1). 한국어 "일", 영어 "Sun"
-    static var weekdayLabels: [String] {
-        let calendar = Calendar.praise
-        return L10n.isKorean ? calendar.veryShortWeekdaySymbols : calendar.shortWeekdaySymbols
-    }
+    static var weekdayLabels: [String] { TCDateFormat.shortWeekdaySymbols }
 
     /// 문장 속 요일 이름 (index 0 = 일요일). 한국어 "일요일", 영어 "Sunday"
     static var weekdayNames: [String] { Calendar.praise.weekdaySymbols }

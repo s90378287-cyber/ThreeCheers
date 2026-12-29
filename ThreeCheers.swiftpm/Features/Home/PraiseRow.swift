@@ -20,7 +20,7 @@ struct PraiseRow: View {
                         .font(TCFont.caption)
                         .foregroundStyle(TCColor.inkSecondary)
                 }
-                Text(entry.content)
+                Text(entry.displayContent)
                     .font(TCFont.body)
                     .foregroundStyle(TCColor.ink)
                     .fixedSize(horizontal: false, vertical: true)

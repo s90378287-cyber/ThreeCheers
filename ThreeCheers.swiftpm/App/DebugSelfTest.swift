@@ -316,6 +316,42 @@ enum DebugSelfTest {
         // 기간 안 기록이 없으면 빈 순위
         guard PraiseRanking.top(3, from: []).isEmpty else { return "ranking: not empty for no entries" }
 
+        // 기본 빠른 칩: 한국어·영어로 남긴 기록을 같은 칩으로 합쳐 세고 지금 언어 문구로 보여 준다.
+        // 직접 쓴 글은 번역하지 않는다 (지금 언어의 칩 문구와 똑같지 않으면 따로 센다).
+        let english = L10n.allTranslations(of: "물 한 잔 마심").subtracting(["물 한 잔 마심"]).first
+        if let english, L10n.isKorean {
+            let water = L10n.lookup("물 한 잔 마심")
+            let mixed = PraiseRanking.top(3, from: [
+                PraiseEntry(content: "물 한 잔 마심", source: .quick, createdAt: date(2025, 3, 1, 9)),
+                PraiseEntry(content: english, source: .quick, createdAt: date(2025, 3, 2, 9)),
+                PraiseEntry(content: "물 한 잔 마심", source: .quick, createdAt: date(2025, 3, 3, 9)),
+                // 한국어 화면에서 영어로 직접 쓴 같은 글자 → 번역하지 않고 따로
+                PraiseEntry(content: english, source: .text, createdAt: date(2025, 3, 4, 9)),
+            ])
+            guard mixed.first?.title == water, mixed.first?.count == 3 else {
+                return "ranking: built-in chip not merged across languages \(mixed.map { "\($0.title)×\($0.count)" })"
+            }
+            guard mixed.count == 2 else { return "ranking: free text merged into chip \(mixed.map(\.title))" }
+            let quick = PraiseEntry(content: english, source: .quick)
+            guard quick.displayContent == water, quick.builtInChipID == "water" else {
+                return "ranking: chip display \(quick.displayContent)"
+            }
+            let typed = PraiseEntry(content: english, source: .text)
+            guard typed.displayContent == english, typed.builtInChipID == nil else {
+                return "ranking: free text was translated \(typed.displayContent)"
+            }
+            // 위젯 요약: 기본 칩 줄은 지금 언어로, 직접 쓴 글은 그대로
+            let now = Date()
+            let widget = WidgetSnapshot.empty(themeRaw: "lilac", now: now)
+                .recording(content: english, chipID: "water", at: now)
+                .recording(content: english, at: now)
+            guard widget.todayLines == [english, water], widget.todayChipIDs == ["", "water"] else {
+                return "ranking: widget lines \(widget.todayLines) \(widget.todayChipIDs)"
+            }
+        } else if english == nil {
+            return "ranking: no English translation for built-in chip (en.lproj missing?)"
+        }
+
         print("SELFTEST ranking ok")
         return nil
     }

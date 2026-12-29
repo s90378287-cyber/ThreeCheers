@@ -72,6 +72,8 @@ struct ThreeCheersApp: App {
             // 언어를 바꾸면 기본 칩 문구·위젯·예약된 알림 문구를 새 언어로 바꾼다
             .onChange(of: AppLanguageSettings.shared.selected) { _, _ in
                 QuickChipStore.shared.reload()
+                // 위젯 요약(오늘의 기록 줄·언어)을 새 언어로 다시 남기고 위젯을 새로 그린다
+                publishWidgetSnapshot()
                 WidgetSnapshotPublisher.reloadWidgets()
                 Task { await ReminderSettings.shared.activateOnLaunch() }
             }

@@ -24,10 +24,10 @@ enum MonthGrid {
         return cells
     }
 
-    /// 요일 머리글 (일 월 화 ...), firstWeekday 기준으로 정렬
+    /// 요일 머리글 (한국어 "일 월 화 …", 영어 "Sun Mon Tue …"), firstWeekday 기준으로 정렬.
+    /// 이름은 넘겨받은 달력의 로캘이 아니라 지금 앱 언어(`TCDateFormat.shortWeekdaySymbols`)로 정한다
+    /// (저장소의 달력은 앱을 켤 때 만들어져 앱 안에서 언어를 바꿔도 로캘이 그대로라서).
     static func weekdaySymbols(calendar: Calendar) -> [String] {
-        let symbols = calendar.veryShortWeekdaySymbols
-        let start = calendar.firstWeekday - 1
-        return Array(symbols[start...] + symbols[..<start])
+        TCDateFormat.weekdayHeaders(firstWeekday: calendar.firstWeekday)
     }
 }

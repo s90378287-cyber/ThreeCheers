@@ -18,7 +18,8 @@ struct PraiseEditorSheet: View {
 
     init(editing entry: PraiseEntry? = nil) {
         original = entry
-        _content = State(initialValue: entry?.content ?? "")
+        // 기본 칩으로 남긴 빠른 기록은 지금 앱 언어 문구로 보여 준다 (직접 쓴 글은 원문 그대로)
+        _content = State(initialValue: entry?.displayContent ?? "")
         _category = State(initialValue: entry?.category)
     }
 
@@ -31,7 +32,7 @@ struct PraiseEditorSheet: View {
     /// 수정 모드에서 원래 기록과 달라졌는지
     private var hasChanges: Bool {
         guard let original else { return !trimmedContent.isEmpty }
-        return trimmedContent != original.content || category != original.category
+        return trimmedContent != original.displayContent || category != original.category
     }
 
     private var canSave: Bool { !trimmedContent.isEmpty && hasChanges }
@@ -182,7 +183,9 @@ struct PraiseEditorSheet: View {
     private func save() {
         let saved: Bool
         if let original {
-            saved = store.update(original, content: trimmedContent, category: category)
+            // 글을 그대로 두고 카테고리만 바꾸면 저장된 원문(다른 언어의 기본 칩 문구일 수 있음)을 그대로 둔다
+            let content = trimmedContent == original.displayContent ? original.content : trimmedContent
+            saved = store.update(original, content: content, category: category)
         } else {
             saved = store.add(content: trimmedContent, category: category, source: .text)
         }

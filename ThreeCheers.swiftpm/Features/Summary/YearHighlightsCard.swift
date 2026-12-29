@@ -81,7 +81,7 @@ struct YearHighlightsCard: View {
                         Text("\(yearName) 첫 뿌듯 · \(TCDateFormat.monthDay(first.createdAt))")
                             .font(TCFont.caption.weight(.semibold))
                             .foregroundStyle(TCColor.secondaryStrong)
-                        Text(first.content)
+                        Text(first.displayContent)
                             .font(TCFont.callout)
                             .foregroundStyle(TCColor.ink)
                             .lineLimit(3)

@@ -80,6 +80,7 @@ struct PraiseCalendarView: View {
                     .font(TCFont.caption.weight(.semibold))
                     .foregroundStyle(TCColor.inkSecondary)
                     .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("calendar.weekday")
             }
         }
     }
