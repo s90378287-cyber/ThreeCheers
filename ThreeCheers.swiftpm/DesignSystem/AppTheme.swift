@@ -13,11 +13,11 @@ enum AppTheme: String, CaseIterable, Identifiable {
     /// 설정 화면에 보여 주는 한국어 이름.
     var title: String {
         switch self {
-        case .lilac: return String(localized: "라일락", bundle: .l10n)
-        case .pink: return String(localized: "연핑크", bundle: .l10n)
-        case .blue: return String(localized: "연블루", bundle: .l10n)
-        case .mint: return String(localized: "연두", bundle: .l10n)
-        case .lemon: return String(localized: "레몬", bundle: .l10n)
+        case .lilac: return String(localized: "라일락", bundle: .l10n, locale: L10n.locale)
+        case .pink: return String(localized: "연핑크", bundle: .l10n, locale: L10n.locale)
+        case .blue: return String(localized: "연블루", bundle: .l10n, locale: L10n.locale)
+        case .mint: return String(localized: "연두", bundle: .l10n, locale: L10n.locale)
+        case .lemon: return String(localized: "레몬", bundle: .l10n, locale: L10n.locale)
         }
     }
 

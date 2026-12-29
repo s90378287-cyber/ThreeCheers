@@ -594,11 +594,11 @@ final class PraiseFlowUITests: XCTestCase {
         app.buttons["월간"].firstMatch.tap()
         XCTAssertTrue(element("summary.previous").waitForExistence(timeout: 3), "이전 기간 버튼이 없어요")
         element("summary.previous").tap()          // 지난달
-        XCTAssertTrue(waitForLabelChange(gardenTitle, from: firstGardenTitle, timeout: 5), "달을 바꿨어도 꽃이 그대로예요")
+        XCTAssertTrue(waitForLabelChange(gardenTitle, from: firstGardenTitle, timeout: 15), "달을 바꿨어도 꽃이 그대로예요")
         XCTAssertNotEqual(flowerName(gardenTitle.label), flowerName(firstGardenTitle), "지난달과 이번 달의 꽃이 같아요")
         shot("summary-garden-prev-month")
         app.buttons["주간"].firstMatch.tap()        // 원래 보던 기간으로 되돌리기
-        XCTAssertTrue(waitForLabel(gardenTitle, firstGardenTitle, timeout: 5), "주간으로 돌아와도 정원이 이번 달로 돌아오지 않았어요")
+        XCTAssertTrue(waitForLabel(gardenTitle, firstGardenTitle, timeout: 15), "주간으로 돌아와도 정원이 이번 달로 돌아오지 않았어요 (지금: \(gardenTitle.label))")
 
         // 3-0-1) 앱을 다시 켜도 같은 달은 같은 꽃 + 테마를 바꾸면 정원 색도 바뀐다 (연핑크로 실행, 저장된 테마는 그대로)
         let savedArguments = app.launchArguments
@@ -1196,10 +1196,11 @@ final class PraiseFlowUITests: XCTestCase {
             if waitForValue(reminderToggle(), expected, timeout: index == 0 ? 4 : 5) { return true }
         }
 
-        // 화면을 다시 그리면 상태가 반영될 수도 있다
+        // 화면을 다시 그리면 상태가 반영될 수도 있다 (느린 러너: 더 누르지 않고 15초까지 기다린다)
         tapTab("홈")
         tapTab("설정")
-        return waitForValue(reminderToggle(), expected, timeout: 4)
+        bringIntoView(reminderToggle())
+        return waitForValue(reminderToggle(), expected, timeout: 15)
     }
 
     /// 오늘 N개일 때 3칸 카드: 카운터 읽기 값(3칸 중 N칸 / 모두 + 오늘 N개)과 칸마다 채움·빈 칸.

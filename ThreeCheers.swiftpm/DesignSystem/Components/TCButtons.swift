@@ -72,7 +72,7 @@ struct TCActionButton: View {
         }
         .buttonStyle(TCPressableStyle())
         .disabled(isComingSoon)
-        .accessibilityHint(isComingSoon ? String(localized: "아직 준비 중인 기능이에요", bundle: .l10n) : "")
+        .accessibilityHint(isComingSoon ? String(localized: "아직 준비 중인 기능이에요", bundle: .l10n, locale: L10n.locale) : "")
     }
 }
 

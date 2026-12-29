@@ -34,16 +34,16 @@ struct PatternCard: View {
 
                 if showsWeekdays {
                     section(
-                        title: String(localized: "요일별", bundle: .l10n),
-                        caption: statistics.topWeekdayIndex.map { String(localized: "\(PraiseStatistics.weekdayNames[$0])에 가장 많이 남겼어요", bundle: .l10n) },
+                        title: String(localized: "요일별", bundle: .l10n, locale: L10n.locale),
+                        caption: statistics.topWeekdayIndex.map { String(localized: "\(PraiseStatistics.weekdayNames[$0])에 가장 많이 남겼어요", bundle: .l10n, locale: L10n.locale) },
                         bars: weekdayBars,
                         highlight: statistics.topWeekdayIndex
                     )
                 }
 
                 section(
-                    title: String(localized: "시간대별", bundle: .l10n),
-                    caption: statistics.topTimeOfDay.map { String(localized: "\($0.label)(\($0.hours))에 가장 많이 남겼어요", bundle: .l10n) },
+                    title: String(localized: "시간대별", bundle: .l10n, locale: L10n.locale),
+                    caption: statistics.topTimeOfDay.map { String(localized: "\($0.label)(\($0.hours))에 가장 많이 남겼어요", bundle: .l10n, locale: L10n.locale) },
                     bars: timeBars,
                     highlight: statistics.topTimeOfDay?.rawValue
                 )
@@ -71,8 +71,8 @@ struct PatternCard: View {
 
             Chart(bars) { bar in
                 BarMark(
-                    x: .value(String(localized: "구간", bundle: .l10n), bar.label),
-                    y: .value(String(localized: "chart.cheers", defaultValue: "뿌듯", bundle: .l10n), bar.count)
+                    x: .value(String(localized: "구간", bundle: .l10n, locale: L10n.locale), bar.label),
+                    y: .value(String(localized: "chart.cheers", defaultValue: "뿌듯", bundle: .l10n, locale: L10n.locale), bar.count)
                 )
                 .foregroundStyle(bar.id == highlight ? TCColor.chartBarHighlight : TCColor.chartBar)
                 .cornerRadius(4)

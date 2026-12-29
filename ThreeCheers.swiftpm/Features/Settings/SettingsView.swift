@@ -19,7 +19,7 @@ struct SettingsView: View {
 
     /// 앱 이름: 한국어 '뿌듯', 영어 'ThreeCheers' (홈 화면 아이콘 이름은 InfoPlist.xcstrings 의 CFBundleDisplayName)
     private var appName: String {
-        String(localized: "뿌듯", bundle: .l10n)
+        String(localized: "뿌듯", bundle: .l10n, locale: L10n.locale)
     }
 
     var body: some View {
@@ -72,7 +72,7 @@ struct SettingsView: View {
                 Section {
                     LabeledContent(
                         "저장 방식",
-                        value: store.isPersistent ? String(localized: "기기에 저장", bundle: .l10n) : String(localized: "임시 저장", bundle: .l10n)
+                        value: store.isPersistent ? String(localized: "기기에 저장", bundle: .l10n, locale: L10n.locale) : String(localized: "임시 저장", bundle: .l10n, locale: L10n.locale)
                     )
                 } header: {
                     Text("데이터")
@@ -174,9 +174,9 @@ struct SettingsView: View {
 
     private var reminderStatusText: String {
         if let scheduled = reminder.scheduledTimeText {
-            return String(localized: "매일 \(scheduled)에 알림이 예약되어 있어요", bundle: .l10n)
+            return String(localized: "매일 \(scheduled)에 알림이 예약되어 있어요", bundle: .l10n, locale: L10n.locale)
         }
-        return reminder.isEnabled ? String(localized: "켜져 있지만 아직 예약된 알림이 없어요", bundle: .l10n) : String(localized: "예약된 알림이 없어요", bundle: .l10n)
+        return reminder.isEnabled ? String(localized: "켜져 있지만 아직 예약된 알림이 없어요", bundle: .l10n, locale: L10n.locale) : String(localized: "예약된 알림이 없어요", bundle: .l10n, locale: L10n.locale)
     }
 
     private var reminderEnabledBinding: Binding<Bool> {
@@ -241,7 +241,7 @@ private struct ThemeSwatchButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(option.title) 테마")
-        .accessibilityValue(isSelected ? String(localized: "선택됨", bundle: .l10n) : "")
+        .accessibilityValue(isSelected ? String(localized: "선택됨", bundle: .l10n, locale: L10n.locale) : "")
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
         .accessibilityIdentifier("theme.\(option.rawValue)")
     }

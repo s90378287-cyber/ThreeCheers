@@ -60,9 +60,9 @@ final class QuickChipStore {
         /// 화면에 보여 주는 안내
         var message: String {
             switch self {
-            case .empty: return String(localized: "칩 문구를 적어 주세요.", bundle: .l10n)
-            case .tooLong: return String(localized: "칩 문구는 공백 포함 \(QuickPraiseChip.titleLimit)자까지 쓸 수 있어요.", bundle: .l10n)
-            case .duplicate(let title): return String(localized: "'\(title)' 칩이 이미 있어요.", bundle: .l10n)
+            case .empty: return String(localized: "칩 문구를 적어 주세요.", bundle: .l10n, locale: L10n.locale)
+            case .tooLong: return String(localized: "칩 문구는 공백 포함 \(QuickPraiseChip.titleLimit)자까지 쓸 수 있어요.", bundle: .l10n, locale: L10n.locale)
+            case .duplicate(let title): return String(localized: "'\(title)' 칩이 이미 있어요.", bundle: .l10n, locale: L10n.locale)
             }
         }
     }

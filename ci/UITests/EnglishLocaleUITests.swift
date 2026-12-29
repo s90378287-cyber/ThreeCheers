@@ -128,6 +128,11 @@ final class EnglishLocaleUITests: XCTestCase {
         XCTAssertEqual(headers.count, 7, "요일 머리글이 7개가 아니에요: \(headers)")
         XCTAssertFalse(headers.contains { containsHangul($0) }, "캘린더 요일 머리글이 한국어예요: \(headers)")
         XCTAssertTrue(headers.contains("Mon"), "캘린더 요일 머리글에 Mon 이 없어요: \(headers)")
+        // 영어 복수형은 아이폰 언어(한국어)가 아니라 앱 언어 규칙으로 ("1 days"·"1 cheers" 가 아니게)
+        let monthSummary = element("calendar.monthSummary")
+        XCTAssertTrue(monthSummary.waitForExistence(timeout: 15), "이번 달 요약이 없어요")
+        XCTAssertNil(monthSummary.label.range(of: #"\b1 (days|cheers)\b"#, options: .regularExpression),
+                     "영어 복수형이 한국어 규칙으로 나왔어요: \(monthSummary.label)")
         shot("en-in-app-calendar")
 
         // 3)·4) 결산: Day by Day(주간 그래프 축은 캡처) · Top 3 에 기본 칩이 영어로
@@ -138,6 +143,11 @@ final class EnglishLocaleUITests: XCTestCase {
         while !rankingRow.exists && swipes < 6 { app.swipeUp(); swipes += 1 }
         XCTAssertTrue(rankingRow.waitForExistence(timeout: 15), "Top 3 에 기본 칩이 영어로 보이지 않아요")
         XCTAssertFalse(containsHangul(rankingRow.label), "Top 3 줄에 한글이 남았어요: \(rankingRow.label)")
+        // Day by Day 주간 그래프 x축 요일 (캡처로 확인)
+        let trend = element("summary.trend")
+        swipes = 0
+        while !(trend.exists && trend.isHittable) && swipes < 6 { app.swipeDown(); swipes += 1 }
+        if trend.exists { shot("en-in-app-daybyday") }
         app.swipeDown(); app.swipeDown(); app.swipeDown()
         shot("en-in-app-summary")
 

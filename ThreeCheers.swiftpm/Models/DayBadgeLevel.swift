@@ -30,9 +30,9 @@ enum DayBadgeLevel: Int, CaseIterable {
     var accessibilityDescription: String? {
         switch self {
         case .none: return nil
-        case .one: return String(localized: "작은 동그라미", bundle: .l10n)
-        case .two: return String(localized: "동그라미", bundle: .l10n)
-        case .many: return String(localized: "반짝이", bundle: .l10n)
+        case .one: return String(localized: "작은 동그라미", bundle: .l10n, locale: L10n.locale)
+        case .two: return String(localized: "동그라미", bundle: .l10n, locale: L10n.locale)
+        case .many: return String(localized: "반짝이", bundle: .l10n, locale: L10n.locale)
         }
     }
 }

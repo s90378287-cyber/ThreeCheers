@@ -50,9 +50,21 @@ enum TCDateFormat {
     /// 짧은 요일 이름 7개 (index 0 = 일요일, Calendar 의 weekday 1). 한국어 "일", 영어 "Sun".
     /// 캘린더·정원 요일 머리글, 결산 그래프 축이 함께 쓴다 (앱 안에서 고른 언어를 따른다).
     static var shortWeekdaySymbols: [String] {
+        if let cached = weekdaySymbolsByCode[L10n.code] { return cached }
         let calendar = Calendar.praise
         return L10n.isKorean ? calendar.veryShortWeekdaySymbols : calendar.shortWeekdaySymbols
     }
+
+    /// 언어별 요일 이름 (그래프 막대·축마다 불려서 한 번만 만든다. 언어가 바뀌면 다른 줄을 읽는다)
+    private static let weekdaySymbolsByCode: [String: [String]] = {
+        var result: [String: [String]] = [:]
+        for code in ["ko", "en"] {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.locale = Locale(identifier: code)
+            result[code] = code == "ko" ? calendar.veryShortWeekdaySymbols : calendar.shortWeekdaySymbols
+        }
+        return result
+    }()
 
     /// 요일 머리글: `firstWeekday`(1 = 일요일)부터 7개
     static func weekdayHeaders(firstWeekday: Int) -> [String] {

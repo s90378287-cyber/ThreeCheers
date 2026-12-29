@@ -115,9 +115,9 @@ struct PpudutTodayLinesView: View {
     }
 
     private var linesLabel: String {
-        if snapshot.todayLines.isEmpty { return String(localized: "오늘의 뿌듯 0개. 아직 오늘의 뿌듯이 없어요.", bundle: .l10n) }
+        if snapshot.todayLines.isEmpty { return String(localized: "오늘의 뿌듯 0개. 아직 오늘의 뿌듯이 없어요.", bundle: .l10n, locale: L10n.locale) }
         let lines = snapshot.todayLines.prefix(WidgetSnapshot.todayTextLimit).joined(separator: ", ")
-        return String(localized: "오늘의 뿌듯 \(snapshot.todayCount)개. \(lines)", bundle: .l10n)
+        return String(localized: "오늘의 뿌듯 \(snapshot.todayCount)개. \(lines)", bundle: .l10n, locale: L10n.locale)
     }
 }
 
@@ -354,11 +354,11 @@ struct PpudutLockRectangularView: View {
 
     static func shortCheer(todayCount: Int) -> String {
         switch todayCount {
-        case 0: return String(localized: "첫 뿌듯을 남겨 볼까요?", bundle: .l10n)
-        case 1: return String(localized: "좋은 시작이에요", bundle: .l10n)
-        case 2: return String(localized: "하나만 더 남겨 봐요", bundle: .l10n)
-        case 3: return String(localized: "오늘 목표를 채웠어요", bundle: .l10n)
-        default: return String(localized: "오늘 \(todayCount)개, 목표를 넘었어요", bundle: .l10n)
+        case 0: return String(localized: "첫 뿌듯을 남겨 볼까요?", bundle: .l10n, locale: L10n.locale)
+        case 1: return String(localized: "좋은 시작이에요", bundle: .l10n, locale: L10n.locale)
+        case 2: return String(localized: "하나만 더 남겨 봐요", bundle: .l10n, locale: L10n.locale)
+        case 3: return String(localized: "오늘 목표를 채웠어요", bundle: .l10n, locale: L10n.locale)
+        default: return String(localized: "오늘 \(todayCount)개, 목표를 넘었어요", bundle: .l10n, locale: L10n.locale)
         }
     }
 

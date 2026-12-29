@@ -15,10 +15,10 @@ enum AppTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .home: return String(localized: "홈", bundle: .l10n)
-        case .calendar: return String(localized: "캘린더", bundle: .l10n)
-        case .summary: return String(localized: "결산", bundle: .l10n)
-        case .settings: return String(localized: "설정", bundle: .l10n)
+        case .home: return String(localized: "홈", bundle: .l10n, locale: L10n.locale)
+        case .calendar: return String(localized: "캘린더", bundle: .l10n, locale: L10n.locale)
+        case .summary: return String(localized: "결산", bundle: .l10n, locale: L10n.locale)
+        case .settings: return String(localized: "설정", bundle: .l10n, locale: L10n.locale)
         }
     }
 

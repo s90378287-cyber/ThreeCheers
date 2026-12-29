@@ -14,12 +14,12 @@ enum PraiseCategory: String, Codable, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .effort: return String(localized: "노력", bundle: .l10n)
-        case .growth: return String(localized: "성장", bundle: .l10n)
-        case .kindness: return String(localized: "친절", bundle: .l10n)
-        case .courage: return String(localized: "용기", bundle: .l10n)
-        case .rest: return String(localized: "쉼", bundle: .l10n)
-        case .selfCare: return String(localized: "나를 돌봄", bundle: .l10n)
+        case .effort: return String(localized: "노력", bundle: .l10n, locale: L10n.locale)
+        case .growth: return String(localized: "성장", bundle: .l10n, locale: L10n.locale)
+        case .kindness: return String(localized: "친절", bundle: .l10n, locale: L10n.locale)
+        case .courage: return String(localized: "용기", bundle: .l10n, locale: L10n.locale)
+        case .rest: return String(localized: "쉼", bundle: .l10n, locale: L10n.locale)
+        case .selfCare: return String(localized: "나를 돌봄", bundle: .l10n, locale: L10n.locale)
         }
     }
 

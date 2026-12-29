@@ -137,7 +137,7 @@ final class AppleSpeechTranscriber: SpeechTranscribing {
                 } catch {}
             }
             stopAudio()
-            onEvent?(receivedText ? .finished : .failed(String(localized: "목소리를 알아듣지 못했어요. 다시 말하거나 글로 써 주세요.", bundle: .l10n)))
+            onEvent?(receivedText ? .finished : .failed(String(localized: "목소리를 알아듣지 못했어요. 다시 말하거나 글로 써 주세요.", bundle: .l10n, locale: L10n.locale)))
             return
         }
         if isFinal {
@@ -222,13 +222,13 @@ final class ScriptedTranscriber: SpeechTranscribing {
                 self.onEvent?(.text(self.spoken.joined(separator: " ")))
             }
             guard !Task.isCancelled, let self else { return }
-            self.onEvent?(words.isEmpty ? .failed(String(localized: "목소리를 알아듣지 못했어요. 다시 말하거나 글로 써 주세요.", bundle: .l10n)) : .finished)
+            self.onEvent?(words.isEmpty ? .failed(String(localized: "목소리를 알아듣지 못했어요. 다시 말하거나 글로 써 주세요.", bundle: .l10n, locale: L10n.locale)) : .finished)
         }
     }
 
     func stop() {
         feeding?.cancel()
-        onEvent?(spoken.isEmpty ? .failed(String(localized: "목소리를 알아듣지 못했어요. 다시 말하거나 글로 써 주세요.", bundle: .l10n)) : .finished)
+        onEvent?(spoken.isEmpty ? .failed(String(localized: "목소리를 알아듣지 못했어요. 다시 말하거나 글로 써 주세요.", bundle: .l10n, locale: L10n.locale)) : .finished)
     }
 
     func cancel() {

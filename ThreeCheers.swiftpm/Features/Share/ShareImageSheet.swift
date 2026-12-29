@@ -55,8 +55,8 @@ struct ShareImageSheet<Card: View>: View {
                         Button {
                             saver.save(image) { error in
                                 saveMessage = error == nil
-                                    ? String(localized: "사진 앱에 저장했어요.", bundle: .l10n)
-                                    : String(localized: "사진에 저장하지 못했어요. 설정 앱에서 사진 접근을 허용해 주세요.", bundle: .l10n)
+                                    ? String(localized: "사진 앱에 저장했어요.", bundle: .l10n, locale: L10n.locale)
+                                    : String(localized: "사진에 저장하지 못했어요. 설정 앱에서 사진 접근을 허용해 주세요.", bundle: .l10n, locale: L10n.locale)
                             }
                         } label: {
                             Label("사진에 저장", systemImage: "photo.on.rectangle")
@@ -123,7 +123,7 @@ struct ShareImageSheet<Card: View>: View {
     static func imageSizeDescription(_ image: UIImage) -> String {
         let width = String(Int(image.size.width * image.scale))
         let height = String(Int(image.size.height * image.scale))
-        return String(localized: "\(width) × \(height) 그림", bundle: .l10n)
+        return String(localized: "\(width) × \(height) 그림", bundle: .l10n, locale: L10n.locale)
     }
 
     private func render() {

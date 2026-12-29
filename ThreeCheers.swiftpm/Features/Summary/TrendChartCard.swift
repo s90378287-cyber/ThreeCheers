@@ -9,10 +9,10 @@ struct TrendChartCard: View {
 
     private var title: String {
         switch period {
-        case .week: return String(localized: "하루하루의 뿌듯", bundle: .l10n)
-        case .month: return String(localized: "날짜별 뿌듯", bundle: .l10n)
-        case .quarter: return String(localized: "석 달의 뿌듯", bundle: .l10n)
-        case .year: return String(localized: "달별 뿌듯", bundle: .l10n)
+        case .week: return String(localized: "하루하루의 뿌듯", bundle: .l10n, locale: L10n.locale)
+        case .month: return String(localized: "날짜별 뿌듯", bundle: .l10n, locale: L10n.locale)
+        case .quarter: return String(localized: "석 달의 뿌듯", bundle: .l10n, locale: L10n.locale)
+        case .year: return String(localized: "달별 뿌듯", bundle: .l10n, locale: L10n.locale)
         }
     }
 
@@ -30,10 +30,10 @@ struct TrendChartCard: View {
         guard let busiest = statistics.busiestBucket else { return nil }
         switch period {
         case .week, .month, .quarter:
-            return String(localized: "\(TCDateFormat.monthDay(busiest.start))에 가장 많이 남겼어요 · \(busiest.count)개", bundle: .l10n)
+            return String(localized: "\(TCDateFormat.monthDay(busiest.start))에 가장 많이 남겼어요 · \(busiest.count)개", bundle: .l10n, locale: L10n.locale)
         case .year:
             let month = statistics.calendar.component(.month, from: busiest.start)
-            return String(localized: "\(TCDateFormat.monthName(month))에 가장 많이 남겼어요 · \(busiest.count)개", bundle: .l10n)
+            return String(localized: "\(TCDateFormat.monthName(month))에 가장 많이 남겼어요 · \(busiest.count)개", bundle: .l10n, locale: L10n.locale)
         }
     }
 
@@ -53,8 +53,8 @@ struct TrendChartCard: View {
 
                 Chart(statistics.buckets) { bucket in
                     BarMark(
-                        x: .value(String(localized: "기간", bundle: .l10n), bucket.start, unit: unit),
-                        y: .value(String(localized: "chart.cheers", defaultValue: "뿌듯", bundle: .l10n), bucket.count)
+                        x: .value(String(localized: "기간", bundle: .l10n, locale: L10n.locale), bucket.start, unit: unit),
+                        y: .value(String(localized: "chart.cheers", defaultValue: "뿌듯", bundle: .l10n, locale: L10n.locale), bucket.count)
                     )
                     .foregroundStyle(bucket.start == busiestStart ? TCColor.chartBarHighlight : TCColor.chartBar)
                     .cornerRadius(period == .month || period == .quarter ? 1.5 : 4)

@@ -112,10 +112,10 @@ struct PraiseCalendarView: View {
         let entries = store.entries(in: monthInterval)
         let recordedDays = Set(entries.map { calendar.startOfDay(for: $0.createdAt) }).count
         let isThisMonth = calendar.isDate(displayedMonth, equalTo: .now, toGranularity: .month)
-        let name = isThisMonth ? String(localized: "이번 달", bundle: .l10n) : String(localized: "\(TCDateFormat.monthName(calendar.component(.month, from: displayedMonth)))", bundle: .l10n)
+        let name = isThisMonth ? String(localized: "이번 달", bundle: .l10n, locale: L10n.locale) : String(localized: "\(TCDateFormat.monthName(calendar.component(.month, from: displayedMonth)))", bundle: .l10n, locale: L10n.locale)
         let text = entries.isEmpty
-            ? String(localized: "\(name)에는 아직 기록이 없어요", bundle: .l10n)
-            : String(localized: "\(name) \(recordedDays)일 기록 · 뿌듯 \(entries.count)개", bundle: .l10n)
+            ? String(localized: "\(name)에는 아직 기록이 없어요", bundle: .l10n, locale: L10n.locale)
+            : String(localized: "\(name) \(recordedDays)일 기록 · 뿌듯 \(entries.count)개", bundle: .l10n, locale: L10n.locale)
 
         return Text(text)
             .font(TCFont.caption)
@@ -149,8 +149,8 @@ struct PraiseCalendarView: View {
                 TCCard {
                     TCEmptyState(
                         systemImage: "calendar",
-                        title: String(localized: "이날은 기록이 없어요", bundle: .l10n),
-                        message: String(localized: "뿌듯을 남긴 날에는 날짜 아래 배지가 채워져요.", bundle: .l10n)
+                        title: String(localized: "이날은 기록이 없어요", bundle: .l10n, locale: L10n.locale),
+                        message: String(localized: "뿌듯을 남긴 날에는 날짜 아래 배지가 채워져요.", bundle: .l10n, locale: L10n.locale)
                     )
                 }
             } else {
@@ -206,11 +206,11 @@ private struct DayCell: View {
 
     /// UI 테스트가 "뿌듯 기록 있음" 이라는 말을 찾는다. 형식을 바꾸지 않는다.
     private var accessibilityLabel: String {
-        var parts = [String(localized: "\(dayNumber)일", bundle: .l10n)]
-        if isToday { parts.append(String(localized: "오늘", bundle: .l10n)) }
+        var parts = [String(localized: "\(dayNumber)일", bundle: .l10n, locale: L10n.locale)]
+        if isToday { parts.append(String(localized: "오늘", bundle: .l10n, locale: L10n.locale)) }
         if entryCount > 0 {
-            parts.append(String(localized: "뿌듯 기록 있음", bundle: .l10n))
-            parts.append(String(localized: "\(entryCount)개", bundle: .l10n))
+            parts.append(String(localized: "뿌듯 기록 있음", bundle: .l10n, locale: L10n.locale))
+            parts.append(String(localized: "\(entryCount)개", bundle: .l10n, locale: L10n.locale))
         }
         return parts.joined(separator: ", ")
     }

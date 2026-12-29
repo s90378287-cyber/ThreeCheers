@@ -45,7 +45,7 @@ struct ThreeCheersApp: App {
 
     private var mainView: some View {
         RootTabView()
-            // 코드에서 만든 글자(String(localized:bundle: .l10n))까지 새 언어로 다시 계산되게 화면을 새로 만든다
+            // 코드에서 만든 글자(String(localized:bundle: .l10n, locale: L10n.locale))까지 새 언어로 다시 계산되게 화면을 새로 만든다
             // (앱 언어: 설정 > 언어 / Language → AppLanguageSettings)
             .id(AppLanguageSettings.shared.selected)
             // SwiftUI 글자(Text("…") 등)·날짜 형식이 고른 언어를 따르게 한다

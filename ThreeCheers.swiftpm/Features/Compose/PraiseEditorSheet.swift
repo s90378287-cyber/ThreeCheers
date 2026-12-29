@@ -48,7 +48,7 @@ struct PraiseEditorSheet: View {
                 .padding(.top, TCSpacing.md)
             }
             .tcScreenBackground()
-            .navigationTitle(isEditing ? String(localized: "뿌듯 수정", bundle: .l10n) : String(localized: "오늘의 뿌듯", bundle: .l10n))
+            .navigationTitle(isEditing ? String(localized: "뿌듯 수정", bundle: .l10n, locale: L10n.locale) : String(localized: "오늘의 뿌듯", bundle: .l10n, locale: L10n.locale))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -57,7 +57,7 @@ struct PraiseEditorSheet: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                Button(isEditing ? String(localized: "수정한 내용 저장하기", bundle: .l10n) : String(localized: "뿌듯 저장하기", bundle: .l10n), action: save)
+                Button(isEditing ? String(localized: "수정한 내용 저장하기", bundle: .l10n, locale: L10n.locale) : String(localized: "뿌듯 저장하기", bundle: .l10n, locale: L10n.locale), action: save)
                     .buttonStyle(TCPrimaryButtonStyle())
                     .disabled(!canSave)
                     .accessibilityIdentifier("editor.save")
@@ -75,7 +75,7 @@ struct PraiseEditorSheet: View {
 
     private var editor: some View {
         VStack(alignment: .leading, spacing: TCSpacing.xs) {
-            Text(isEditing ? String(localized: "이 뿌듯을 고쳐 볼까요?", bundle: .l10n) : String(localized: "오늘 어떤 순간이 나를 뿌듯하게 했나요?", bundle: .l10n))
+            Text(isEditing ? String(localized: "이 뿌듯을 고쳐 볼까요?", bundle: .l10n, locale: L10n.locale) : String(localized: "오늘 어떤 순간이 나를 뿌듯하게 했나요?", bundle: .l10n, locale: L10n.locale))
                 .font(TCFont.title)
                 .foregroundStyle(TCColor.ink)
 
@@ -143,9 +143,9 @@ struct PraiseEditorSheet: View {
 
     private func sourcePhrase(_ source: EntrySource) -> String {
         switch source {
-        case .text: return String(localized: "글로", bundle: .l10n)
-        case .voice: return String(localized: "음성으로", bundle: .l10n)
-        case .quick: return String(localized: "빠른 뿌듯으로", bundle: .l10n)
+        case .text: return String(localized: "글로", bundle: .l10n, locale: L10n.locale)
+        case .voice: return String(localized: "음성으로", bundle: .l10n, locale: L10n.locale)
+        case .quick: return String(localized: "빠른 뿌듯으로", bundle: .l10n, locale: L10n.locale)
         }
     }
 

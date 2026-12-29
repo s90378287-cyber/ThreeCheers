@@ -59,7 +59,7 @@ docs/               검증 체크리스트 등 문서
 - View는 저장소 구현을 직접 알지 않는다. `@Environment(PraiseStore.self)` 만 사용한다.
 - 저장 방식 교체(메모리 → SwiftData)는 `PraiseRepository` 구현체만 바꿔서 해결한다.
 - 사용자에게 보이는 문구의 원문은 한국어, 해요체. 영어 번역은 `ThreeCheers.swiftpm/Resources/Localizable.xcstrings`(sourceLanguage ko, ko·en, 앱·위젯 공통). 앱 이름·권한 문구는 `InfoPlist.xcstrings`(영어 이름 ThreeCheers).
-  - `Text("…")`·`Button("…")` 같은 SwiftUI 글자는 그대로 쓰면 카탈로그 키가 된다. 코드에서 만드는 `String` 은 `String(localized: "…", bundle: .l10n)` 로 쓴다 (`Bundle.l10n` = 앱 언어 번들, `Models/AppLanguage.swift`).
+  - `Text("…")`·`Button("…")` 같은 SwiftUI 글자는 그대로 쓰면 카탈로그 키가 된다. 코드에서 만드는 `String` 은 `String(localized: "…", bundle: .l10n, locale: L10n.locale)` 로 쓴다 (`Bundle.l10n` = 앱 언어 번들, `Models/AppLanguage.swift`). `locale` 을 빼면 영어 복수형(one/other)을 아이폰 언어 규칙으로 골라 한국어 아이폰 + 앱 English 에서 "1 days" 가 된다.
   - 새 글자를 넣으면 카탈로그에 영어 번역을 함께 넣는다. CI(`ci/l10n_check.py`)가 컴파일러가 뽑은 키(.stringsdata)마다 영어 번역이 있는지 검사해 빠지면 실패한다. 영어 복수형은 xcstrings `substitutions`(plural one/other).
   - 한국어 조사(을/를, 이/가)는 키를 둘로 나눈다. 뜻이 겹치는 짧은 글자는 `String(localized: "unit.count", defaultValue: "개", …)` 처럼 영문 키 + defaultValue.
   - 앱 언어(설정 > 언어 / Language: 시스템 따라가기·한국어·English)는 App Group UserDefaults `ppudut.appLanguage` 에 저장하고 위젯도 같은 값을 읽는다. 앱 화면은 `App/AppLanguageSettings.swift`(@Observable) 로 바뀐 것을 알고 다시 그린다. `L10n`·`Bundle.l10n` 은 글자마다 불리므로 UserDefaults·로캘을 새로 만들지 않는다(캐시). AppleLanguages 는 바꾸지 않는다. 이미 저장한 기록 내용은 번역하지 않는다 (기본 빠른 칩은 처음 문구 그대로면 현재 언어로 보여 준다).

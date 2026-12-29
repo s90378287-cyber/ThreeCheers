@@ -50,14 +50,14 @@ struct QuickPraiseChip: Identifiable, Hashable, Codable {
     /// 기본 칩 8개. 화면에 보여 주는 처음 순서 (자주 쓰는 순서). 문구는 지금 앱 언어로.
     static var builtIns: [QuickPraiseChip] {
         [
-            QuickPraiseChip(id: "water", title: String(localized: "물 한 잔 마심", bundle: .l10n), category: .selfCare),
-            QuickPraiseChip(id: "task", title: String(localized: "할 일 1개 끝냄", bundle: .l10n), category: .effort),
-            QuickPraiseChip(id: "walk", title: String(localized: "운동·산책함", bundle: .l10n), category: .effort),
-            QuickPraiseChip(id: "rest", title: String(localized: "제때 쉼", bundle: .l10n), category: .rest),
-            QuickPraiseChip(id: "wake", title: String(localized: "일찍 일어남", bundle: .l10n), category: .selfCare),
-            QuickPraiseChip(id: "held", title: String(localized: "감정 참고 넘김", bundle: .l10n), category: .courage),
-            QuickPraiseChip(id: "kind", title: String(localized: "친절했음", bundle: .l10n), category: .kindness),
-            QuickPraiseChip(id: "learn", title: String(localized: "새로 배움", bundle: .l10n), category: .growth),
+            QuickPraiseChip(id: "water", title: String(localized: "물 한 잔 마심", bundle: .l10n, locale: L10n.locale), category: .selfCare),
+            QuickPraiseChip(id: "task", title: String(localized: "할 일 1개 끝냄", bundle: .l10n, locale: L10n.locale), category: .effort),
+            QuickPraiseChip(id: "walk", title: String(localized: "운동·산책함", bundle: .l10n, locale: L10n.locale), category: .effort),
+            QuickPraiseChip(id: "rest", title: String(localized: "제때 쉼", bundle: .l10n, locale: L10n.locale), category: .rest),
+            QuickPraiseChip(id: "wake", title: String(localized: "일찍 일어남", bundle: .l10n, locale: L10n.locale), category: .selfCare),
+            QuickPraiseChip(id: "held", title: String(localized: "감정 참고 넘김", bundle: .l10n, locale: L10n.locale), category: .courage),
+            QuickPraiseChip(id: "kind", title: String(localized: "친절했음", bundle: .l10n, locale: L10n.locale), category: .kindness),
+            QuickPraiseChip(id: "learn", title: String(localized: "새로 배움", bundle: .l10n, locale: L10n.locale), category: .growth),
         ]
     }
 
@@ -135,25 +135,25 @@ enum QuickChipStyle {
     /// 아이콘 읽기 이름 (VoiceOver)
     static func symbolName(_ symbol: String) -> String {
         switch symbol {
-        case "star": return String(localized: "symbol.star", defaultValue: "별", bundle: .l10n)
-        case "heart": return String(localized: "symbol.heart", defaultValue: "하트", bundle: .l10n)
-        case "leaf": return String(localized: "symbol.leaf", defaultValue: "잎", bundle: .l10n)
-        case "drop": return String(localized: "symbol.drop", defaultValue: "물방울", bundle: .l10n)
-        case "sun.max": return String(localized: "symbol.sun", defaultValue: "해", bundle: .l10n)
-        case "moon": return String(localized: "symbol.moon", defaultValue: "달", bundle: .l10n)
-        case "book": return String(localized: "symbol.book", defaultValue: "책", bundle: .l10n)
-        case "pencil": return String(localized: "symbol.pencil", defaultValue: "연필", bundle: .l10n)
-        case "figure.walk": return String(localized: "symbol.walk", defaultValue: "걷기", bundle: .l10n)
-        case "dumbbell": return String(localized: "symbol.dumbbell", defaultValue: "운동", bundle: .l10n)
-        case "fork.knife": return String(localized: "symbol.meal", defaultValue: "식사", bundle: .l10n)
-        case "cup.and.saucer": return String(localized: "symbol.tea", defaultValue: "차", bundle: .l10n)
-        case "bed.double": return String(localized: "symbol.bed", defaultValue: "잠", bundle: .l10n)
-        case "music.note": return String(localized: "symbol.music", defaultValue: "음악", bundle: .l10n)
-        case "paintbrush": return String(localized: "symbol.paintbrush", defaultValue: "그림", bundle: .l10n)
-        case "house": return String(localized: "symbol.house", defaultValue: "집", bundle: .l10n)
-        case "phone": return String(localized: "symbol.phone", defaultValue: "연락", bundle: .l10n)
-        case "checkmark.circle": return String(localized: "symbol.check", defaultValue: "완료", bundle: .l10n)
-        default: return String(localized: "symbol.icon", defaultValue: "아이콘", bundle: .l10n)
+        case "star": return String(localized: "symbol.star", defaultValue: "별", bundle: .l10n, locale: L10n.locale)
+        case "heart": return String(localized: "symbol.heart", defaultValue: "하트", bundle: .l10n, locale: L10n.locale)
+        case "leaf": return String(localized: "symbol.leaf", defaultValue: "잎", bundle: .l10n, locale: L10n.locale)
+        case "drop": return String(localized: "symbol.drop", defaultValue: "물방울", bundle: .l10n, locale: L10n.locale)
+        case "sun.max": return String(localized: "symbol.sun", defaultValue: "해", bundle: .l10n, locale: L10n.locale)
+        case "moon": return String(localized: "symbol.moon", defaultValue: "달", bundle: .l10n, locale: L10n.locale)
+        case "book": return String(localized: "symbol.book", defaultValue: "책", bundle: .l10n, locale: L10n.locale)
+        case "pencil": return String(localized: "symbol.pencil", defaultValue: "연필", bundle: .l10n, locale: L10n.locale)
+        case "figure.walk": return String(localized: "symbol.walk", defaultValue: "걷기", bundle: .l10n, locale: L10n.locale)
+        case "dumbbell": return String(localized: "symbol.dumbbell", defaultValue: "운동", bundle: .l10n, locale: L10n.locale)
+        case "fork.knife": return String(localized: "symbol.meal", defaultValue: "식사", bundle: .l10n, locale: L10n.locale)
+        case "cup.and.saucer": return String(localized: "symbol.tea", defaultValue: "차", bundle: .l10n, locale: L10n.locale)
+        case "bed.double": return String(localized: "symbol.bed", defaultValue: "잠", bundle: .l10n, locale: L10n.locale)
+        case "music.note": return String(localized: "symbol.music", defaultValue: "음악", bundle: .l10n, locale: L10n.locale)
+        case "paintbrush": return String(localized: "symbol.paintbrush", defaultValue: "그림", bundle: .l10n, locale: L10n.locale)
+        case "house": return String(localized: "symbol.house", defaultValue: "집", bundle: .l10n, locale: L10n.locale)
+        case "phone": return String(localized: "symbol.phone", defaultValue: "연락", bundle: .l10n, locale: L10n.locale)
+        case "checkmark.circle": return String(localized: "symbol.check", defaultValue: "완료", bundle: .l10n, locale: L10n.locale)
+        default: return String(localized: "symbol.icon", defaultValue: "아이콘", bundle: .l10n, locale: L10n.locale)
         }
     }
 }

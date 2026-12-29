@@ -53,7 +53,7 @@ enum PraiseGarden {
 
     /// "12월의 정원 · 해바라기"
     static func title(for month: Date, flower: GardenFlower, calendar: Calendar = .praise) -> String {
-        String(localized: "\(TCDateFormat.monthName(calendar.component(.month, from: month)))의 정원 · \(flower.label)", bundle: .l10n)
+        String(localized: "\(TCDateFormat.monthName(calendar.component(.month, from: month)))의 정원 · \(flower.label)", bundle: .l10n, locale: L10n.locale)
     }
 
     /// 결산 기간에 맞춰 정원에 보여 줄 달.

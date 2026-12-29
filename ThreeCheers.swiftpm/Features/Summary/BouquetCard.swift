@@ -16,12 +16,12 @@ struct BouquetCard: View {
 
     /// 화면 읽기용 꽃다발 설명
     private var artDescription: String {
-        let flowers = recordedBunches.map { String(localized: "\(TCDateFormat.monthName($0.month)) \($0.flower.label) \($0.blooms)송이", bundle: .l10n) }
+        let flowers = recordedBunches.map { String(localized: "\(TCDateFormat.monthName($0.month)) \($0.flower.label) \($0.blooms)송이", bundle: .l10n, locale: L10n.locale) }
         let leaves = bouquet.bunches.count - recordedBunches.count
         let flowerList = flowers.joined(separator: ", ")
         let stages = PraiseBouquetText.stages(bouquet)
-        var text = String(localized: "꽃다발 그림. \(flowerList). \(stages)", bundle: .l10n)
-        if leaves > 0 { text += ". " + String(localized: "기록이 없던 \(leaves)달은 초록 풀잎으로 채웠어요", bundle: .l10n) }
+        var text = String(localized: "꽃다발 그림. \(flowerList). \(stages)", bundle: .l10n, locale: L10n.locale)
+        if leaves > 0 { text += ". " + String(localized: "기록이 없던 \(leaves)달은 초록 풀잎으로 채웠어요", bundle: .l10n, locale: L10n.locale) }
         return text
     }
 
@@ -156,12 +156,12 @@ private struct BouquetLegendItem: View {
             }
             .frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 0) {
-                Text(bunch.isFuture ? String(localized: "\(TCDateFormat.shortMonthName(bunch.month)) · 꽃씨 전", bundle: .l10n) : String(localized: "\(TCDateFormat.shortMonthName(bunch.month)) \(bunch.flower.label)", bundle: .l10n))
+                Text(bunch.isFuture ? String(localized: "\(TCDateFormat.shortMonthName(bunch.month)) · 꽃씨 전", bundle: .l10n, locale: L10n.locale) : String(localized: "\(TCDateFormat.shortMonthName(bunch.month)) \(bunch.flower.label)", bundle: .l10n, locale: L10n.locale))
                     .font(TCFont.micro)
                     .foregroundStyle(TCColor.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                Text(bunch.count > 0 ? String(localized: "\(bunch.count)개", bundle: .l10n) : (bunch.isFuture ? String(localized: "다가올 달", bundle: .l10n) : String(localized: "풀잎", bundle: .l10n)))
+                Text(bunch.count > 0 ? String(localized: "\(bunch.count)개", bundle: .l10n, locale: L10n.locale) : (bunch.isFuture ? String(localized: "다가올 달", bundle: .l10n, locale: L10n.locale) : String(localized: "풀잎", bundle: .l10n, locale: L10n.locale)))
                     .font(TCFont.micro)
                     .foregroundStyle(TCColor.inkSecondary)
             }
@@ -173,10 +173,10 @@ private struct BouquetLegendItem: View {
 
     private var legendLabel: String {
         if bunch.count > 0 {
-            return String(localized: "\(TCDateFormat.monthName(bunch.month)) \(bunch.flower.label), 뿌듯 \(bunch.count)개, 꽃 \(bunch.blooms)송이", bundle: .l10n)
+            return String(localized: "\(TCDateFormat.monthName(bunch.month)) \(bunch.flower.label), 뿌듯 \(bunch.count)개, 꽃 \(bunch.blooms)송이", bundle: .l10n, locale: L10n.locale)
         }
-        if bunch.isFuture { return String(localized: "\(TCDateFormat.monthName(bunch.month)), 아직 꽃씨를 받기 전이에요. 초록 풀잎으로 채웠어요", bundle: .l10n) }
-        return String(localized: "\(TCDateFormat.monthName(bunch.month)) \(bunch.flower.label), 기록이 없어 초록 풀잎으로 채웠어요", bundle: .l10n)
+        if bunch.isFuture { return String(localized: "\(TCDateFormat.monthName(bunch.month)), 아직 꽃씨를 받기 전이에요. 초록 풀잎으로 채웠어요", bundle: .l10n, locale: L10n.locale) }
+        return String(localized: "\(TCDateFormat.monthName(bunch.month)) \(bunch.flower.label), 기록이 없어 초록 풀잎으로 채웠어요", bundle: .l10n, locale: L10n.locale)
     }
 }
 
@@ -190,7 +190,7 @@ struct BouquetShareCard: View {
     var body: some View {
         let garden = TCFlowerPalette.garden()
         let months = bouquet.bunches.filter { $0.count > 0 }
-            .map { String(localized: "\(TCDateFormat.monthName($0.month)) \($0.flower.label)", bundle: .l10n) }
+            .map { String(localized: "\(TCDateFormat.monthName($0.month)) \($0.flower.label)", bundle: .l10n, locale: L10n.locale) }
             .joined(separator: " · ")
         VStack(spacing: TCSpacing.xs) {
             Text("뿌듯")
@@ -238,9 +238,9 @@ struct BouquetShareCard: View {
 enum PraiseBouquetText {
     static func stages(_ bouquet: PraiseBouquet) -> String {
         var parts: [String] = []
-        if bouquet.fullCount > 0 { parts.append(String(localized: "큰 꽃 \(bouquet.fullCount)", bundle: .l10n)) }
-        if bouquet.halfCount > 0 { parts.append(String(localized: "중간 꽃 \(bouquet.halfCount)", bundle: .l10n)) }
-        if bouquet.budCount > 0 { parts.append(String(localized: "봉오리 \(bouquet.budCount)", bundle: .l10n)) }
+        if bouquet.fullCount > 0 { parts.append(String(localized: "큰 꽃 \(bouquet.fullCount)", bundle: .l10n, locale: L10n.locale)) }
+        if bouquet.halfCount > 0 { parts.append(String(localized: "중간 꽃 \(bouquet.halfCount)", bundle: .l10n, locale: L10n.locale)) }
+        if bouquet.budCount > 0 { parts.append(String(localized: "봉오리 \(bouquet.budCount)", bundle: .l10n, locale: L10n.locale)) }
         return parts.joined(separator: " · ")
     }
 }
