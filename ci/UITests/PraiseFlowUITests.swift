@@ -26,7 +26,7 @@ final class PraiseFlowUITests: XCTestCase {
     /// 이번 달 꽃씨: 홈에 '꽃씨 도착' 안내가 한 번 나오고, 확인하면 닫히고, 다시 켜도 같은 꽃이 결산 정원에 핀다.
     /// (이름이 testA… 라 다른 테스트보다 먼저 돌아 안내를 닫아 둔다. 이미 닫혀 있으면 정원 꽃 유지만 확인한다.)
     func testAFlowerSeedArrivesOnceAndStays() throws {
-        app.launch()
+        launchApp()
         let dismiss = element("home.seed.dismiss")
         if dismiss.waitForExistence(timeout: 5) {
             let message = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "월의 꽃씨 '")).firstMatch
@@ -44,7 +44,7 @@ final class PraiseFlowUITests: XCTestCase {
         let firstTitle = title.label
 
         app.terminate()
-        app.launch()
+        launchApp()
         XCTAssertFalse(element("home.seed.dismiss").waitForExistence(timeout: 3), "닫은 꽃씨 안내가 다시 나왔어요")
         tapTab("결산")
         XCTAssertTrue(element("summary.garden.title").waitForExistence(timeout: 5))
@@ -61,9 +61,11 @@ final class PraiseFlowUITests: XCTestCase {
     func testBTodaySlotsFillAndCelebrateOnce() throws {
         let token = String(UUID().uuidString.prefix(6))
         let firstText = "[UI test \(token)] slot one"
+        // 중간에 실패해도 이 테스트가 남긴 기록은 반드시 치운다 (다음 테스트의 오늘 개수·Top 3 에 섞이지 않게)
+        addTeardownBlock { [weak self] in self?.cleanUpPendingRecords() }
         // 오늘 축하 기록을 지우고 시작한다 (기록은 건드리지 않음, DEBUG 전용 인자)
         app.launchArguments = ["-resetCheerCelebration", "YES"]
-        app.launch()
+        launchApp()
         app.launchArguments = []
 
         let slots = element("home.todaySlots")
@@ -88,6 +90,7 @@ final class PraiseFlowUITests: XCTestCase {
             editor.typeText(firstText)
             dismissKeyboardTipIfShown()
             element("editor.save").tap()
+            pendingDeletions.append(token)
             XCTAssertTrue(waitForDisappearance(of: editor), "저장 후 글 기록 시트가 닫히지 않았어요")
             added += 1
             XCTAssertTrue(waitForLabelContaining(element("home.todaySlot.\(start + 1)"), token, timeout: 15),
@@ -101,6 +104,7 @@ final class PraiseFlowUITests: XCTestCase {
         // 2) 칸이 3개 찰 때까지 빠른 칩으로 채운다. 2 → 3 이 되는 순간 축하 카드가 '방금 축하'로 나타난다.
         while start + added < 3 {
             tapChip("water")
+            pendingDeletions.append("물 한 잔 마심")
             added += 1
             XCTAssertTrue(waitForLabelContaining(element("home.todayCount"), "\(start + added)개", timeout: 15),
                           "칩을 눌렀는데 오늘 개수가 늘지 않았어요")
@@ -123,7 +127,7 @@ final class PraiseFlowUITests: XCTestCase {
 
         // 3) 앱을 다시 열면 카드는 남지만 오늘은 이미 축하했으니 다시 튀어 오르지 않는다
         app.terminate()
-        app.launch()
+        launchApp()
         XCTAssertTrue(element("home.todaySlots").waitForExistence(timeout: 10))
         let again = element("home.cheers.celebration")
         XCTAssertTrue(again.waitForExistence(timeout: 10), "다시 켜니 3/3 인데 축하 카드가 사라졌어요")
@@ -134,6 +138,7 @@ final class PraiseFlowUITests: XCTestCase {
         // 4) 4번째도 막지 않는다: 3칸은 그대로, 카운터 옆에 '오늘 N개', 목록에 기록이 늘어난다
         let slotThreeBefore = element("home.todaySlot.3").label
         tapChip("rest")
+        pendingDeletions.append("제때 쉼")
         added += 1
         XCTAssertTrue(waitForLabelContaining(element("home.todayCount"), "\(start + added)개", timeout: 15), "4번째 기록이 저장되지 않았어요")
         assertSlots(count: start + added)
@@ -143,9 +148,7 @@ final class PraiseFlowUITests: XCTestCase {
         shot("slots-home-4-list")
 
         // 5) 테스트로 남긴 기록 지우기 → 칸이 다시 비고 축하 카드도 사라진다
-        if start < 3 { deleteRow(containing: token) }
-        for _ in 0..<max(0, added - 2) { deleteRow(containing: "물 한 잔 마심") }
-        deleteRow(containing: "제때 쉼")
+        for text in pendingDeletions { deleteRow(containing: text) }
         scrollBackTo(element("home.todaySlots"))
         XCTAssertEqual(try todayCount(), start, "테스트로 남긴 기록을 지우지 못했어요")
         assertSlots(count: start)
@@ -159,7 +162,7 @@ final class PraiseFlowUITests: XCTestCase {
     /// 분기(많은 달·적은 달·0개)·연간·빈 꽃다발, 꽃다발 카드(1080×1350)를 그림 파일로 남긴다.
     func testFlowerGalleryRendersAllThemes() throws {
         app.launchArguments = ["-renderFlowerGallery", "YES"]
-        app.launch()
+        launchApp()
         let status = element("gallery.status")
         XCTAssertTrue(status.waitForExistence(timeout: 10), "꽃 그림 모음 화면이 없어요")
         XCTAssertTrue(waitForLabel(status, "그림 33장을 남겼어요", timeout: 180), "꽃 그림을 모두 그리지 못했어요: \(status.label)")
@@ -181,7 +184,7 @@ final class PraiseFlowUITests: XCTestCase {
         let praiseText = "[UI test \(token)] Took a 30 minute walk today"
 
         // 1) 처음 화면
-        app.launch()
+        launchApp()
         let startCount = try todayCount()
         shot("home-start")
 
@@ -207,7 +210,7 @@ final class PraiseFlowUITests: XCTestCase {
 
         // 4) 앱을 완전히 종료했다가 다시 켜도 남아 있는지 (SwiftData 저장 확인)
         app.terminate()
-        app.launch()
+        launchApp()
         XCTAssertTrue(scrollToRow(containing: token).exists, "앱을 다시 켜니 칭찬이 사라졌어요")
         XCTAssertEqual(try todayCount(), startCount + 1, "다시 켠 뒤 개수가 달라요")
         shot("home-after-relaunch")
@@ -216,7 +219,7 @@ final class PraiseFlowUITests: XCTestCase {
         //      조건을 "1개 이상, 오늘 기록 포함"으로 낮춰 방금 남긴 실제 기록으로 카드를 확인한다.
         app.terminate()
         app.launchArguments = ["-pastPraiseMinimum", "1", "-pastPraiseIncludesToday", "YES"]
-        app.launch()
+        launchApp()
         let pastCard = element("home.memory")
         XCTAssertTrue(pastCard.waitForExistence(timeout: 5), "홈에 '그때의 뿌듯' 카드가 없어요")
         XCTAssertTrue(pastCard.label.contains("그때의 뿌듯"), "카드 내용이 이상해요: \(pastCard.label)")
@@ -225,7 +228,7 @@ final class PraiseFlowUITests: XCTestCase {
         // 기본 조건(30개 이상)으로 다시 켜면 기록이 1개뿐이라 카드가 나오지 않아야 한다.
         app.terminate()
         app.launchArguments = []
-        app.launch()
+        launchApp()
         XCTAssertTrue(element("home.todayCount").waitForExistence(timeout: 10))
         XCTAssertFalse(element("home.memory").exists, "기록이 30개가 안 되는데 '그때의 뿌듯' 카드가 나와요")
 
@@ -313,7 +316,7 @@ final class PraiseFlowUITests: XCTestCase {
 
         // 8) 다시 켜도 삭제 상태 유지
         app.terminate()
-        app.launch()
+        launchApp()
         XCTAssertTrue(element("home.todayCount").waitForExistence(timeout: 5))
         XCTAssertFalse(row(containing: token).exists, "다시 켜니 삭제한 칭찬이 돌아왔어요")
         XCTAssertEqual(try todayCount(), startCount)
@@ -326,7 +329,7 @@ final class PraiseFlowUITests: XCTestCase {
     /// 위젯 딥링크 ppudut://summary · ppudut://home 으로 탭이 바뀌는지 확인한다.
     /// (실제 홈 화면에 위젯을 올리는 것은 자동 테스트로 할 수 없어 iPhone 에서 확인한다)
     func testWidgetPreviewAndDeepLinks() throws {
-        app.launch()
+        launchApp()
         tapTab("설정")
         let widgetRow = bringIntoView(element("settings.widget"))
         XCTAssertTrue(widgetRow.waitForExistence(timeout: 5), "설정에 홈 화면 위젯 항목이 없어요")
@@ -391,7 +394,7 @@ final class PraiseFlowUITests: XCTestCase {
         let token = String(UUID().uuidString.prefix(6))
         let marker = "voice\(token)"
         app.launchArguments = ["-voiceScript", "오늘 계단으로 출근하고 점심에 산책도 했어요 \(marker)"]
-        app.launch()
+        launchApp()
         let startCount = try todayCount()
 
         let voiceCard = element("record.voice")
@@ -446,7 +449,7 @@ final class PraiseFlowUITests: XCTestCase {
         // 권한 거부: 설정 앱 안내 + 글로 쓰기 (다시 실행한 홈의 음성 기록 카드에서 연다)
         app.terminate()
         app.launchArguments = ["-voicePermission", "denied"]
-        app.launch()
+        launchApp()
         let deniedVoice = element("record.voice")
         XCTAssertTrue(deniedVoice.waitForExistence(timeout: 5), "다시 실행한 홈에 음성 기록 카드가 없어요")
         deniedVoice.tap()
@@ -487,7 +490,7 @@ final class PraiseFlowUITests: XCTestCase {
     /// 다섯 테마의 홈 화면(음성 기록 카드 테두리 포함)을 차례로 캡처한다.
     /// 다른 테스트에 영향이 없도록 끝에서 기본 테마(라일락)로 되돌린다.
     func testSwitchThemePersistsAndRestoresLilac() throws {
-        app.launch()
+        launchApp()
         tapTab("설정")
 
         let lilac = element("theme.lilac")
@@ -512,7 +515,7 @@ final class PraiseFlowUITests: XCTestCase {
         element("theme.pink").tap()
         XCTAssertTrue(isThemeSelected("theme.pink"), "연핑크 테마가 선택되지 않았어요")
         app.terminate()
-        app.launch()
+        launchApp()
         tapTab("설정")
         XCTAssertTrue(element("theme.pink").waitForExistence(timeout: 5), "설정이 열리지 않았어요")
         XCTAssertTrue(isThemeSelected("theme.pink"), "다시 켜니 연핑크 선택이 사라졌어요")
@@ -532,12 +535,22 @@ final class PraiseFlowUITests: XCTestCase {
         // 알림 권한 대화상자는 자동 테스트에서 다루기 어려워, 실행 인자로 '허용' 상태를 준다.
         // (스위치를 직접 켜고 끄는 화면 동작과 시간 저장은 그대로 확인한다)
         app.launchArguments = ["-grantNotifications", "YES"]
-        app.launch()
+        // 중간에 실패해도 이 테스트가 남긴 기록은 치운다
+        addTeardownBlock { [weak self] in self?.cleanUpPendingRecords() }
+        launchApp()
         let start = try todayCount()
+        // Top 3 는 이번 주 전체를 센다 → 앞선 테스트가 남긴 기록이 있어도 되게 시작 시점 개수를 기준으로 삼는다
+        tapTab("결산")
+        XCTAssertTrue(element("summary.garden").waitForExistence(timeout: 15), "결산 화면이 열리지 않았어요")
+        let waterRankStart = rankingCount(of: "물 한 잔 마심")
+        if waterRankStart > 0 { print("[UI test] 시작할 때 이번 주 '물 한 잔 마심' 이 이미 \(waterRankStart)개 있어요") }
+        tapTab("홈")
+        XCTAssertTrue(element("home.todayCount").waitForExistence(timeout: 15), "홈으로 돌아오지 않았어요")
         shot("chips-home-empty")
 
         // 1) 빠른 뿌듯 칩: 탭 한 번으로 오늘의 뿌듯이 저장된다
         tapChip("water")
+        pendingDeletions.append("물 한 잔 마심")
         // '+1' 표시는 1.6초만 보였다 사라져서, 느린 CI 러너에서는 화면을 읽는 사이에 지나갈 수 있다.
         // 그래서 못 봐도 실패로 치지 않고 기록만 남긴다 (저장 여부는 바로 아래 개수로 확인한다).
         if !element("quickChip.feedback").waitForExistence(timeout: 3) {
@@ -555,12 +568,14 @@ final class PraiseFlowUITests: XCTestCase {
 
         tapTab("홈")
         tapChip("water")
+        pendingDeletions.append("물 한 잔 마심")
         tapTab("캘린더")
         XCTAssertTrue(markedDay(start + 2).waitForExistence(timeout: 5), "캘린더에 \(start + 2)개 배지가 없어요")
         shot("chips-calendar-two")
 
         tapTab("홈")
         tapChip("rest")
+        pendingDeletions.append("제때 쉼")
         XCTAssertEqual(try todayCount(), start + 3, "칩 세 번을 눌렀는데 개수가 3 늘지 않았어요")
         shot("chips-home-three")
 
@@ -604,14 +619,14 @@ final class PraiseFlowUITests: XCTestCase {
         let savedArguments = app.launchArguments
         app.terminate()
         app.launchArguments = savedArguments + ["-startTheme", "pink"]
-        app.launch()
+        launchApp()
         tapTab("결산")
         XCTAssertTrue(element("summary.garden.title").waitForExistence(timeout: 5), "다시 켠 뒤 정원이 없어요")
         XCTAssertEqual(element("summary.garden.title").label, firstGardenTitle, "앱을 다시 켜니 이번 달 꽃이 바뀌었어요")
         shot("summary-garden-pink")
         app.terminate()
         app.launchArguments = savedArguments
-        app.launch()
+        launchApp()
         tapTab("결산")
         XCTAssertTrue(element("summary.garden").waitForExistence(timeout: 5), "결산에 한 달 뿌듯 정원이 없어요")
 
@@ -622,7 +637,8 @@ final class PraiseFlowUITests: XCTestCase {
             .firstMatch
         XCTAssertTrue(firstRank.waitForExistence(timeout: 3), "랭킹 1위 줄이 없어요")
         XCTAssertTrue(firstRank.label.contains("물 한 잔 마심"), "1위가 가장 많이 누른 칩이 아니에요: \(firstRank.label)")
-        XCTAssertTrue(firstRank.label.contains("2개"), "1위 개수가 2개가 아니에요: \(firstRank.label)")
+        XCTAssertEqual(rankingCount(of: "물 한 잔 마심"), waterRankStart + 2,
+                       "'물 한 잔 마심' 개수가 시작(\(waterRankStart)개)보다 2개 늘지 않았어요: \(firstRank.label)")
         scrollTo(element("summary.ranking"))
         shot("chips-summary-week")
 
@@ -708,9 +724,7 @@ final class PraiseFlowUITests: XCTestCase {
 
         // 5) 테스트로 남긴 기록 지우기 (다음 테스트·캡처에 영향을 주지 않도록)
         tapTab("홈")
-        deleteRow(containing: "물 한 잔 마심")
-        deleteRow(containing: "물 한 잔 마심")
-        deleteRow(containing: "제때 쉼")
+        for text in pendingDeletions { deleteRow(containing: text) }
         XCTAssertEqual(try todayCount(), start, "테스트로 남긴 기록을 지우지 못했어요")
         shot("chips-home-cleaned")
     }
@@ -727,7 +741,7 @@ final class PraiseFlowUITests: XCTestCase {
         addTeardownBlock { [weak self] in
             if !finished { self?.cleanUpCustomChip(title) }
         }
-        app.launch()
+        launchApp()
         let start = try todayCount()
 
         // 1) 홈 칩 목록 끝의 '+ 추가'
@@ -786,7 +800,7 @@ final class PraiseFlowUITests: XCTestCase {
 
         // 3) 다시 켜도 칩과 기록이 그대로
         app.terminate()
-        app.launch()
+        launchApp()
         XCTAssertTrue(scrollTo(customChip(title)).waitForExistence(timeout: 5), "앱을 다시 켜니 내 칩이 사라졌어요")
         XCTAssertEqual(try todayCount(), start + 3, "다시 켠 뒤 오늘 개수가 달라요")
         shot("custom-chip-after-relaunch")
@@ -855,7 +869,7 @@ final class PraiseFlowUITests: XCTestCase {
 
         // 7) 다시 켜도 지운 칩은 없고, 기본 칩은 그대로
         app.terminate()
-        app.launch()
+        launchApp()
         XCTAssertTrue(scrollTo(element("quickChip.water")).waitForExistence(timeout: 5), "기본 칩이 없어요")
         XCTAssertFalse(customChip(title).exists, "다시 켜니 지운 칩이 돌아왔어요")
         shot("custom-chip-deleted")
@@ -865,16 +879,11 @@ final class PraiseFlowUITests: XCTestCase {
     /// 실패한 나만의 칩 테스트가 남긴 기록·칩·숨긴 기본 칩을 되돌린다 (검사 없이 최대한 치우기만).
     private func cleanUpCustomChip(_ title: String) {
         app.terminate()
-        app.launch()
+        launchApp()
         tapTab("홈")
         for _ in 0..<5 {
-            let target = scrollToRow(containing: title)
-            guard target.exists, target.isHittable else { break }
-            target.press(forDuration: 1.2)
-            let deleteButton = app.buttons["삭제"].firstMatch
-            guard deleteButton.waitForExistence(timeout: 3) else { break }
-            deleteButton.tap()
-            _ = waitForDisappearance(of: target)
+            guard scrollToRow(containing: title).exists else { break }
+            guard deleteRow(containing: title, required: false) else { break }
         }
         scrollBackTo(element("home.todayCount"))
         let chip = scrollTo(customChip(title))
@@ -902,7 +911,7 @@ final class PraiseFlowUITests: XCTestCase {
         // 스위치를 켤 때 뜨는 시스템 알림에서 '허용'을 누른다. 한 번 허용하면 시뮬레이터에 남는다.
         // 처음 실행만 저장된 알림 설정을 지워 기본값(오후 9:30)에서 시작한다. (다시 시도해도 같은 출발점)
         app.launchArguments = ["-resetReminder", "YES"]
-        app.launch()
+        launchApp()
         app.launchArguments = []
         openReminderSettings()
         XCTAssertTrue(setReminderSwitch(false), "시작할 때 기록 알림을 끄지 못했어요")
@@ -927,7 +936,7 @@ final class PraiseFlowUITests: XCTestCase {
 
         // 3) 앱을 다시 켜도 켜짐 + 오전 8:00 그대로
         app.terminate()
-        app.launch()
+        launchApp()
         openReminderSettings()
         XCTAssertEqual(reminderToggle().value as? String, "1", "다시 켜니 기록 알림이 꺼져 있어요")
         XCTAssertTrue(waitForLabelContaining(element("settings.reminderStatus"), "매일 오전 8:00에 알림이 예약되어", timeout: 5),
@@ -943,7 +952,7 @@ final class PraiseFlowUITests: XCTestCase {
 
         // 5) 다시 켜도 꺼짐 그대로, 예약 없음, 바꾼 시간(오전 8:00)은 저장되어 있음
         app.terminate()
-        app.launch()
+        launchApp()
         openReminderSettings()
         XCTAssertEqual(reminderToggle().value as? String, "0", "다시 켜니 기록 알림이 다시 켜져 있어요")
         XCTAssertTrue(waitForLabelContaining(element("settings.reminderStatus"), "예약된 알림이 없어요", timeout: 5),
@@ -1386,14 +1395,217 @@ final class PraiseFlowUITests: XCTestCase {
     }
 
     /// 기록 한 줄을 길게 눌러 지운다.
-    private func deleteRow(containing text: String) {
+    /// - 길게 누르기 전에 그 줄이 머리말·탭 막대에 가리지 않게 화면 가운데 쪽으로 옮긴다.
+    /// - 메뉴는 최소 15초 기다린다. CI 실패 화면(2026-12-29)에서 메뉴(수정·삭제)는 떠 있었고 실패는
+    ///   XCTest 의 "Timed out while evaluating UI query" 였다 → 그 오류는 허용하고 메뉴를 닫은 뒤 한 번 더 길게 누른다.
+    /// - 메뉴 항목은 button 과 menuItem 둘 다 찾고, 찾은 종류를 캡처 폴더 menu-elements.txt 에 남긴다.
+    /// - 같은 글의 줄이 여러 개일 수 있어 그 글을 가진 줄 수가 줄어든 것으로 지워졌는지 본다.
+    /// 지우면 정리 목록(pendingDeletions)에서도 뺀다.
+    @discardableResult
+    private func deleteRow(containing text: String, required: Bool = true,
+                           file: StaticString = #filePath, line: UInt = #line) -> Bool {
+        let rows = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "praise.row", text))
         let target = scrollToRow(containing: text)
-        XCTAssertTrue(target.exists, "지울 기록이 없어요: \(text)")
-        target.press(forDuration: 1.2)
-        let deleteButton = app.buttons["삭제"].firstMatch
-        XCTAssertTrue(deleteButton.waitForExistence(timeout: 5), "삭제 메뉴가 나오지 않았어요")
-        deleteButton.tap()
-        _ = waitForDisappearance(of: target)
+        guard target.waitForExistence(timeout: 15) else {
+            if required { XCTFail("지울 기록이 없어요: \(text)", file: file, line: line) }
+            return false
+        }
+        let countBefore = rows.count
+        for attempt in 1...2 {
+            if attempt > 1 {
+                // 앞선 시도에서 실제로는 지워졌으면 또 지우지 않는다
+                if rows.count < countBefore { return markDeleted(text) }
+                _ = scrollToRow(containing: text)
+            }
+            if !ensureVisible(target) {
+                print("[UI test] 지울 줄이 화면 안에 다 들어오지 않았어요 (\(attempt)번째): \(text) \(target.frame)")
+            }
+            var menuItem: XCUIElement?
+            tolerating("길게 누른 뒤 메뉴 대기 중 UI 질의 시간 초과", Self.uiQueryTimeoutKeywords) {
+                target.press(forDuration: 1.2)
+                menuItem = waitForMenuItem("삭제", timeout: 15)
+            }
+            if let item = menuItem {
+                tolerating("삭제 누르기 중 UI 질의 시간 초과", Self.uiQueryTimeoutKeywords) { item.tap() }
+                if waitUntil(timeout: 15, { rows.count < countBefore }) { return markDeleted(text) }
+                print("[UI test] '삭제'를 눌렀는데 줄 수가 그대로예요 (\(attempt)번째): \(text)")
+            } else {
+                print("[UI test] 길게 눌러도 삭제 메뉴를 찾지 못했어요 (\(attempt)번째): \(text)")
+                shot("delete-menu-missing-\(attempt)")
+            }
+            dismissContextMenuIfOpen()
+        }
+        if rows.count < countBefore { return markDeleted(text) }
+        if required { XCTFail("삭제 메뉴가 나오지 않았어요 (2번 길게 누름): \(text)", file: file, line: line) }
+        return false
+    }
+
+    private func markDeleted(_ text: String) -> Bool {
+        if let index = pendingDeletions.firstIndex(of: text) { pendingDeletions.remove(at: index) }
+        return true
+    }
+
+    /// 길게 누른 메뉴의 항목. iOS 버전에 따라 button 또는 menuItem 으로 보인다 → 둘 다 찾는다.
+    private func waitForMenuItem(_ title: String, timeout: TimeInterval) -> XCUIElement? {
+        let candidates: [(kind: String, element: XCUIElement)] = [
+            ("button", app.buttons[title].firstMatch),
+            ("menuItem", app.menuItems[title].firstMatch),
+        ]
+        let deadline = Date().addingTimeInterval(max(timeout, 15))
+        repeat {
+            for candidate in candidates where candidate.element.exists {
+                noteMenuElementKind(title, candidate.kind)
+                return candidate.element
+            }
+            usleep(300_000)
+        } while Date() < deadline
+        return nil
+    }
+
+    /// 메뉴 항목이 어떤 종류로 잡혔는지 캡처 폴더 menu-elements.txt 에 남긴다 (screenshots 브랜치에서 확인).
+    private func noteMenuElementKind(_ title: String, _ kind: String) {
+        let key = "\(title):\(kind)"
+        guard !Self.notedMenuKinds.contains(key) else { return }
+        Self.notedMenuKinds.insert(key)
+        print("[UI test] 길게 누른 메뉴 '\(title)' 는 \(kind) 로 보여요")
+        guard let dir = ProcessInfo.processInfo.environment["UITEST_SCREENSHOT_DIR"], !dir.isEmpty else { return }
+        let file = URL(fileURLWithPath: dir, isDirectory: true).appendingPathComponent("menu-elements.txt")
+        let entry = "\(title): \(kind) (\(name))\n"
+        if let handle = try? FileHandle(forWritingTo: file) {
+            handle.seekToEndOfFile()
+            handle.write(Data(entry.utf8))
+            try? handle.close()
+        } else {
+            try? Data(entry.utf8).write(to: file)
+        }
+    }
+    private static var notedMenuKinds = Set<String>()
+
+    /// 열려 있을 수 있는 길게 누른 메뉴를 닫는다. 맨 위 상태 막대 자리를 누른다
+    /// (메뉴가 없으면 목록이 맨 위로 올라갈 뿐 기록·칩을 누르지 않는다).
+    private func dismissContextMenuIfOpen() {
+        tolerating("메뉴 닫기 중 UI 질의 시간 초과", Self.uiQueryTimeoutKeywords) {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)).tap()
+        }
+        usleep(800_000)
+    }
+
+    /// 줄이 화면 위 머리말·아래 탭 막대에 가리지 않게 화면 가운데 쪽으로 조금씩 끌어 옮긴다.
+    @discardableResult
+    private func ensureVisible(_ target: XCUIElement) -> Bool {
+        let window = app.windows.firstMatch.frame
+        guard window.height > 0 else { return target.isHittable }
+        let safe = CGRect(x: window.minX, y: window.minY + 100, width: window.width, height: window.height - 100 - 140)
+        for _ in 0..<4 {
+            let frame = target.frame
+            if safe.contains(CGPoint(x: frame.midX, y: frame.midY)) && target.isHittable { return true }
+            let step = max(-window.height * 0.3, min(window.height * 0.3, safe.midY - frame.midY))
+            // 아주 짧게 끌면 탭으로 읽혀 칩을 누를 수 있다 → 짧은 이동은 하지 않는다
+            guard abs(step) >= 60 else { break }
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: step)))
+            usleep(600_000)
+        }
+        let frame = target.frame
+        return safe.contains(CGPoint(x: frame.midX, y: frame.midY)) && target.isHittable
+    }
+
+    /// 조건이 참이 될 때까지 기다린다 (최소 15초).
+    private func waitUntil(timeout: TimeInterval, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(max(timeout, 15))
+        repeat {
+            if condition() { return true }
+            usleep(300_000)
+        } while Date() < deadline
+        return condition()
+    }
+
+    // MARK: - 느린 러너 대비: 앱 실행 재시도 · 허용할 오류 · 남은 기록 정리
+
+    private static let uiQueryTimeoutKeywords = ["timed out while evaluating ui query", "failed to get matching snapshots"]
+    private static let launchFailureKeywords = ["failed to launch", "launch progress", "timed out while launching",
+                                                "failed to terminate", "failed to launch com.threecheers.app"]
+
+    /// 재시도 중에 기록되는 오류인지 (실패 기록 파일에 따로 표시)
+    private var toleratingIssues = false
+
+    /// body 안에서 keywords 를 담은 XCTest 오류(시뮬레이터·UI 질의 시간 초과 등)를 실패로 치지 않는다.
+    /// 그런 오류가 났으면 true. 다른 오류는 그대로 실패다.
+    @discardableResult
+    private func tolerating(_ reason: String, _ keywords: [String], _ body: () -> Void) -> Bool {
+        let matched = MatchFlag()
+        let options = XCTExpectedFailure.Options()
+        options.isStrict = false
+        options.issueMatcher = { issue in
+            let text = issue.compactDescription.lowercased()
+            guard keywords.contains(where: { text.contains($0) }) else { return false }
+            matched.value = true
+            return true
+        }
+        let savedContinue = continueAfterFailure
+        continueAfterFailure = true
+        toleratingIssues = true
+        XCTExpectFailure(reason, options: options) { body() }
+        toleratingIssues = false
+        continueAfterFailure = savedContinue
+        if matched.value { print("[UI test] 허용한 오류 후 다시 시도해요: \(reason)") }
+        return matched.value
+    }
+
+    /// issueMatcher 가 @Sendable 일 수 있어 지역 var 대신 참조 상자에 적는다.
+    private final class MatchFlag { var value = false }
+
+    /// 앱 실행. 시뮬레이터가 앱을 띄우지 못하면("process exited or crashed", 실행·종료 시간 초과)
+    /// 앱을 끝내고 한 번 다시 실행한다. 두 번째 실패는 그대로 실패다.
+    private func launchApp() {
+        let failed = tolerating("시뮬레이터 앱 실행 실패 — 종료 후 한 번 다시 실행", Self.launchFailureKeywords) {
+            app.launch()
+        }
+        if !failed && app.wait(for: .runningForeground, timeout: 15) { return }
+        print("[UI test] 앱 실행에 실패해 종료 후 다시 실행해요 (상태: \(app.state.rawValue))")
+        shot("launch-retry")
+        tolerating("다시 실행 전 앱 종료", Self.launchFailureKeywords) { app.terminate() }
+        sleep(3)
+        app.launch()
+    }
+
+    /// 테스트가 남긴 기록(줄에 들어 있는 글). 지우면 deleteRow 가 뺀다.
+    private var pendingDeletions: [String] = []
+
+    /// 테스트가 중간에 실패해도 남긴 기록을 치운다 (addTeardownBlock 에서 부른다).
+    /// 앱을 다시 켜고 홈에서 하나씩 지운다. 한 줄당 2번까지 다시 시도하고, 끝내 못 지우면 실패로 남긴다.
+    private func cleanUpPendingRecords() {
+        guard !pendingDeletions.isEmpty else { return }
+        let savedContinue = continueAfterFailure
+        continueAfterFailure = true
+        defer { continueAfterFailure = savedContinue }
+        print("[UI test] 테스트가 남긴 기록 \(pendingDeletions.count)개를 치워요: \(pendingDeletions)")
+        tolerating("정리 전 앱 종료", Self.launchFailureKeywords) { app.terminate() }
+        launchApp()
+        tapTab("홈")
+        for text in pendingDeletions {
+            scrollBackTo(element("home.todayCount"))
+            guard scrollToRow(containing: text).waitForExistence(timeout: 5) else {
+                print("[UI test] 치울 기록이 이미 없어요 (저장 전에 실패했을 수 있어요): \(text)")
+                continue
+            }
+            var deleted = false
+            for _ in 0..<2 where !deleted {
+                scrollBackTo(element("home.todayCount"))
+                deleted = deleteRow(containing: text, required: false)
+            }
+            if !deleted { XCTFail("테스트가 남긴 기록을 치우지 못했어요: \(text)") }
+        }
+    }
+
+    /// "1위, 물 한 잔 마심, 4개" 처럼 읽히는 결산 Top 3 줄에서 그 문구의 개수 (줄이 없으면 0).
+    private func rankingCount(of title: String, timeout: TimeInterval = 3) -> Int {
+        let row = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "summary.ranking.row", title))
+            .firstMatch
+        guard row.waitForExistence(timeout: timeout) else { return 0 }
+        return Int(row.label.components(separatedBy: ", ").last?.filter(\.isNumber) ?? "") ?? 0
     }
 
     /// 화면 아래에 있는 요소가 보일 때까지 화면을 올린다.
@@ -1455,10 +1667,11 @@ final class PraiseFlowUITests: XCTestCase {
         if !recordingFailure, app != nil {
             recordingFailure = true
             let testName = name.components(separatedBy: " ").last?.trimmingCharacters(in: CharacterSet(charactersIn: "]")) ?? "test"
-            shot("zz-fail-\(testName)")
+            shot(toleratingIssues ? "zz-retry-\(testName)" : "zz-fail-\(testName)")
             if let dir = ProcessInfo.processInfo.environment["UITEST_SCREENSHOT_DIR"], !dir.isEmpty {
                 let file = URL(fileURLWithPath: dir, isDirectory: true).appendingPathComponent("failures.txt")
-                let line = "\(testName) line \(issue.sourceCodeContext.location?.lineNumber ?? 0): \(issue.compactDescription)\n"
+                let mark = toleratingIssues ? "(재시도 중 허용) " : ""
+                let line = "\(mark)\(testName) line \(issue.sourceCodeContext.location?.lineNumber ?? 0): \(issue.compactDescription)\n"
                 if let handle = try? FileHandle(forWritingTo: file) {
                     handle.seekToEndOfFile()
                     handle.write(Data(line.utf8))
