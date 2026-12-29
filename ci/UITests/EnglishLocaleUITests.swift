@@ -144,10 +144,22 @@ final class EnglishLocaleUITests: XCTestCase {
         XCTAssertTrue(rankingRow.waitForExistence(timeout: 15), "Top 3 에 기본 칩이 영어로 보이지 않아요")
         XCTAssertFalse(containsHangul(rankingRow.label), "Top 3 줄에 한글이 남았어요: \(rankingRow.label)")
         // Day by Day 주간 그래프 x축 요일 (캡처로 확인)
+        // 그래프 카드는 Top 3 아래에 있어요. 카드 전체가 화면 안에 들어올 때까지 조금씩 끌어요.
         let trend = element("summary.trend")
+        XCTAssertTrue(trend.waitForExistence(timeout: 15), "Day by Day 카드가 없어요")
+        let screen = app.windows.firstMatch.frame
+        let visible = screen.insetBy(dx: 0, dy: 60)
         swipes = 0
-        while !(trend.exists && trend.isHittable) && swipes < 6 { app.swipeDown(); swipes += 1 }
-        if trend.exists { shot("en-in-app-daybyday") }
+        while !visible.contains(trend.frame) && swipes < 10 {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let delta = trend.frame.midY - screen.midY
+            let step = max(-screen.height * 0.3, min(screen.height * 0.3, -delta))
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: step)))
+            usleep(800_000)
+            swipes += 1
+        }
+        XCTAssertTrue(visible.contains(trend.frame), "Day by Day 카드를 화면에 다 보이게 하지 못했어요: \(trend.frame)")
+        shot("en-in-app-daybyday")
         app.swipeDown(); app.swipeDown(); app.swipeDown()
         shot("en-in-app-summary")
 
