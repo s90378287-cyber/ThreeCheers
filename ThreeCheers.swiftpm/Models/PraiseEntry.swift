@@ -43,6 +43,20 @@ struct PraiseEntry: Identifiable, Hashable, Codable {
 
     /// 본문 최대 길이
     static let maxContentLength = 500
+
+    /// 빠른 기록이 기본 칩 처음 문구 그대로일 때의 기본 칩 id (한국어로 남겼든 영어로 남겼든 같은 id).
+    /// 글·음성으로 직접 쓴 기록은 같은 문구여도 nil — 사용자가 쓴 글은 번역하지 않는다.
+    var builtInChipID: String? {
+        guard source == .quick else { return nil }
+        return QuickPraiseChip.builtInID(matchingTitle: content)
+    }
+
+    /// 화면에 보여 줄 내용. 기본 칩으로 남긴 빠른 기록은 지금 앱 언어 문구로, 그 밖에는 저장된 원문 그대로.
+    /// (저장된 `content` 는 바꾸지 않는다. 수정 시트는 원문을 보여 준다.)
+    var displayContent: String {
+        guard let id = builtInChipID, let title = QuickPraiseChip.currentBuiltInTitle(id: id) else { return content }
+        return title
+    }
 }
 
 /// 기록 방식
@@ -54,9 +68,9 @@ enum EntrySource: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .text: return String(localized: "텍스트", bundle: .l10n)
-        case .voice: return String(localized: "음성", bundle: .l10n)
-        case .quick: return String(localized: "빠른 기록", bundle: .l10n)
+        case .text: return String(localized: "텍스트", bundle: .l10n, locale: L10n.locale)
+        case .voice: return String(localized: "음성", bundle: .l10n, locale: L10n.locale)
+        case .quick: return String(localized: "빠른 기록", bundle: .l10n, locale: L10n.locale)
         }
     }
 

@@ -47,6 +47,39 @@ enum TCDateFormat {
         return symbols.indices.contains(month - 1) ? symbols[month - 1] : String(month)
     }
 
+    /// 짧은 요일 이름 7개 (index 0 = 일요일, Calendar 의 weekday 1). 한국어 "일", 영어 "Sun".
+    /// 캘린더·정원 요일 머리글, 결산 그래프 축이 함께 쓴다 (앱 안에서 고른 언어를 따른다).
+    static var shortWeekdaySymbols: [String] {
+        if let cached = weekdaySymbolsByCode[L10n.code] { return cached }
+        let calendar = Calendar.praise
+        return L10n.isKorean ? calendar.veryShortWeekdaySymbols : calendar.shortWeekdaySymbols
+    }
+
+    /// 언어별 요일 이름 (그래프 막대·축마다 불려서 한 번만 만든다. 언어가 바뀌면 다른 줄을 읽는다)
+    private static let weekdaySymbolsByCode: [String: [String]] = {
+        var result: [String: [String]] = [:]
+        for code in ["ko", "en"] {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.locale = Locale(identifier: code)
+            result[code] = code == "ko" ? calendar.veryShortWeekdaySymbols : calendar.shortWeekdaySymbols
+        }
+        return result
+    }()
+
+    /// 요일 머리글: `firstWeekday`(1 = 일요일)부터 7개
+    static func weekdayHeaders(firstWeekday: Int) -> [String] {
+        let symbols = shortWeekdaySymbols
+        let start = max(0, min(6, firstWeekday - 1))
+        return Array(symbols[start...] + symbols[..<start])
+    }
+
+    /// 날짜의 짧은 요일 이름 ("일" / "Sun")
+    static func shortWeekday(of date: Date) -> String {
+        let weekday = Calendar.praise.component(.weekday, from: date)
+        let symbols = shortWeekdaySymbols
+        return symbols.indices.contains(weekday - 1) ? symbols[weekday - 1] : ""
+    }
+
     /// 짧은 달 이름 (그래프 축·작은 칸): 한국어 "12월", 영어 "Dec"
     static func shortMonthName(_ month: Int) -> String {
         let symbols = Calendar.praise.shortMonthSymbols

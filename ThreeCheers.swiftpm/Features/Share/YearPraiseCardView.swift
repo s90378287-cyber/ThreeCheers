@@ -30,9 +30,9 @@ struct YearPraiseCardView: View {
             }
 
             HStack(spacing: TCSpacing.xs) {
-                stat(value: "\(card.total)", unit: String(localized: "unit.count", defaultValue: "개", bundle: .l10n), title: String(localized: "모은 뿌듯", bundle: .l10n))
-                stat(value: "\(card.recordedDays)", unit: String(localized: "unit.days", defaultValue: "일", bundle: .l10n), title: String(localized: "기록한 날", bundle: .l10n))
-                stat(value: "\(card.longestStreak)", unit: String(localized: "unit.days", defaultValue: "일", bundle: .l10n), title: String(localized: "가장 긴 연속", bundle: .l10n))
+                stat(value: "\(card.total)", unit: String(localized: "unit.count", defaultValue: "개", bundle: .l10n, locale: L10n.locale), title: String(localized: "모은 뿌듯", bundle: .l10n, locale: L10n.locale))
+                stat(value: "\(card.recordedDays)", unit: String(localized: "unit.days", defaultValue: "일", bundle: .l10n, locale: L10n.locale), title: String(localized: "기록한 날", bundle: .l10n, locale: L10n.locale))
+                stat(value: "\(card.longestStreak)", unit: String(localized: "unit.days", defaultValue: "일", bundle: .l10n, locale: L10n.locale), title: String(localized: "가장 긴 연속", bundle: .l10n, locale: L10n.locale))
             }
 
             if !card.top.isEmpty {

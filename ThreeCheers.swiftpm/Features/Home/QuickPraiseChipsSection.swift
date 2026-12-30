@@ -116,13 +116,13 @@ struct QuickPraiseChipsSection: View {
 
     private func hide(_ chip: QuickPraiseChip) {
         withAnimation {
-            notice = chipStore.setHidden(true, id: chip.id) ? nil : String(localized: "빠른 칩은 하나 이상 남겨 둬야 해요.", bundle: .l10n)
+            notice = chipStore.setHidden(true, id: chip.id) ? nil : String(localized: "빠른 칩은 하나 이상 남겨 둬야 해요.", bundle: .l10n, locale: L10n.locale)
         }
     }
 
     private func remove(_ chip: QuickPraiseChip) {
         withAnimation {
-            notice = chipStore.delete(id: chip.id) ? nil : String(localized: "빠른 칩은 하나 이상 남겨 둬야 해요.", bundle: .l10n)
+            notice = chipStore.delete(id: chip.id) ? nil : String(localized: "빠른 칩은 하나 이상 남겨 둬야 해요.", bundle: .l10n, locale: L10n.locale)
         }
     }
 

@@ -31,14 +31,14 @@ enum DailyCheerGoal {
 
     /// 3개를 넘었을 때만 덧붙이는 작은 글 "오늘 N개"
     static func extraText(_ count: Int) -> String? {
-        count > target ? String(localized: "오늘 \(count)개", bundle: .l10n) : nil
+        count > target ? String(localized: "오늘 \(count)개", bundle: .l10n, locale: L10n.locale) : nil
     }
 
     /// 화면 읽기용 카운터 설명. 예) "3칸 중 2칸 채웠어요", "3칸 모두 채웠어요, 오늘 5개"
     static func counterAccessibilityValue(_ count: Int) -> String {
         let main = isComplete(count)
-            ? String(localized: "\(target)칸 모두 채웠어요", bundle: .l10n)
-            : String(localized: "\(target)칸 중 \(filled(count))칸 채웠어요", bundle: .l10n)
+            ? String(localized: "\(target)칸 모두 채웠어요", bundle: .l10n, locale: L10n.locale)
+            : String(localized: "\(target)칸 중 \(filled(count))칸 채웠어요", bundle: .l10n, locale: L10n.locale)
         if let extra = extraText(count) { return main + ", " + extra }
         return main
     }
@@ -51,17 +51,17 @@ enum DailyCheerGoal {
 
     /// 칸 하나의 화면 읽기 문구. index 는 0부터.
     static func slotAccessibilityLabel(index: Int, content: String?) -> String {
-        guard let content else { return String(localized: "빈 칸", bundle: .l10n) }
-        return String(localized: "오늘의 칭찬 \(index + 1)번째: \(content)", bundle: .l10n)
+        guard let content else { return String(localized: "빈 칸", bundle: .l10n, locale: L10n.locale) }
+        return String(localized: "오늘의 칭찬 \(index + 1)번째: \(content)", bundle: .l10n, locale: L10n.locale)
     }
 
     /// 3칸 카드 아래 한 줄 안내
     static func hint(_ count: Int) -> String {
         switch count {
-        case ..<1: return String(localized: "세 칸을 채우면 오늘의 꽃이 활짝 피어요.", bundle: .l10n)
-        case 1: return String(localized: "봉오리가 맺혔어요. 두 칸 남았어요.", bundle: .l10n)
-        case 2: return String(localized: "꽃이 반쯤 피었어요. 한 칸만 더!", bundle: .l10n)
-        default: return String(localized: "오늘의 꽃이 활짝 피었어요.", bundle: .l10n)
+        case ..<1: return String(localized: "세 칸을 채우면 오늘의 꽃이 활짝 피어요.", bundle: .l10n, locale: L10n.locale)
+        case 1: return String(localized: "봉오리가 맺혔어요. 두 칸 남았어요.", bundle: .l10n, locale: L10n.locale)
+        case 2: return String(localized: "꽃이 반쯤 피었어요. 한 칸만 더!", bundle: .l10n, locale: L10n.locale)
+        default: return String(localized: "오늘의 꽃이 활짝 피었어요.", bundle: .l10n, locale: L10n.locale)
         }
     }
 
@@ -83,12 +83,12 @@ enum DailyCheerGoal {
         [
             // 한국어 조사(이/가)는 받침에 따라 문장을 따로 둔다 (영어는 둘 다 같은 번역)
             subjectParticle(flowerName) == "이"
-                ? String(localized: "오늘도 나를 세 번 칭찬했어요. \(flowerName)이 활짝 피었어요.", bundle: .l10n)
-                : String(localized: "오늘도 나를 세 번 칭찬했어요. \(flowerName)가 활짝 피었어요.", bundle: .l10n),
-            String(localized: "3/3! 오늘만큼은 나를 충분히 안아 준 하루예요.", bundle: .l10n),
-            String(localized: "세 번의 칭찬, 그만큼 잘하고 있어요.", bundle: .l10n),
-            String(localized: "오늘의 뿌듯이 가득 찼어요. 내일의 나도 기대돼요.", bundle: .l10n),
-            String(localized: "작은 칭찬 세 개가 오늘을 든든하게 만들었어요.", bundle: .l10n),
+                ? String(localized: "오늘도 나를 세 번 칭찬했어요. \(flowerName)이 활짝 피었어요.", bundle: .l10n, locale: L10n.locale)
+                : String(localized: "오늘도 나를 세 번 칭찬했어요. \(flowerName)가 활짝 피었어요.", bundle: .l10n, locale: L10n.locale),
+            String(localized: "3/3! 오늘만큼은 나를 충분히 안아 준 하루예요.", bundle: .l10n, locale: L10n.locale),
+            String(localized: "세 번의 칭찬, 그만큼 잘하고 있어요.", bundle: .l10n, locale: L10n.locale),
+            String(localized: "오늘의 뿌듯이 가득 찼어요. 내일의 나도 기대돼요.", bundle: .l10n, locale: L10n.locale),
+            String(localized: "작은 칭찬 세 개가 오늘을 든든하게 만들었어요.", bundle: .l10n, locale: L10n.locale),
         ]
     }
 
@@ -117,10 +117,10 @@ enum DailyCheerGoal {
     /// 꽃 성장 단계 범례 (개수 · 이름). `GardenBloom(count:)` 0·1·2·3 과 같은 순서.
     static var stageLegend: [Stage] {
         [
-            Stage(count: 0, label: String(localized: "흙", bundle: .l10n)),
-            Stage(count: 1, label: String(localized: "봉오리", bundle: .l10n)),
-            Stage(count: 2, label: String(localized: "반쯤", bundle: .l10n)),
-            Stage(count: 3, label: String(localized: "활짝", bundle: .l10n)),
+            Stage(count: 0, label: String(localized: "흙", bundle: .l10n, locale: L10n.locale)),
+            Stage(count: 1, label: String(localized: "봉오리", bundle: .l10n, locale: L10n.locale)),
+            Stage(count: 2, label: String(localized: "반쯤", bundle: .l10n, locale: L10n.locale)),
+            Stage(count: 3, label: String(localized: "활짝", bundle: .l10n, locale: L10n.locale)),
         ]
     }
 

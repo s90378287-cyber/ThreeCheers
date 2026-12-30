@@ -6,7 +6,7 @@ import Foundation
 ///   (App Group 을 쓸 수 없는 빌드에서는 앱 기본 `UserDefaults`)
 /// - 화면 글자는 `Resources/Localizable.xcstrings`(원문 한국어, 영어 번역)에서 찾는다.
 ///   SwiftUI 글자(`Text("…")`·`Button("…")` 등)는 루트의 `.environment(\.locale, L10n.locale)` 로,
-///   코드에서 만드는 글자는 `String(localized: "…", bundle: .l10n)` 로 고른 언어를 따른다.
+///   코드에서 만드는 글자는 `String(localized: "…", bundle: .l10n, locale: L10n.locale)` 로 고른 언어를 따른다.
 /// - 앱 이름·권한 안내(InfoPlist.xcstrings)와 위젯 갤러리 이름은 iOS 가 정하므로 아이폰 언어(또는
 ///   iOS 설정 > 뿌듯 > 언어)를 따른다.
 /// - 이 파일은 위젯 확장도 함께 컴파일한다 (앱 전용 타입을 쓰지 않는다).
@@ -48,7 +48,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     /// 설정 화면에 보이는 이름. 언어 이름은 그 언어 그대로 쓴다 (한국어 · English).
     var title: String {
         switch self {
-        case .system: return String(localized: "시스템 따라가기", bundle: .l10n)
+        case .system: return String(localized: "시스템 따라가기", bundle: .l10n, locale: L10n.locale)
         case .ko: return "한국어"
         case .en: return "English"
         }
@@ -116,6 +116,6 @@ enum L10n {
 }
 
 extension Bundle {
-    /// 고른 앱 언어의 번역 묶음 — `String(localized: "…", bundle: .l10n)`
+    /// 고른 앱 언어의 번역 묶음 — `String(localized: "…", bundle: .l10n, locale: L10n.locale)`
     static var l10n: Bundle { L10n.bundle }
 }

@@ -45,7 +45,7 @@ struct ThreeCheersApp: App {
 
     private var mainView: some View {
         RootTabView()
-            // 코드에서 만든 글자(String(localized:bundle: .l10n))까지 새 언어로 다시 계산되게 화면을 새로 만든다
+            // 코드에서 만든 글자(String(localized:bundle: .l10n, locale: L10n.locale))까지 새 언어로 다시 계산되게 화면을 새로 만든다
             // (앱 언어: 설정 > 언어 / Language → AppLanguageSettings)
             .id(AppLanguageSettings.shared.selected)
             // SwiftUI 글자(Text("…") 등)·날짜 형식이 고른 언어를 따르게 한다
@@ -72,6 +72,8 @@ struct ThreeCheersApp: App {
             // 언어를 바꾸면 기본 칩 문구·위젯·예약된 알림 문구를 새 언어로 바꾼다
             .onChange(of: AppLanguageSettings.shared.selected) { _, _ in
                 QuickChipStore.shared.reload()
+                // 위젯 요약(오늘의 기록 줄·언어)을 새 언어로 다시 남기고 위젯을 새로 그린다
+                publishWidgetSnapshot()
                 WidgetSnapshotPublisher.reloadWidgets()
                 Task { await ReminderSettings.shared.activateOnLaunch() }
             }

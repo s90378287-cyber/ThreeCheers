@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 아직 구현되지 않은 기능에 붙이는 "준비 중" 배지.
 struct TCComingSoonBadge: View {
-    var text: String = String(localized: "준비 중", bundle: .l10n)
+    var text: String = String(localized: "준비 중", bundle: .l10n, locale: L10n.locale)
 
     var body: some View {
         Text(text)

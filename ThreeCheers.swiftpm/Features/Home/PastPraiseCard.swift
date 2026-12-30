@@ -11,12 +11,12 @@ struct PastPraiseCard: View {
         let from = calendar.startOfDay(for: entry.createdAt)
         let to = calendar.startOfDay(for: .now)
         let parts = calendar.dateComponents([.year, .day], from: from, to: to)
-        if let years = parts.year, years >= 1 { return String(localized: "\(years)년 전", bundle: .l10n) }
+        if let years = parts.year, years >= 1 { return String(localized: "\(years)년 전", bundle: .l10n, locale: L10n.locale) }
         let days = calendar.dateComponents([.day], from: from, to: to).day ?? 0
         switch days {
-        case ..<1: return String(localized: "오늘", bundle: .l10n)
-        case 1: return String(localized: "어제", bundle: .l10n)
-        default: return String(localized: "\(days)일 전", bundle: .l10n)
+        case ..<1: return String(localized: "오늘", bundle: .l10n, locale: L10n.locale)
+        case 1: return String(localized: "어제", bundle: .l10n, locale: L10n.locale)
+        default: return String(localized: "\(days)일 전", bundle: .l10n, locale: L10n.locale)
         }
     }
 
@@ -36,7 +36,7 @@ struct PastPraiseCard: View {
                         .foregroundStyle(TCColor.secondaryStrong)
                 }
 
-                Text(entry.content)
+                Text(entry.displayContent)
                     .font(TCFont.body)
                     .foregroundStyle(TCColor.ink)
                     .lineLimit(5)

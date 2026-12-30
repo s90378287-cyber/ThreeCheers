@@ -37,7 +37,7 @@ struct ThreeCheersCelebrationCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("오늘의 3칸 완성. \(message)")
-        .accessibilityValue(isFresh ? String(localized: "방금 축하했어요", bundle: .l10n) : String(localized: "오늘 이미 축하했어요", bundle: .l10n))
+        .accessibilityValue(isFresh ? String(localized: "방금 축하했어요", bundle: .l10n, locale: L10n.locale) : String(localized: "오늘 이미 축하했어요", bundle: .l10n, locale: L10n.locale))
         .accessibilityIdentifier("home.cheers.celebration")
     }
 }

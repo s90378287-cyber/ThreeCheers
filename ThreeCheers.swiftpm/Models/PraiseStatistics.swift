@@ -22,7 +22,7 @@ struct PraiseStatistics {
         let category: PraiseCategory?
         let count: Int
         var id: String { category?.rawValue ?? "uncategorized" }
-        var label: String { category?.label ?? String(localized: "미분류", bundle: .l10n) }
+        var label: String { category?.label ?? String(localized: "미분류", bundle: .l10n, locale: L10n.locale) }
     }
 
     /// 기록한 시간대
@@ -33,21 +33,21 @@ struct PraiseStatistics {
 
         var label: String {
             switch self {
-            case .dawn: return String(localized: "새벽", bundle: .l10n)
-            case .morning: return String(localized: "오전", bundle: .l10n)
-            case .afternoon: return String(localized: "오후", bundle: .l10n)
-            case .evening: return String(localized: "저녁", bundle: .l10n)
-            case .night: return String(localized: "밤", bundle: .l10n)
+            case .dawn: return String(localized: "새벽", bundle: .l10n, locale: L10n.locale)
+            case .morning: return String(localized: "오전", bundle: .l10n, locale: L10n.locale)
+            case .afternoon: return String(localized: "오후", bundle: .l10n, locale: L10n.locale)
+            case .evening: return String(localized: "저녁", bundle: .l10n, locale: L10n.locale)
+            case .night: return String(localized: "밤", bundle: .l10n, locale: L10n.locale)
             }
         }
 
         var hours: String {
             switch self {
-            case .dawn: return String(localized: "0~6시", bundle: .l10n)
-            case .morning: return String(localized: "6~12시", bundle: .l10n)
-            case .afternoon: return String(localized: "12~18시", bundle: .l10n)
-            case .evening: return String(localized: "18~22시", bundle: .l10n)
-            case .night: return String(localized: "22~24시", bundle: .l10n)
+            case .dawn: return String(localized: "0~6시", bundle: .l10n, locale: L10n.locale)
+            case .morning: return String(localized: "6~12시", bundle: .l10n, locale: L10n.locale)
+            case .afternoon: return String(localized: "12~18시", bundle: .l10n, locale: L10n.locale)
+            case .evening: return String(localized: "18~22시", bundle: .l10n, locale: L10n.locale)
+            case .night: return String(localized: "22~24시", bundle: .l10n, locale: L10n.locale)
             }
         }
 
@@ -63,10 +63,7 @@ struct PraiseStatistics {
     }
 
     /// 그래프 축의 짧은 요일 이름 (index 0 = 일요일, Calendar 의 weekday 1). 한국어 "일", 영어 "Sun"
-    static var weekdayLabels: [String] {
-        let calendar = Calendar.praise
-        return L10n.isKorean ? calendar.veryShortWeekdaySymbols : calendar.shortWeekdaySymbols
-    }
+    static var weekdayLabels: [String] { TCDateFormat.shortWeekdaySymbols }
 
     /// 문장 속 요일 이름 (index 0 = 일요일). 한국어 "일요일", 영어 "Sunday"
     static var weekdayNames: [String] { Calendar.praise.weekdaySymbols }

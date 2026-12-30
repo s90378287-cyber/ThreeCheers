@@ -12,6 +12,8 @@
 - 컴파일 검사: `main` push 시 GitHub Actions macOS 서버가 iOS 시뮬레이터용으로 빌드 (`.github/workflows/ios-build.yml`)
 - 자동 사용 테스트: `ci/project.yml`(XcodeGen, CI 전용)이 같은 앱 소스 + `ci/UITests` 로 Xcode 프로젝트를 만들어 UI 테스트를 돌린다. **`ThreeCheers.swiftpm` 에 새 최상위 폴더를 만들면 `ci/project.yml` sources 에도 추가한다.** UI 테스트가 찾는 accessibilityIdentifier 를 지우거나 바꾸지 않는다.
 - CI 러너는 `macos-26-intel`(작업 150분). 느려서 UI 테스트는 짧은 대기 대신 최소 15초 폴링 도우미(`waitForLabelContaining`·`waitForText`)를 쓰고, 실패한 테스트는 1번 다시 돌린다. 실패하면 screenshots 브랜치 `uitest/failures.txt`·`results.txt`·`*-zz-fail-<테스트>.png` 를 먼저 본다. 문서만 바꾼 push 는 커밋 메시지에 `[skip ci]` 를 넣어 돌고 있는 CI 를 끊지 않는다. 코드가 바뀐 커밋 메시지에는 이 글자를 (설명으로라도) 쓰지 않는다 — 메시지 어디에 있어도 CI 가 건너뛰어진다.
+  - UI 테스트 단계의 XcodeGen 은 공식 릴리스(2.49.1) zip 을 먼저 쓰고 실패할 때만 Homebrew(Intel 러너는 소스 빌드라 약 18분).
+  - `PraiseFlowUITests` 는 `app.launch()` 대신 `launchApp()`(시뮬레이터가 앱을 못 띄우면 종료 후 1번 재실행), 기록 삭제는 `deleteRow(containing:)`(화면 가운데로 옮긴 뒤 길게 누르기 · 메뉴 15초 · "Timed out while evaluating UI query" 는 허용하고 1번 더 길게 누르기). 기록을 남기는 테스트는 `pendingDeletions` 에 적고 `addTeardownBlock { cleanUpPendingRecords() }` 로 실패해도 치운다. Top 3 개수는 테스트 시작 시점 개수 기준(상대 개수)으로 확인한다. `EnglishLocaleUITests` 도 같은 방식(`launchApp()`·`deleteRow(containing:menuTitle:)`·`cleanUpAddedRecords()`)을 쓴다.
 - TestFlight 업로드는 `.github/workflows/testflight.yml` (수동 실행 전용 — Actions → TestFlight upload → Run workflow, 입력 `marketing_version`). `ci/project.yml` 의 `ThreeCheers` 스킴(앱 + 위젯)을 서명 없이(`CODE_SIGNING_ALLOWED=NO`) 아카이브하고, 내보내기에서 App Store Connect API 키(Secrets `ASC_KEY_ID`·`ASC_ISSUER_ID`·`ASC_KEY_P8`)로 자동 서명·업로드한다(`ci/ExportOptions.plist`). 빌드 번호 = 실행 번호. PR·push 트리거를 붙이지 않고, 시크릿 값을 로그에 찍지 않는다. `ThreeCheersCI` 스킴(UI 테스트)은 그대로 둔다.
 - 화면 확인: 같은 워크플로가 iPhone 시뮬레이터에서 5개 화면(홈·캘린더·칭찬 작성·결산·설정)을 캡처해 `screenshots` 브랜치에 올린다. 화면을 바꾸면 push 후 이 브랜치의 이미지를 직접 확인한다 (`git fetch origin screenshots`).
 - 꽃 그림(정원·꽃다발·위젯·카드)은 `DesignSystem/Components/TCFlowerPainter.swift`(Canvas 벡터), 색은 `DesignSystem/TCFlowerPalette.swift` 만 쓴다. 이모지·외부 이미지 금지. 스타일은 앱 아이콘 V1(`docs/뿌듯-AppIcon-1024.png`)과 같은 굵은 선 카툰 캐릭터: 먹갈색 외곽선(`TCFlowerPalette.outlineHex`)·플랫 채움·하이라이트 1개·꽃마다 다른 얼굴(`TCFlowerPainter.face(for:)`). 선 두께는 `lineWidth(radius:)` 로 한 그림 안에서 통일한다. 꽃다발(`TCBouquetView.swift`)은 꽃 아래(줄기 쪽)에서 낮게 감싼 크라프트지(`TCFlowerPalette.kraftHex`·`kraftShadeHex`, 테마와 상관없이 고정, 허리 X 교차 + 사다리꼴 치마 + 줄기 끝단)와 얇은 두 고리 리본(리본 색만 테마)으로 그린다 — 참고 `docs/뿌듯-꽃다발-포장지-참고.png`.
@@ -59,11 +61,14 @@ docs/               검증 체크리스트 등 문서
 - View는 저장소 구현을 직접 알지 않는다. `@Environment(PraiseStore.self)` 만 사용한다.
 - 저장 방식 교체(메모리 → SwiftData)는 `PraiseRepository` 구현체만 바꿔서 해결한다.
 - 사용자에게 보이는 문구의 원문은 한국어, 해요체. 영어 번역은 `ThreeCheers.swiftpm/Resources/Localizable.xcstrings`(sourceLanguage ko, ko·en, 앱·위젯 공통). 앱 이름·권한 문구는 `InfoPlist.xcstrings`(영어 이름 ThreeCheers).
-  - `Text("…")`·`Button("…")` 같은 SwiftUI 글자는 그대로 쓰면 카탈로그 키가 된다. 코드에서 만드는 `String` 은 `String(localized: "…", bundle: .l10n)` 로 쓴다 (`Bundle.l10n` = 앱 언어 번들, `Models/AppLanguage.swift`).
+  - `Text("…")`·`Button("…")` 같은 SwiftUI 글자는 그대로 쓰면 카탈로그 키가 된다. 코드에서 만드는 `String` 은 `String(localized: "…", bundle: .l10n, locale: L10n.locale)` 로 쓴다 (`Bundle.l10n` = 앱 언어 번들, `Models/AppLanguage.swift`). `locale` 을 빼면 영어 복수형(one/other)을 아이폰 언어 규칙으로 골라 한국어 아이폰 + 앱 English 에서 "1 days" 가 된다.
   - 새 글자를 넣으면 카탈로그에 영어 번역을 함께 넣는다. CI(`ci/l10n_check.py`)가 컴파일러가 뽑은 키(.stringsdata)마다 영어 번역이 있는지 검사해 빠지면 실패한다. 영어 복수형은 xcstrings `substitutions`(plural one/other).
   - 한국어 조사(을/를, 이/가)는 키를 둘로 나눈다. 뜻이 겹치는 짧은 글자는 `String(localized: "unit.count", defaultValue: "개", …)` 처럼 영문 키 + defaultValue.
   - 앱 언어(설정 > 언어 / Language: 시스템 따라가기·한국어·English)는 App Group UserDefaults `ppudut.appLanguage` 에 저장하고 위젯도 같은 값을 읽는다. 앱 화면은 `App/AppLanguageSettings.swift`(@Observable) 로 바뀐 것을 알고 다시 그린다. `L10n`·`Bundle.l10n` 은 글자마다 불리므로 UserDefaults·로캘을 새로 만들지 않는다(캐시). AppleLanguages 는 바꾸지 않는다. 이미 저장한 기록 내용은 번역하지 않는다 (기본 빠른 칩은 처음 문구 그대로면 현재 언어로 보여 준다).
 - 날짜·월·요일 표시는 앱 언어 로캘 `L10n.locale`(`TCDateFormat`, `Calendar.praise`). 월 이름은 `TCDateFormat.monthName(_:)`·`shortMonthName(_:)` 을 쓰고 `"\(n)월"` 을 직접 만들지 않는다.
+  - 요일 이름은 `TCDateFormat.shortWeekdaySymbols`·`weekdayHeaders(firstWeekday:)`·`shortWeekday(of:)` 만 쓴다. `PraiseStore.calendar` 는 앱을 켤 때 만들어져 앱 안에서 언어를 바꿔도 로캘이 그대로이므로 그 달력의 `…WeekdaySymbols` 나 차트 `format: .dateTime.weekday` 로 글자를 만들지 않는다.
+  - 화면 글자를 `static let` 에 담지 않는다 (처음 읽은 언어로 굳는다). `static var` 로 그릴 때마다 찾는다.
+- 기록 내용은 `PraiseEntry.displayContent` 로 보여 준다: 기본 빠른 칩 8종으로 남긴 빠른 기록(`source == .quick`)은 저장된 언어와 상관없이 지금 앱 언어 문구로, 직접 쓴 글은 원문 그대로(번역 금지). `PraiseRanking` 은 기본 칩을 `chip:<id>` 로 합쳐 센다. 위젯 요약은 `todayChipIDs`·`languageCode` 를 함께 남기고 위젯은 `todayLines` 로 그린다.
 - 음성 받아쓰기 로캘은 앱 언어를 따른다 (`L10n.speechLocaleIdentifier`: ko-KR · en-US).
 
 ## 디자인 방향

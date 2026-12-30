@@ -11,7 +11,7 @@ struct PeriodNavigator: View {
 
     var body: some View {
         HStack(spacing: TCSpacing.sm) {
-            arrow("chevron.left", label: String(localized: "이전 기간", bundle: .l10n), enabled: canGoBack, action: onBack)
+            arrow("chevron.left", label: String(localized: "이전 기간", bundle: .l10n, locale: L10n.locale), enabled: canGoBack, action: onBack)
                 .accessibilityIdentifier("summary.previous")
 
             VStack(spacing: TCSpacing.xxs) {
@@ -28,7 +28,7 @@ struct PeriodNavigator: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("summary.periodLabel")
 
-            arrow("chevron.right", label: String(localized: "다음 기간", bundle: .l10n), enabled: canGoForward, action: onForward)
+            arrow("chevron.right", label: String(localized: "다음 기간", bundle: .l10n, locale: L10n.locale), enabled: canGoForward, action: onForward)
                 .accessibilityIdentifier("summary.next")
         }
     }

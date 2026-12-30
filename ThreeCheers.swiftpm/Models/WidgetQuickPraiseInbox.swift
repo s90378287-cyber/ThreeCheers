@@ -80,7 +80,7 @@ enum WidgetQuickPraiseInbox {
                                       title: chip.title, categoryRaw: chip.category?.rawValue)
         guard append(item, fileURL: inboxURL) else { return false }
         let base = WidgetSnapshot.load(from: snapshotURL) ?? .empty(now: now, calendar: calendar)
-        _ = try? base.recording(content: chip.title, at: now, calendar: calendar).save(to: snapshotURL)
+        _ = try? base.recording(content: chip.title, chipID: QuickPraiseChip.hasDefaultTitle(chip) ? chip.id : nil, at: now, calendar: calendar).save(to: snapshotURL)
         return true
     }
 

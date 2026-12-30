@@ -9,15 +9,15 @@ struct SummaryStatsGrid: View {
         let average = statistics.averagePerRecordedDay.formatted(.number.precision(.fractionLength(0...1)))
 
         LazyVGrid(columns: columns, spacing: TCSpacing.sm) {
-            StatTile(title: String(localized: "뿌듯 수", bundle: .l10n), value: "\(statistics.total)", unit: String(localized: "unit.count", defaultValue: "개", bundle: .l10n),
+            StatTile(title: String(localized: "뿌듯 수", bundle: .l10n, locale: L10n.locale), value: "\(statistics.total)", unit: String(localized: "unit.count", defaultValue: "개", bundle: .l10n, locale: L10n.locale),
                      caption: nil, tone: TCColor.accentSoft)
-            StatTile(title: String(localized: "기록한 날", bundle: .l10n), value: "\(statistics.recordedDays)", unit: String(localized: "unit.days", defaultValue: "일", bundle: .l10n),
-                     caption: statistics.elapsedDays > 0 ? String(localized: "\(statistics.elapsedDays)일 중", bundle: .l10n) : nil,
+            StatTile(title: String(localized: "기록한 날", bundle: .l10n, locale: L10n.locale), value: "\(statistics.recordedDays)", unit: String(localized: "unit.days", defaultValue: "일", bundle: .l10n, locale: L10n.locale),
+                     caption: statistics.elapsedDays > 0 ? String(localized: "\(statistics.elapsedDays)일 중", bundle: .l10n, locale: L10n.locale) : nil,
                      tone: TCColor.secondarySoft)
-            StatTile(title: String(localized: "최장 연속", bundle: .l10n), value: "\(statistics.longestStreak)", unit: String(localized: "unit.days", defaultValue: "일", bundle: .l10n),
-                     caption: String(localized: "하루도 빠짐없이", bundle: .l10n), tone: TCColor.secondarySoft)
-            StatTile(title: String(localized: "하루 평균", bundle: .l10n), value: average, unit: String(localized: "unit.count", defaultValue: "개", bundle: .l10n),
-                     caption: String(localized: "기록한 날 기준", bundle: .l10n), tone: TCColor.accentSoft)
+            StatTile(title: String(localized: "최장 연속", bundle: .l10n, locale: L10n.locale), value: "\(statistics.longestStreak)", unit: String(localized: "unit.days", defaultValue: "일", bundle: .l10n, locale: L10n.locale),
+                     caption: String(localized: "하루도 빠짐없이", bundle: .l10n, locale: L10n.locale), tone: TCColor.secondarySoft)
+            StatTile(title: String(localized: "하루 평균", bundle: .l10n, locale: L10n.locale), value: average, unit: String(localized: "unit.count", defaultValue: "개", bundle: .l10n, locale: L10n.locale),
+                     caption: String(localized: "기록한 날 기준", bundle: .l10n, locale: L10n.locale), tone: TCColor.accentSoft)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("summary.stats")
