@@ -1,0 +1,28 @@
+Test Case '-[ThreeCheersUITests.EnglishLocaleUITests testEnglishLocaleSmoke]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.EnglishLocaleUITests testEnglishLocaleSmoke]' passed (120.161 seconds).
+Test Case '-[ThreeCheersUITests.EnglishLocaleUITests testInAppEnglishOnKoreanSystem]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.EnglishLocaleUITests testInAppEnglishOnKoreanSystem]' passed (117.797 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testAFlowerSeedArrivesOnceAndStays]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testAFlowerSeedArrivesOnceAndStays]' passed (46.140 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testBTodaySlotsFillAndCelebrateOnce]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testBTodaySlotsFillAndCelebrateOnce]' passed (186.473 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testCustomQuickChipAddTapRelaunchRankAndDelete]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testCustomQuickChipAddTapRelaunchRankAndDelete]' passed (409.183 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testFlowerGalleryRendersAllThemes]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testFlowerGalleryRendersAllThemes]' passed (106.881 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testQuickChipsCalendarBadgesSummaryRankingAndReminder]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testQuickChipsCalendarBadgesSummaryRankingAndReminder]' passed (362.455 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testReminderTimeChangeRelaunchAndOff]' started (Iteration 1 of 2).
+/Users/runner/work/ThreeCheers/ThreeCheers/ci/UITests/PraiseFlowUITests.swift:924: error: -[ThreeCheersUITests.PraiseFlowUITests testReminderTimeChangeRelaunchAndOff] : XCTAssertTrue failed - 켰는데 오후 9:30 예약이 없어요: 켜져 있지만 아직 예약된 알림이 없어요 [add ok 21:30 · auth 2 · pending []] · 앱 화면과 위젯에 바로 적용돼요. 앱 이름과 권한 안내는 아이폰의 언어 설정을 따라요.
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testReminderTimeChangeRelaunchAndOff]' failed (98.143 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testReminderTimeChangeRelaunchAndOff]' started (Iteration 2 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testReminderTimeChangeRelaunchAndOff]' passed (225.159 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testSwitchThemePersistsAndRestoresLilac]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testSwitchThemePersistsAndRestoresLilac]' passed (141.833 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testVoiceDictationSavesVoicePraise]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testVoiceDictationSavesVoicePraise]' passed (292.942 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testWidgetPreviewAndDeepLinks]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testWidgetPreviewAndDeepLinks]' passed (356.777 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testWriteRelaunchViewAndDeletePraise]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testWriteRelaunchViewAndDeletePraise]' passed (531.045 seconds).
+** TEST SUCCEEDED **

@@ -1,0 +1,1 @@
+testReminderTimeChangeRelaunchAndOff line 924: XCTAssertTrue failed - 켰는데 오후 9:30 예약이 없어요: 켜져 있지만 아직 예약된 알림이 없어요 [add ok 21:30 · auth 2 · pending []] · 앱 화면과 위젯에 바로 적용돼요. 앱 이름과 권한 안내는 아이폰의 언어 설정을 따라요.
