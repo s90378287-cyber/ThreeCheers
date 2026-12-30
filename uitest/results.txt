@@ -1,0 +1,31 @@
+Test Case '-[ThreeCheersUITests.EnglishLocaleUITests testEnglishLocaleSmoke]' started (Iteration 1 of 2).
+/Users/runner/work/ThreeCheers/ThreeCheers/ci/UITests/EnglishLocaleUITests.swift:229: error: -[ThreeCheersUITests.EnglishLocaleUITests testEnglishLocaleSmoke] : Failed to get matching snapshots: Timed out while evaluating UI query.
+Test Case '-[ThreeCheersUITests.EnglishLocaleUITests testEnglishLocaleSmoke]' failed (274.864 seconds).
+Test Case '-[ThreeCheersUITests.EnglishLocaleUITests testEnglishLocaleSmoke]' started (Iteration 2 of 2).
+Test Case '-[ThreeCheersUITests.EnglishLocaleUITests testEnglishLocaleSmoke]' passed (144.459 seconds).
+Test Case '-[ThreeCheersUITests.EnglishLocaleUITests testInAppEnglishOnKoreanSystem]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.EnglishLocaleUITests testInAppEnglishOnKoreanSystem]' passed (159.245 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testAFlowerSeedArrivesOnceAndStays]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testAFlowerSeedArrivesOnceAndStays]' passed (48.239 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testBTodaySlotsFillAndCelebrateOnce]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testBTodaySlotsFillAndCelebrateOnce]' passed (241.434 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testCustomQuickChipAddTapRelaunchRankAndDelete]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testCustomQuickChipAddTapRelaunchRankAndDelete]' passed (496.279 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testFlowerGalleryRendersAllThemes]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testFlowerGalleryRendersAllThemes]' passed (64.510 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testQuickChipsCalendarBadgesSummaryRankingAndReminder]' started (Iteration 1 of 2).
+/Users/runner/work/ThreeCheers/ThreeCheers/ci/UITests/PraiseFlowUITests.swift:652: error: -[ThreeCheersUITests.PraiseFlowUITests testQuickChipsCalendarBadgesSummaryRankingAndReminder] : Failed to get matching snapshots: Timed out while evaluating UI query.
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testQuickChipsCalendarBadgesSummaryRankingAndReminder]' failed (824.433 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testQuickChipsCalendarBadgesSummaryRankingAndReminder]' started (Iteration 2 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testQuickChipsCalendarBadgesSummaryRankingAndReminder]' passed (451.388 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testReminderTimeChangeRelaunchAndOff]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testReminderTimeChangeRelaunchAndOff]' passed (284.247 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testSwitchThemePersistsAndRestoresLilac]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testSwitchThemePersistsAndRestoresLilac]' passed (183.984 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testVoiceDictationSavesVoicePraise]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testVoiceDictationSavesVoicePraise]' passed (180.275 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testWidgetPreviewAndDeepLinks]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testWidgetPreviewAndDeepLinks]' passed (376.238 seconds).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testWriteRelaunchViewAndDeletePraise]' started (Iteration 1 of 2).
+Test Case '-[ThreeCheersUITests.PraiseFlowUITests testWriteRelaunchViewAndDeletePraise]' passed (920.266 seconds).
+** TEST SUCCEEDED **

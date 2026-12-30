@@ -1,0 +1,2 @@
+testEnglishLocaleSmoke line 0: Failed to get matching snapshots: Timed out while evaluating UI query.
+testQuickChipsCalendarBadgesSummaryRankingAndReminder line 0: Failed to get matching snapshots: Timed out while evaluating UI query.
