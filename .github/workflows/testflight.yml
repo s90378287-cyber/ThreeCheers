@@ -6,6 +6,10 @@
 #
 # 서명: 아카이브는 서명 없이(CODE_SIGNING_ALLOWED=NO) 만든다 → 등록 기기가 필요한 Development 프로파일을 요구하지 않는다.
 #   서명은 내보내기(exportArchive)에서 App Store Connect API 키로 Apple Distribution 자동 서명(-allowProvisioningUpdates) 후 업로드한다.
+#   App Group: 서명 없는 아카이브에는 entitlements 가 남지 않는다(.xcent 없음 — 1.1 (22) 실행 로그에서 확인).
+#   그대로 내보내면 배포 서명에 group.com.ppudut.app 이 빠져 앱과 위젯이 요약 파일을 함께 못 쓴다
+#   (위젯이 앱과 다른 언어 · 0/3). daycut 처럼 내보내기 전에 ci/Generated/*.entitlements 로 임시(ad-hoc) 서명을 해
+#   App Group 을 다시 넣고, 내보낸 IPA 의 실제 서명 · 프로파일에 들어갔는지 확인한 뒤에만 업로드한다.
 #   대체 수동 서명(임시 배포 인증서)은 아직 넣지 않았다. 자동 서명이 실패하면 그 로그를 보고 추가한다.
 #   Secrets: ASC_KEY_ID · ASC_ISSUER_ID · ASC_KEY_P8(.p8 파일 전체 텍스트, Admin 권한)
 # 빌드 번호(CFBundleVersion) = 이 워크플로의 실행 번호(github.run_number) → 실행할 때마다 1씩 오른다. 앱 · 위젯이 같은 번호.
@@ -34,6 +38,7 @@ jobs:
 
     env:
       TEAM_ID: 93KA7V67F7
+      APP_GROUP: group.com.ppudut.app
       APP_BUNDLE_ID: com.threecheers.app
       WIDGET_BUNDLE_ID: com.threecheers.app.widget
       MARKETING_VERSION_INPUT: ${{ inputs.marketing_version || '0.1.0' }}
@@ -189,12 +194,111 @@ jobs:
           # 서명 검사는 하지 않는다: 이 아카이브는 일부러 서명 없이 만들었고, 서명은 내보내기 단계에서 한다.
           exit $FAIL
 
+      - name: Restore entitlements (App Group, ad-hoc signature)
+        run: |
+          # 서명 없는 아카이브에는 entitlements 가 없다 → 그대로 내보내면 App Group 이 빠진다.
+          # XcodeGen 이 만든 entitlements 로 임시(ad-hoc, 인증서 없음) 서명을 해 두면 내보내기가 이 값을 이어받아 배포 서명한다.
+          # 안쪽(위젯)부터 서명하고 앱을 서명한다.
+          APP="$ARCHIVE_PATH/Products/Applications/ThreeCheers.app"
+          WIDGET="$APP/PlugIns/PpudutWidget.appex"
+          FAIL=0
+          for f in ci/Generated/ThreeCheers.entitlements ci/Generated/PpudutWidget.entitlements; do
+            echo "--- $f"; cat "$f"
+            grep -q "$APP_GROUP" "$f" || { echo "::error::$f 에 $APP_GROUP 이 없어요 (ci/project.yml entitlements 확인)"; FAIL=1; }
+          done
+          [ "$FAIL" = 0 ] || exit 1
+          codesign --force --sign - --timestamp=none --generate-entitlement-der \
+            --entitlements ci/Generated/PpudutWidget.entitlements "$WIDGET"
+          codesign --force --sign - --timestamp=none --generate-entitlement-der \
+            --entitlements ci/Generated/ThreeCheers.entitlements "$APP"
+          for b in "$WIDGET" "$APP"; do
+            ENT=$(codesign -d --entitlements :- "$b" 2>/dev/null || true)
+            echo "--- ad-hoc entitlements $(basename "$b")"; echo "$ENT"
+            echo "$ENT" | grep -q "$APP_GROUP" || { echo "::error::$(basename "$b") 에 App Group $APP_GROUP entitlement 를 넣지 못했어요"; FAIL=1; }
+          done
+          exit $FAIL
+
+      - name: Export IPA and check signed entitlements (App Group)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          set +x
+          # 업로드 전에 같은 자동 서명으로 IPA 를 내보내(destination=export) 실제 배포 서명을 확인한다.
+          # 앱 · 위젯 둘 다 (1) 서명 entitlements 와 (2) embedded.mobileprovision 의 Entitlements 에 App Group 이 있어야 한다.
+          PLIST="$RUNNER_TEMP/ExportOptions-export.plist"
+          cp ci/ExportOptions.plist "$PLIST"
+          plutil -replace destination -string export "$PLIST"
+          IPA_DIR="$RUNNER_TEMP/export-ipa"
+          LOG="$RUNNER_TEMP/export-ipa.log"
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE_PATH" \
+            -exportPath "$IPA_DIR" \
+            -exportOptionsPlist "$PLIST" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > "$LOG" 2>&1 || true
+          sed -e "s/$ASC_KEY_ID/[ASC_KEY_ID]/g" -e "s/$ASC_ISSUER_ID/[ASC_ISSUER_ID]/g" "$LOG" | tail -25
+          if ! grep -q "\*\* EXPORT SUCCEEDED \*\*" "$LOG"; then
+            echo "::error::IPA 를 내보내지 못했어요 (위 로그 확인). App Group · 위젯 App ID 관련 문구면 developer.apple.com 에서 처리해야 해요"
+            exit 1
+          fi
+          IPA=$(find "$IPA_DIR" -maxdepth 1 -name "*.ipa" | head -1)
+          [ -n "$IPA" ] || { echo "::error::내보낸 폴더에 .ipa 가 없어요"; ls -la "$IPA_DIR"; exit 1; }
+          echo "IPA: $(basename "$IPA") ($(du -h "$IPA" | cut -f1))"
+          UNZIP="$RUNNER_TEMP/ipa"
+          rm -rf "$UNZIP"; mkdir -p "$UNZIP"
+          unzip -q "$IPA" -d "$UNZIP"
+          APP=$(find "$UNZIP/Payload" -maxdepth 1 -name "*.app" | head -1)
+          FAIL=0
+          for b in "$APP" "$APP/PlugIns/PpudutWidget.appex"; do
+            NAME=$(basename "$b")
+            echo "================ $NAME"
+            if [ ! -d "$b" ]; then echo "::error::IPA 안에 $NAME 이 없어요"; FAIL=1; continue; fi
+            codesign -dvv "$b" 2>&1 | grep -E "^(Identifier|Authority|TeamIdentifier)=" || true
+            echo "--- signed entitlements (codesign -d --entitlements)"
+            ENT=$(codesign -d --entitlements :- "$b" 2>/dev/null || true)
+            echo "$ENT"
+            if echo "$ENT" | grep -q "$APP_GROUP"; then
+              echo "OK: $NAME signature has $APP_GROUP"
+            else
+              echo "::error::$NAME 의 실제 서명 entitlements 에 $APP_GROUP 이 없어요"; FAIL=1
+            fi
+            echo "--- embedded.mobileprovision"
+            if [ -f "$b/embedded.mobileprovision" ]; then
+              security cms -D -i "$b/embedded.mobileprovision" > "$RUNNER_TEMP/profile.plist" 2>/dev/null || true
+              echo "Name: $(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist" 2>/dev/null)"
+              echo "ExpirationDate: $(/usr/libexec/PlistBuddy -c 'Print :ExpirationDate' "$RUNNER_TEMP/profile.plist" 2>/dev/null)"
+              PENT=$(plutil -extract Entitlements xml1 -o - "$RUNNER_TEMP/profile.plist" 2>/dev/null || true)
+              echo "$PENT"
+              if echo "$PENT" | grep -q "$APP_GROUP"; then
+                echo "OK: $NAME provisioning profile has $APP_GROUP"
+              else
+                echo "::error::$NAME 의 프로파일 Entitlements 에 $APP_GROUP 이 없어요 (포털에서 App ID 에 App Group 연결 확인)"; FAIL=1
+              fi
+            else
+              echo "::error::$NAME 에 embedded.mobileprovision 이 없어요"; FAIL=1
+            fi
+          done
+          if [ -f "$IPA_DIR/DistributionSummary.plist" ]; then
+            echo "--- DistributionSummary.plist (entitlements)"
+            plutil -p "$IPA_DIR/DistributionSummary.plist" | grep -iE "application-groups|group\.|entitlements|name" | head -30 || true
+          fi
+          if [ "$FAIL" != 0 ]; then
+            echo "::error::App Group 이 배포 서명에 없어 업로드하지 않아요"
+            exit 1
+          fi
+          echo "App Group $APP_GROUP: ThreeCheers.app · PpudutWidget.appex 서명과 프로파일 모두 OK"
+
       - name: Export and upload (automatic Apple Distribution signing)
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set +x
+          # 위 단계에서 확인한 것과 같은 아카이브 · 같은 자동 서명으로 업로드한다 (ci/ExportOptions.plist, destination=upload).
           LOG="$RUNNER_TEMP/export.log"
           xcodebuild -exportArchive \
             -archivePath "$ARCHIVE_PATH" \
@@ -208,6 +312,11 @@ jobs:
           # 키 ID · 발급자 ID 를 가리고 보여 준다
           sed -e "s/$ASC_KEY_ID/[ASC_KEY_ID]/g" -e "s/$ASC_ISSUER_ID/[ASC_ISSUER_ID]/g" "$LOG" | tail -40
           if grep -q "\*\* EXPORT SUCCEEDED \*\*" "$LOG"; then
+            # 업로드한 빌드의 서명 요약에도 App Group 이 있는지 (파일이 있을 때만, 참고용)
+            if [ -f "$EXPORT_PATH/DistributionSummary.plist" ]; then
+              echo "--- DistributionSummary.plist (upload)"
+              plutil -p "$EXPORT_PATH/DistributionSummary.plist" | grep -iE "application-groups|group\.|name" | head -20 || true
+            fi
             echo "Uploaded 뿌듯 $MARKETING_VERSION_INPUT ($BUILD_NUMBER) with automatic signing."
             echo "App Store Connect 처리(TestFlight)에는 보통 몇 분~30분 걸려요."
             exit 0
@@ -228,7 +337,7 @@ jobs:
           set +x
           rm -f "$RUNNER_TEMP/AuthKey.p8"
           # 로그 파일(아티팩트)에 키 ID · 발급자 ID 가 남지 않게 지운다
-          for f in "$RUNNER_TEMP/archive.log" "$RUNNER_TEMP/export.log"; do
+          for f in "$RUNNER_TEMP/archive.log" "$RUNNER_TEMP/export-ipa.log" "$RUNNER_TEMP/export.log"; do
             [ -f "$f" ] || continue
             if [ -n "$ASC_KEY_ID" ]; then sed -i '' -e "s/$ASC_KEY_ID/[ASC_KEY_ID]/g" "$f"; fi
             if [ -n "$ASC_ISSUER_ID" ]; then sed -i '' -e "s/$ASC_ISSUER_ID/[ASC_ISSUER_ID]/g" "$f"; fi
@@ -242,6 +351,7 @@ jobs:
           name: testflight-logs
           path: |
             ${{ runner.temp }}/archive.log
+            ${{ runner.temp }}/export-ipa.log
             ${{ runner.temp }}/export.log
           if-no-files-found: ignore
           retention-days: 3
