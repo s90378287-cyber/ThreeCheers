@@ -72,6 +72,8 @@ struct WidgetPreviewScreen: View {
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("widget.status")
+
+                diagnostics
             }
             .padding(.horizontal, TCSpacing.screenHorizontal)
             .padding(.vertical, TCSpacing.md)
@@ -79,6 +81,32 @@ struct WidgetPreviewScreen: View {
         .tcScreenBackground()
         .navigationTitle("홈 화면 위젯")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// 실기기 진단 (위젯이 앱과 다른 언어·개수로 보일 때 원인 찾기용, 작게).
+    /// App Group 폴더가 열리는지, 앱이 요약을 남겼는지, 앱 언어, 저장된 요약의 오늘 개수.
+    /// 개발자용 값이라 번역하지 않는다(`Text(verbatim:)`).
+    private var diagnostics: some View {
+        let groupOK = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: WidgetSnapshot.appGroupID) != nil
+        let saved = WidgetSnapshot.load()
+        let lines = [
+            "lastResult: \(WidgetSnapshotPublisher.lastResult)",
+            "App Group \(WidgetSnapshot.appGroupID) container: \(groupOK ? "OK" : "nil")",
+            "language: \(AppLanguage.selected.rawValue) / L10n.code \(L10n.code)",
+            "saved todayCount: \(saved.map { String($0.todayCount) } ?? "nil") · languageCode: \(saved?.languageCode ?? "nil")",
+        ]
+        return VStack(alignment: .leading, spacing: 2) {
+            ForEach(lines, id: \.self) { line in
+                Text(verbatim: line)
+                    .font(TCFont.caption)
+                    .foregroundStyle(TCColor.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .textSelection(.enabled)
+        .padding(.horizontal, TCSpacing.xs)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("widget.diagnostics")
     }
 
     /// '위젯 편집' 안내: 색상 · 빠른 칩 · 누를 때 열릴 화면
