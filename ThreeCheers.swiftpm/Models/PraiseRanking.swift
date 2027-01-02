@@ -20,6 +20,8 @@ struct PraiseRanking {
         let count: Int
         /// 가장 최근 기록의 카테고리
         let category: PraiseCategory?
+        /// 가장 최근 기록의 나만의 카테고리 id (`category` 와 둘 중 하나만)
+        var customCategoryID: String? = nil
         /// 가장 최근에 남긴 시각
         let lastCreatedAt: Date
 
@@ -68,6 +70,7 @@ struct PraiseRanking {
                 title: titles[key] ?? key,
                 count: grouped.count,
                 category: latest.category,
+                customCategoryID: latest.customCategoryID,
                 lastCreatedAt: latest.createdAt
             )
         }

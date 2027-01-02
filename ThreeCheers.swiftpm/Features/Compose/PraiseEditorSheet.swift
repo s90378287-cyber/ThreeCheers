@@ -13,14 +13,15 @@ struct PraiseEditorSheet: View {
     private let original: PraiseEntry?
 
     @State private var content: String
-    @State private var category: PraiseCategory?
+    /// 고른 카테고리 (`PraiseCategoryItem.id`: 기본 rawValue 또는 나만의 카테고리 id)
+    @State private var categoryID: String?
     @FocusState private var isEditorFocused: Bool
 
     init(editing entry: PraiseEntry? = nil) {
         original = entry
         // 기본 칩으로 남긴 빠른 기록은 지금 앱 언어 문구로 보여 준다 (직접 쓴 글은 원문 그대로)
         _content = State(initialValue: entry?.displayContent ?? "")
-        _category = State(initialValue: entry?.category)
+        _categoryID = State(initialValue: entry?.categorySelectionID)
     }
 
     private var isEditing: Bool { original != nil }
@@ -32,7 +33,7 @@ struct PraiseEditorSheet: View {
     /// 수정 모드에서 원래 기록과 달라졌는지
     private var hasChanges: Bool {
         guard let original else { return !trimmedContent.isEmpty }
-        return trimmedContent != original.displayContent || category != original.category
+        return trimmedContent != original.displayContent || categoryID != original.categorySelectionID
     }
 
     private var canSave: Bool { !trimmedContent.isEmpty && hasChanges }
@@ -150,32 +151,7 @@ struct PraiseEditorSheet: View {
     }
 
     private var categoryPicker: some View {
-        VStack(alignment: .leading, spacing: TCSpacing.xs) {
-            HStack {
-                Text("카테고리")
-                    .font(TCFont.headline)
-                    .foregroundStyle(TCColor.ink)
-                Text("선택")
-                    .font(TCFont.caption)
-                    .foregroundStyle(TCColor.inkSecondary)
-            }
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: TCSpacing.xs) {
-                    ForEach(PraiseCategory.allCases) { item in
-                        Button {
-                            category = (category == item) ? nil : item
-                        } label: {
-                            CategoryChip(category: item, isSelected: category == item)
-                        }
-                        .buttonStyle(TCPressableStyle())
-                        .accessibilityAddTraits(category == item ? .isSelected : [])
-                        .accessibilityIdentifier("editor.category.\(item.rawValue)")
-                    }
-                }
-                .padding(.vertical, TCSpacing.xxs)
-            }
-        }
+        CategoryPickerRow(selectionID: $categoryID, identifierPrefix: "editor")
     }
 
     // MARK: - 동작
@@ -185,9 +161,11 @@ struct PraiseEditorSheet: View {
         if let original {
             // 글을 그대로 두고 카테고리만 바꾸면 저장된 원문(다른 언어의 기본 칩 문구일 수 있음)을 그대로 둔다
             let content = trimmedContent == original.displayContent ? original.content : trimmedContent
-            saved = store.update(original, content: content, category: category)
+            let picked = PraiseCategoryItem.split(selectionID: categoryID)
+            saved = store.update(original, content: content, category: picked.category, customCategoryID: picked.customCategoryID)
         } else {
-            saved = store.add(content: trimmedContent, category: category, source: .text)
+            let picked = PraiseCategoryItem.split(selectionID: categoryID)
+            saved = store.add(content: trimmedContent, category: picked.category, customCategoryID: picked.customCategoryID, source: .text)
         }
         if saved { dismiss() }
     }
@@ -198,5 +176,6 @@ struct PraiseEditorSheet: View {
         .sheet(isPresented: .constant(true)) {
             PraiseEditorSheet()
                 .environment(PraiseStore(repository: InMemoryPraiseRepository()))
+                .environment(CustomCategoryStore.shared)
         }
 }

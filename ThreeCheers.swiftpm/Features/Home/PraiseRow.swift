@@ -8,8 +8,8 @@ struct PraiseRow: View {
         TCCard {
             VStack(alignment: .leading, spacing: TCSpacing.xs) {
                 HStack(spacing: TCSpacing.xs) {
-                    if let category = entry.category {
-                        CategoryChip(category: category)
+                    if let item = entry.categoryItem {
+                        CategoryChip(item: item)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: entry.source.systemImage)
@@ -46,19 +46,42 @@ extension View {
     }
 }
 
-/// 카테고리 표시용 작은 칩
+/// 카테고리 표시용 작은 칩.
+/// 기본 카테고리는 지금까지와 같은 테마 색, 나만의 카테고리는 고른 색(`TCColor.categoryTint`)을 옅게 깐다.
 struct CategoryChip: View {
-    let category: PraiseCategory
+    let item: PraiseCategoryItem
     var isSelected: Bool = true
 
+    init(item: PraiseCategoryItem, isSelected: Bool = true) {
+        self.item = item
+        self.isSelected = isSelected
+    }
+
+    init(category: PraiseCategory, isSelected: Bool = true) {
+        self.init(item: .builtIn(category), isSelected: isSelected)
+    }
+
     var body: some View {
-        Label(category.label, systemImage: category.systemImage)
-            .font(TCFont.caption.weight(.semibold))
-            .foregroundStyle(isSelected ? TCColor.secondaryStrong : TCColor.inkSecondary)
-            .padding(.horizontal, TCSpacing.xs)
-            .padding(.vertical, TCSpacing.xxs)
-            .background(
-                Capsule().fill(isSelected ? TCColor.secondarySoft : TCColor.surfaceMuted)
-            )
+        // 사용자가 쓴 이름은 번역 키가 아니라 글자 그대로
+        Label {
+            Text(verbatim: item.title)
+        } icon: {
+            Image(systemName: item.symbol)
+        }
+        .font(TCFont.caption.weight(.semibold))
+        .foregroundStyle(foreground)
+        .padding(.horizontal, TCSpacing.xs)
+        .padding(.vertical, TCSpacing.xxs)
+        .background(Capsule().fill(background))
+    }
+
+    private var foreground: Color {
+        guard isSelected else { return TCColor.inkSecondary }
+        return item.isCustom ? TCColor.ink : TCColor.secondaryStrong
+    }
+
+    private var background: Color {
+        guard isSelected else { return TCColor.surfaceMuted }
+        return item.isCustom ? item.color.opacity(0.32) : TCColor.secondarySoft
     }
 }

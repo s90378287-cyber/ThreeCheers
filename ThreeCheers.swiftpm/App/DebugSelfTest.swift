@@ -22,6 +22,7 @@ enum DebugSelfTest {
         let checks: [() -> String?] = [
             persistenceRoundTrip, praiseEditChecks, statisticsChecks, pastPraiseChecks, quickChipChecks, customChipChecks, rankingChecks,
             calendarBadgeChecks, threeCheersChecks, themeContrastChecks, reminderChecks, gardenChecks, flowerSeedChecks, bouquetChecks, voiceChecks, widgetChecks, widgetOptionChecks,
+            customCategoryChecks, appLockChecks,
         ]
         var failure: String?
         for check in checks {
@@ -1278,6 +1279,199 @@ enum DebugSelfTest {
         if yearSize != CGSize(width: 1080, height: 1920) { return "year card size \(String(describing: yearSize))" }
 
         print("SELFTEST bouquet ok")
+        return nil
+    }
+    // MARK: - 1.2 나만의 카테고리
+
+    /// 나만의 카테고리: 검사(빈 이름·8자·중복·최대 12개·아이콘·색) → 만들기 → 다시 열기 →
+    /// 기록 저장(SwiftData 파일을 닫고 다시 열기) → 결산 CategoryCount → 숨겨도 예전 기록은 그대로
+    private static func customCategoryChecks() -> String? {
+        let suite = "ppudut.selftest.customCategories"
+        guard let defaults = UserDefaults(suiteName: suite) else { return "customCategory: defaults" }
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let categories = CustomCategoryStore(defaults: defaults)
+        if !categories.categories.isEmpty { return "customCategory: starts empty" }
+
+        // 1) 검사
+        let rest = PraiseCategory.rest.label
+        let problems: [(String, Bool)] = [
+            ("empty", categories.problem(with: "   ") == .empty),
+            ("8 ok", categories.problem(with: "가나다라 마바사") == nil),            // 공백 포함 8자
+            ("9 too long", categories.problem(with: "가나다라 마바사아") == .tooLong),
+            ("built-in duplicate", categories.problem(with: " \(rest) ") == .duplicate(rest)),
+            ("symbol", categories.problem(title: "운동", symbol: "trash", tint: 0) == .invalidSymbol),
+            ("tint", categories.problem(title: "운동", symbol: "dumbbell", tint: 8) == .invalidTint),
+            ("normalize", CustomCategoryStore.normalizedTitle("  아침   운동 ") == "아침 운동"),
+        ]
+        if let failed = problems.first(where: { !$0.1 }) { return "customCategory: problem \(failed.0)" }
+
+        // 2) 만들기
+        guard case .success(let workout) = categories.add(title: " 운동 ", symbol: "dumbbell", tint: 6) else {
+            return "customCategory: add failed"
+        }
+        if case .failure(.duplicate("운동")) = categories.add(title: "운 동", symbol: "star", tint: 0) {} else {
+            return "customCategory: duplicate added"
+        }
+        if case .success = categories.add(title: String(repeating: "가", count: 9), symbol: "star", tint: 0) {
+            return "customCategory: long added"
+        }
+        let basic: [(String, Bool)] = [
+            ("title", workout.title == "운동"),
+            ("id", workout.id.hasPrefix(CustomCategory.idPrefix) && workout.id.count == 10),
+            ("style", workout.symbol == "dumbbell" && workout.tintIndex == 6 && !workout.isHidden),
+            ("count", categories.visibleCategories.map(\.id) == [workout.id]),
+        ]
+        if let failed = basic.first(where: { !$0.1 }) { return "customCategory: \(failed.0)" }
+
+        // 3) 최대 12개 (보이는 것 기준)
+        for index in 1...11 {
+            guard case .success = categories.add(title: "분류\(index)", symbol: "star", tint: index % 8) else {
+                return "customCategory: add #\(index)"
+            }
+        }
+        if case .failure(.tooMany) = categories.add(title: "분류12", symbol: "star", tint: 0) {} else {
+            return "customCategory: 13th not rejected"
+        }
+
+        // 4) 다시 열어도 그대로
+        let reopened = CustomCategoryStore(defaults: defaults)
+        if reopened.categories != categories.categories { return "customCategory: reopen" }
+
+        // 5) 기록 저장 → SwiftData 파일을 다시 열어 읽기 (옵셔널 새 속성 customCategoryRawValue)
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent("selftest-custom-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let cal = Calendar.praise
+        var loaded: [PraiseEntry] = []
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let storeURL = folder.appendingPathComponent("SelfTestCustom.store")
+            do {
+                let store = PraiseStore(repository: try SwiftDataPraiseRepository(storeURL: storeURL), calendar: cal)
+                guard store.add(content: "30분 걷기", category: nil, customCategoryID: workout.id),
+                      store.add(content: "푹 쉼", category: .rest),
+                      store.add(content: "둘 다 줌", category: .growth, customCategoryID: workout.id),
+                      store.add(content: "없는 카테고리", category: nil, customCategoryID: "c-missing0")
+                else { return "customCategory: save failed" }
+            }
+            loaded = try SwiftDataPraiseRepository(storeURL: storeURL).fetchAll()
+        } catch {
+            return "customCategory: swiftdata \(error)"
+        }
+        guard let walk = loaded.first(where: { $0.content == "30분 걷기" }),
+              let both = loaded.first(where: { $0.content == "둘 다 줌" }),
+              let missing = loaded.first(where: { $0.content == "없는 카테고리" }),
+              let restEntry = loaded.first(where: { $0.content == "푹 쉼" })
+        else { return "customCategory: reload count \(loaded.count)" }
+        let stored: [(String, Bool)] = [
+            ("custom kept", walk.customCategoryID == workout.id && walk.category == nil),
+            ("one of two", both.category == .growth && both.customCategoryID == nil),
+            ("built-in untouched", restEntry.category == .rest && restEntry.customCategoryID == nil),
+            ("selection", walk.categorySelectionID == workout.id && restEntry.categorySelectionID == "rest"),
+            ("split custom", PraiseCategoryItem.split(selectionID: workout.id).category == nil
+                && PraiseCategoryItem.split(selectionID: workout.id).customCategoryID == workout.id),
+            ("split built-in", PraiseCategoryItem.split(selectionID: "rest").category == .rest
+                && PraiseCategoryItem.split(selectionID: "rest").customCategoryID == nil),
+            ("item", PraiseCategoryItem.resolve(category: walk.category, customCategoryID: walk.customCategoryID, store: reopened)?.title == "운동"),
+            ("missing → uncategorized", PraiseCategoryItem.resolve(category: nil, customCategoryID: missing.customCategoryID, store: reopened)?.kind == .uncategorized),
+            ("none → nil", PraiseCategoryItem.resolve(category: nil, customCategoryID: nil, store: reopened) == nil),
+        ]
+        if let failed = stored.first(where: { !$0.1 }) { return "customCategory: \(failed.0)" }
+
+        // 6) 결산: 기본 → 나만의 → 미분류(찾지 못한 id 포함), 0건은 없음
+        guard let today = cal.dateInterval(of: .day, for: .now) else { return "customCategory: interval" }
+        func statistics() -> PraiseStatistics {
+            PraiseStatistics(entries: loaded, interval: today, granularity: .day, calendar: cal,
+                             customCategories: reopened.categories)
+        }
+        let stats = statistics()
+        let rows = stats.categories.map { "\($0.id):\($0.count)" }
+        let expectedRows = ["growth:1", "rest:1", "\(workout.id):1", "uncategorized:1"]
+        if rows != expectedRows { return "customCategory: stats \(rows)" }
+        guard let workoutRow = stats.categories.first(where: { $0.id == workout.id }),
+              workoutRow.label == "운동", workoutRow.tintIndex == 6, workoutRow.systemImage == "dumbbell"
+        else { return "customCategory: stats row" }
+
+        // 7) 숨겨도 예전 기록·결산에는 그대로, 새 기록 고르기에서만 빠진다
+        if reopened.setHidden(true, id: workout.id) != nil { return "customCategory: hide" }
+        let hiddenRows = statistics().categories.map { "\($0.id):\($0.count)" }
+        let hiddenItem = PraiseCategoryItem.resolve(category: nil, customCategoryID: workout.id, store: reopened)
+        let hidden: [(String, Bool)] = [
+            ("stats keep", hiddenRows == expectedRows),
+            ("item keep", hiddenItem?.title == "운동" && hiddenItem?.isHidden == true && hiddenItem?.tintIndex == 6),
+            ("picker drops", !PraiseCategoryItem.pickerItems(store: reopened).contains { $0.id == workout.id }),
+            ("picker built-ins first", PraiseCategoryItem.pickerItems(store: reopened).prefix(6).map(\.id) == PraiseCategory.allCases.map(\.rawValue)),
+            ("hidden duplicate", reopened.problem(with: "운동") == .duplicateHidden("운동")),
+        ]
+        if let failed = hidden.first(where: { !$0.1 }) { return "customCategory: hidden \(failed.0)" }
+        // 숨기면 한 자리가 비어 새로 만들 수 있고, 다시 12개가 되면 숨긴 것을 다시 보이게 할 수 없다
+        guard case .success = reopened.add(title: "새 분류", symbol: "gift", tint: 7) else { return "customCategory: add after hide" }
+        if reopened.setHidden(false, id: workout.id) != .tooMany { return "customCategory: unhide over max" }
+
+        // 8) 이름을 바꾸면 예전 기록도 새 이름으로 (기록에는 id 만 있다)
+        guard case .success = reopened.update(id: workout.id, title: "걷기 운동", symbol: "figure.walk", tint: 1) else {
+            return "customCategory: rename"
+        }
+        if PraiseCategoryItem.resolve(category: nil, customCategoryID: walk.customCategoryID, store: reopened)?.title != "걷기 운동" {
+            return "customCategory: renamed item"
+        }
+
+        // 9) 기록 수정: 기본 → 나만의 카테고리로 바꾸면 기본은 비운다
+        let memory = PraiseStore(repository: InMemoryPraiseRepository(), calendar: cal)
+        guard memory.add(content: "바꿀 기록", category: .kindness),
+              let original = memory.entries.first,
+              memory.update(original, content: original.content, category: nil, customCategoryID: workout.id),
+              let changed = memory.entries.first,
+              changed.category == nil, changed.customCategoryID == workout.id,
+              memory.update(changed, content: changed.content, category: .courage),
+              let back = memory.entries.first, back.category == .courage, back.customCategoryID == nil
+        else { return "customCategory: edit switch" }
+        return nil
+    }
+
+    // MARK: - 1.2 앱 잠금
+
+    /// 앱 잠금 순수 로직 (가짜 확인 결과): 켜기 → 백그라운드 → 잠김 → 열기 → 다시 켜기(재실행) → 끄기
+    private static func appLockChecks() -> String? {
+        let suite = "ppudut.selftest.appLock"
+        guard let defaults = UserDefaults(suiteName: suite) else { return "appLock: defaults" }
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let fake = AppLockAuthenticator(unavailableReason: { nil }, method: { .faceID }, authenticate: { _ in .success })
+        let lock = AppLockManager(defaults: defaults, authenticator: fake, preview: false)
+        var steps: [(String, Bool)] = []
+        steps.append(("starts off", !lock.isEnabled && !lock.isLocked))
+        lock.lockIfNeeded()
+        steps.append(("off never locks", !lock.isLocked))
+        lock.finishEnable(.cancelled)
+        steps.append(("cancel keeps off", !lock.isEnabled && lock.message == nil))
+        lock.finishEnable(.unavailable("no passcode"))
+        steps.append(("unavailable keeps off", !lock.isEnabled && lock.message == "no passcode"))
+        lock.finishEnable(.success)
+        steps.append(("enable", lock.isEnabled && !lock.isLocked && lock.message == nil && defaults.bool(forKey: AppLockManager.enabledKey)))
+        lock.lockIfNeeded()
+        steps.append(("background locks", lock.isLocked))
+        lock.finishUnlock(.cancelled)
+        steps.append(("cancel stays locked", lock.isLocked))
+        lock.finishUnlock(.failed("retry"))
+        steps.append(("fail stays locked", lock.isLocked && lock.message == "retry"))
+        lock.finishUnlock(.success)
+        steps.append(("unlock", !lock.isLocked && lock.message == nil))
+
+        let relaunched = AppLockManager(defaults: defaults, authenticator: fake, preview: false)
+        steps.append(("relaunch starts locked", relaunched.isEnabled && relaunched.isLocked))
+        relaunched.disable()
+        steps.append(("disable", !relaunched.isEnabled && !relaunched.isLocked && !defaults.bool(forKey: AppLockManager.enabledKey)))
+        relaunched.lockIfNeeded()
+        steps.append(("disabled never locks", !relaunched.isLocked))
+
+        let preview = AppLockManager(defaults: defaults, authenticator: fake, preview: true)
+        steps.append(("preview locked but off", preview.isLocked && !preview.isEnabled && preview.isPreview))
+
+        if let failed = steps.first(where: { !$0.1 }) { return "appLock: \(failed.0)" }
         return nil
     }
 }

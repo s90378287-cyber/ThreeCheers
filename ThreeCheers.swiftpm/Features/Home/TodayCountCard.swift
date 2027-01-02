@@ -106,7 +106,7 @@ private struct TodayCheerSlot: View {
                     .background(Circle().fill(TCColor.accent))
                 Spacer(minLength: 0)
                 Circle()
-                    .fill(TCColor.category(entry.category))
+                    .fill(entry.categoryItem?.color ?? TCColor.category(nil))
                     .frame(width: 8, height: 8)
             }
             Text(entry.displayContent)

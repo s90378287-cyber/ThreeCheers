@@ -20,7 +20,8 @@ struct VoiceRecordSheet: View {
     @State private var transcriber: any SpeechTranscribing = DictationFactory.make()
     @State private var phase: Phase = .preparing
     @State private var draft = VoiceDraft()
-    @State private var category: PraiseCategory?
+    /// 고른 카테고리 (`PraiseCategoryItem.id`)
+    @State private var categoryID: String?
     @State private var elapsed = 0
     @State private var clock: Task<Void, Never>?
     @State private var notice: String?
@@ -228,31 +229,7 @@ struct VoiceRecordSheet: View {
     }
 
     private var categoryPicker: some View {
-        VStack(alignment: .leading, spacing: TCSpacing.xs) {
-            HStack {
-                Text("카테고리")
-                    .font(TCFont.headline)
-                    .foregroundStyle(TCColor.ink)
-                Text("선택")
-                    .font(TCFont.caption)
-                    .foregroundStyle(TCColor.inkSecondary)
-            }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: TCSpacing.xs) {
-                    ForEach(PraiseCategory.allCases) { item in
-                        Button {
-                            category = (category == item) ? nil : item
-                        } label: {
-                            CategoryChip(category: item, isSelected: category == item)
-                        }
-                        .buttonStyle(TCPressableStyle())
-                        .accessibilityAddTraits(category == item ? .isSelected : [])
-                        .accessibilityIdentifier("voice.category.\(item.rawValue)")
-                    }
-                }
-                .padding(.vertical, TCSpacing.xxs)
-            }
-        }
+        CategoryPickerRow(selectionID: $categoryID, identifierPrefix: "voice")
     }
 
     // MARK: - 동작
@@ -333,8 +310,9 @@ struct VoiceRecordSheet: View {
     private func save() {
         // 알아들은 글이 하나도 없이 키보드로만 쓴 글은 텍스트 기록으로 저장한다
         let transcript = draft.transcriptForSaving
-        if store.add(content: draft.trimmed, category: category, source: transcript == nil ? .text : .voice,
-                     transcript: transcript) {
+        let picked = PraiseCategoryItem.split(selectionID: categoryID)
+        if store.add(content: draft.trimmed, category: picked.category, customCategoryID: picked.customCategoryID,
+                     source: transcript == nil ? .text : .voice, transcript: transcript) {
             dismiss()
         }
     }

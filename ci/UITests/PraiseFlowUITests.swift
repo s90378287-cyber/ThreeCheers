@@ -877,6 +877,167 @@ final class PraiseFlowUITests: XCTestCase {
     }
 
     /// 실패한 나만의 칩 테스트가 남긴 기록·칩·숨긴 기본 칩을 되돌린다 (검사 없이 최대한 치우기만).
+    // MARK: - 1.2 나만의 카테고리
+
+    /// 나만의 카테고리: 설정 → 나만의 카테고리 → 새 카테고리("운동NNNN", 아령 · 민트) → 글 기록에서 그 칩을 골라 저장 →
+    /// 홈 기록 줄에 이름 → 결산 카테고리별에 "운동NNNN 1개" → 기록 삭제 · 카테고리 숨기기(숨긴 카테고리에 남음).
+    /// 실패해도 남긴 기록은 지우고(`pendingDeletions`), 만든 카테고리는 숨긴다.
+    /// (숨긴 카테고리와 같은 이름은 다시 못 만들어서, 재시도에 걸리지 않게 이름 끝에 임의의 숫자 4자리를 붙인다.)
+    func testCustomCategoryAddPickSummaryAndHide() throws {
+        let token = String(UUID().uuidString.prefix(6))
+        let name = "운동\(Int.random(in: 1000...9999))"      // 6자 (8자 제한 안)
+        let praiseText = "[UI test \(token)] custom category"
+        var createdCategory = false
+        addTeardownBlock { [weak self] in
+            self?.cleanUpPendingRecords()
+            if createdCategory { self?.hideCustomCategory(named: name) }
+        }
+        launchApp()
+
+        // 1) 설정 → 나만의 카테고리 → 새 카테고리
+        openCustomCategorySettings()
+        let add = scrollTo(element("customCategory.add"))
+        XCTAssertTrue(add.waitForExistence(timeout: 10), "나만의 카테고리 화면에 '새 카테고리'가 없어요")
+        XCTAssertTrue(element("customCategory.builtIn.rest").exists, "기본 카테고리(쉼)가 목록에 없어요")
+        shot("custom-category-manage")
+        add.tap()
+        let field = element("customCategory.nameField")
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "새 카테고리 시트가 열리지 않았어요")
+        field.tap()
+        field.typeText(name)
+        dismissKeyboardTipIfShown()
+        element("customCategory.icon.dumbbell").tap()
+        element("customCategory.tint.6").tap()
+        XCTAssertTrue(element("customCategory.icon.dumbbell").isSelected, "고른 아이콘(아령)이 선택 표시되지 않았어요")
+        shot("custom-category-editor")
+        element("customCategory.save").tap()
+        XCTAssertTrue(waitForDisappearance(of: field), "저장해도 새 카테고리 시트가 닫히지 않았어요")
+        createdCategory = true
+        let managedRow = customCategoryRow(named: name)
+        XCTAssertTrue(managedRow.waitForExistence(timeout: 10), "만든 카테고리가 목록에 없어요: \(name)")
+        let rowPrefix = "customCategory.row."
+        XCTAssertTrue(managedRow.identifier.hasPrefix(rowPrefix), "카테고리 줄 식별자가 달라요: \(managedRow.identifier)")
+        let categoryID = String(managedRow.identifier.dropFirst(rowPrefix.count))
+        shot("custom-category-added")
+
+        // 2) 홈 → 글 기록 → 나만의 카테고리 칩 → 저장
+        tapTab("홈")
+        scrollBackTo(element("record.text"))
+        element("record.text").tap()
+        let editor = element("editor.text")
+        XCTAssertTrue(editor.waitForExistence(timeout: 10), "작성 화면이 열리지 않았어요")
+        editor.tap()
+        editor.typeText(praiseText)
+        dismissKeyboardTipIfShown()
+        let chip = element("editor.category.custom.\(categoryID)")
+        XCTAssertTrue(chip.waitForExistence(timeout: 10), "작성 화면에 나만의 카테고리 칩이 없어요: \(categoryID)")
+        var swipes = 0
+        while !chip.isHittable && swipes < 4 {
+            element("editor.category.rest").swipeLeft()
+            swipes += 1
+        }
+        chip.tap()
+        XCTAssertTrue(chip.isSelected, "나만의 카테고리 칩이 선택되지 않았어요")
+        XCTAssertFalse(element("editor.category.rest").isSelected, "기본 카테고리도 함께 선택되어 있어요")
+        XCTAssertTrue(element("editor.category.add").exists, "카테고리 줄 끝에 '＋ 새 카테고리' 칩이 없어요")
+        shot("custom-category-picked")
+        element("editor.save").tap()
+        pendingDeletions.append(token)
+        XCTAssertTrue(waitForDisappearance(of: editor), "저장해도 작성 화면이 닫히지 않았어요")
+
+        let savedRow = scrollToRow(containing: token)
+        XCTAssertTrue(savedRow.waitForExistence(timeout: 10), "저장한 기록이 홈에 없어요")
+        XCTAssertTrue(savedRow.label.contains(name), "기록 줄에 나만의 카테고리 이름이 없어요: \(savedRow.label)")
+        shot("custom-category-home-row")
+
+        // 3) 결산 카테고리별에 "운동NNNN 1개"
+        tapTab("결산")
+        let summaryRow = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier == %@ AND label BEGINSWITH %@", "summary.category", "\(name) "))
+            .firstMatch
+        XCTAssertTrue(summaryRow.waitForExistence(timeout: 15), "결산 카테고리별에 '\(name)' 집계가 없어요")
+        XCTAssertTrue(summaryRow.label.hasPrefix("\(name) 1개"), "결산 '\(name)' 개수가 달라요: \(summaryRow.label)")
+        _ = bringIntoView(summaryRow)
+        shot("custom-category-summary")
+
+        // 4) 정리: 기록 삭제 → 카테고리 숨기기 (숨긴 카테고리 섹션에 남는다)
+        tapTab("홈")
+        scrollBackTo(element("home.todayCount"))
+        deleteRow(containing: token)
+        hideCustomCategory(named: name)
+        createdCategory = false
+        XCTAssertTrue(element("customCategory.hidden.\(categoryID)").waitForExistence(timeout: 10),
+                      "숨긴 카테고리 목록에 '\(name)'이 없어요")
+        shot("custom-category-hidden")
+    }
+
+    /// 설정 > 나만의 카테고리 화면을 연다 (이미 열려 있으면 그대로)
+    private func openCustomCategorySettings() {
+        tapTab("설정")
+        if element("customCategory.add").waitForExistence(timeout: 2) { return }
+        let link = bringIntoView(element("settings.customCategories"))
+        XCTAssertTrue(link.waitForExistence(timeout: 10), "설정에 '나만의 카테고리'가 없어요")
+        link.tap()
+    }
+
+    private func customCategoryRow(named name: String) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "customCategory.row.", name))
+            .firstMatch
+    }
+
+    /// 이름으로 찾은 나만의 카테고리를 숨긴다 (설정 > 나만의 카테고리 → 줄 → '이 카테고리 숨기기'). 없으면 그냥 둔다.
+    private func hideCustomCategory(named name: String) {
+        openCustomCategorySettings()
+        let managed = scrollTo(customCategoryRow(named: name))
+        guard managed.waitForExistence(timeout: 5) else {
+            print("[UI test] 숨길 카테고리가 목록에 없어요: \(name)")
+            return
+        }
+        managed.tap()
+        let hide = scrollTo(element("customCategory.hide"))
+        guard hide.waitForExistence(timeout: 10) else {
+            XCTFail("카테고리 수정 시트에 '이 카테고리 숨기기'가 없어요")
+            return
+        }
+        hide.tap()
+        XCTAssertTrue(waitForDisappearance(of: hide), "숨기기를 눌러도 시트가 닫히지 않았어요")
+    }
+
+    // MARK: - 1.2 앱 잠금
+
+    /// 앱 잠금 화면 (DEBUG `-appLockPreview YES`, 설정 값은 바꾸지 않음): 잠금 화면과 '열기' 버튼이 앱을 덮는다.
+    /// 시뮬레이터에는 Face ID·암호가 없으므로 버튼을 눌러도 열리지 않고 안내만 나와야 한다.
+    /// 실제 Face ID 로 여는 것은 실기기에서 확인한다.
+    func testLockScreenPreviewCoversApp() throws {
+        app.launchArguments = ["-appLockPreview", "YES"]
+        launchApp()
+        app.launchArguments = []
+
+        let unlock = element("lock.unlockButton")
+        XCTAssertTrue(unlock.waitForExistence(timeout: 20), "잠금 화면에 '열기' 버튼이 없어요")
+        XCTAssertTrue(element("lock.screen").exists, "잠금 화면이 없어요")
+        XCTAssertTrue(app.staticTexts["잠겨 있어요"].exists, "잠금 화면에 '잠겨 있어요'가 없어요")
+        // 없는 요소의 isHittable 은 오류가 나므로 exists 를 먼저 본다 (접근성에서 가려져 없으면 통과)
+        let homeSlots = element("home.todaySlots")
+        XCTAssertFalse(homeSlots.exists && homeSlots.isHittable, "잠겨 있는데 홈 화면을 누를 수 있어요")
+        shot("lock-screen")
+
+        unlock.tap()
+        let message = element("lock.message")
+        if message.waitForExistence(timeout: 15) {
+            print("[UI test] 잠금 안내: \(message.label)")
+        }
+        XCTAssertTrue(unlock.waitForExistence(timeout: 5), "시뮬레이터에서 확인 없이 잠금이 풀렸어요")
+        shot("lock-screen-after-tap")
+
+        // 미리보기는 저장하지 않으므로 그냥 다시 켜면 잠금 화면이 없다
+        app.terminate()
+        launchApp()
+        XCTAssertTrue(element("home.todaySlots").waitForExistence(timeout: 20), "미리보기 뒤 다시 켰는데 홈이 나오지 않았어요")
+        XCTAssertFalse(element("lock.unlockButton").exists, "미리보기 뒤에도 잠금 화면이 남아 있어요")
+    }
+
     private func cleanUpCustomChip(_ title: String) {
         app.terminate()
         launchApp()

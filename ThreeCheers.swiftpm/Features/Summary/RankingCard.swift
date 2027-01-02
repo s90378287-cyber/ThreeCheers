@@ -66,7 +66,8 @@ private struct RankingRow: View {
                     .foregroundStyle(TCColor.ink)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(item.category?.label ?? String(localized: "미분류", bundle: .l10n, locale: L10n.locale))
+                Text(PraiseCategoryItem.resolve(category: item.category, customCategoryID: item.customCategoryID)?.title
+                     ?? String(localized: "미분류", bundle: .l10n, locale: L10n.locale))
                     .font(TCFont.caption)
                     .foregroundStyle(TCColor.inkSecondary)
             }

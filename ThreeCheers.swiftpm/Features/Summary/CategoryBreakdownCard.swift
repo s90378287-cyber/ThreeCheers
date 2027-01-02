@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-/// 카테고리별 분포: 도넛 그래프 + 카테고리별 막대 목록
+/// 카테고리별 분포: 도넛 그래프 + 카테고리별 막대 목록 (기본 6종 + 나만의 카테고리 + 미분류)
 struct CategoryBreakdownCard: View {
     let statistics: PraiseStatistics
 
@@ -24,7 +24,7 @@ struct CategoryBreakdownCard: View {
                         angularInset: 1.5
                     )
                     .cornerRadius(4)
-                    .foregroundStyle(TCColor.category(row.category))
+                    .foregroundStyle(row.color)
                 }
                 .chartLegend(.hidden)
                 .frame(width: 150, height: 150)
@@ -46,15 +46,18 @@ struct CategoryBreakdownCard: View {
                         let percent = Int((Double(row.count) / Double(total) * 100).rounded())
                         HStack(spacing: TCSpacing.sm) {
                             Circle()
-                                .fill(TCColor.category(row.category))
+                                .fill(row.color)
                                 .frame(width: 10, height: 10)
                             Text(row.label)
                                 .font(TCFont.callout)
                                 .foregroundStyle(TCColor.ink)
+                                // 나만의 카테고리 이름(최대 8자)이 길면 줄여서 한 줄에
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
                                 .frame(width: 72, alignment: .leading)
                             GeometryReader { proxy in
                                 Capsule()
-                                    .fill(TCColor.category(row.category))
+                                    .fill(row.color)
                                     .frame(width: max(8, proxy.size.width * CGFloat(row.count) / CGFloat(maxCount)))
                             }
                             .frame(height: 10)

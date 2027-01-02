@@ -19,6 +19,24 @@
         }
       }
     },
+    "NSFaceIDUsageDescription": {
+      "comment": "앱 잠금 (설정 > 보안)",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ThreeCheers uses Face ID to unlock the app when app lock is on."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 잠금을 Face ID로 풀려면 Face ID 사용이 필요해요."
+          }
+        }
+      }
+    },
     "NSMicrophoneUsageDescription": {
       "comment": "음성 기록",
       "extractionState": "extracted_with_value",

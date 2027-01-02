@@ -142,4 +142,5 @@ struct HomeView: View {
         .environment(PraiseStore(repository: InMemoryPraiseRepository()))
         .environment(MonthFlowerSeedStore.shared)
         .environment(QuickChipStore.shared)
+        .environment(CustomCategoryStore.shared)
 }

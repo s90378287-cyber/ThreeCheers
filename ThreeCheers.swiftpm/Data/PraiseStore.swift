@@ -88,14 +88,17 @@ final class PraiseStore {
     }
 
     /// 새 칭찬을 저장한다. 성공하면 true.
+    /// 카테고리는 기본(`category`)과 나만의 카테고리(`customCategoryID`) 중 하나만 남는다 (둘 다 주면 기본 카테고리).
     @discardableResult
-    func add(content: String, category: PraiseCategory?, source: EntrySource = .text, transcript: String? = nil) -> Bool {
+    func add(content: String, category: PraiseCategory?, customCategoryID: String? = nil,
+             source: EntrySource = .text, transcript: String? = nil) -> Bool {
         let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return false }
 
         let entry = PraiseEntry(
             content: String(trimmed.prefix(PraiseEntry.maxContentLength)),
             category: category,
+            customCategoryID: customCategoryID,
             source: source,
             transcript: transcript
         )
@@ -144,7 +147,7 @@ final class PraiseStore {
     /// 글·음성·빠른 기록 모두 같은 방식으로 고치고, 기록 방식(`source`)·남긴 시각(`createdAt`)·
     /// 음성 원문(`transcript`)·오디오 파일은 그대로 둔다. 바뀐 시각은 `updatedAt` 에만 남긴다.
     @discardableResult
-    func update(_ entry: PraiseEntry, content: String, category: PraiseCategory?) -> Bool {
+    func update(_ entry: PraiseEntry, content: String, category: PraiseCategory?, customCategoryID: String? = nil) -> Bool {
         let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return false }
 
@@ -152,6 +155,7 @@ final class PraiseStore {
         var edited = entries.first(where: { $0.id == entry.id }) ?? entry
         edited.content = String(trimmed.prefix(PraiseEntry.maxContentLength))
         edited.category = category
+        edited.customCategoryID = category == nil ? customCategoryID : nil
         edited.updatedAt = .now
         do {
             try repository.update(edited)

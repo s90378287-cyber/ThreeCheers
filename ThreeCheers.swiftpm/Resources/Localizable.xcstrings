@@ -1741,6 +1741,38 @@
         }
       }
     },
+    "'%@' 카테고리가 이미 있어요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A “%@” category already exists."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "'%@' 카테고리가 이미 있어요."
+          }
+        }
+      }
+    },
+    "'%@' 카테고리는 숨겨 두었어요. 설정 > 나만의 카테고리에서 다시 보이게 할 수 있어요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” is a hidden category. You can show it again in Settings > My Categories."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "'%@' 카테고리는 숨겨 두었어요. 설정 > 나만의 카테고리에서 다시 보이게 할 수 있어요."
+          }
+        }
+      }
+    },
     "+ 쓰기 · 누르면 바로 쓰기": {
       "localizations": {
         "en": {
@@ -1769,6 +1801,22 @@
           "stringUnit": {
             "state": "translated",
             "value": ", 기본 칩"
+          }
+        }
+      }
+    },
+    ", 나만의 카테고리": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", my category"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", 나만의 카테고리"
           }
         }
       }
@@ -1917,6 +1965,38 @@
         }
       }
     },
+    "Face ID로 열기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open with Face ID"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID로 열기"
+          }
+        }
+      }
+    },
+    "Face ID로 열어 주세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Face ID to open"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID로 열어 주세요"
+          }
+        }
+      }
+    },
     "Mac 빌드 필요": {
       "localizations": {
         "en": {
@@ -1929,6 +2009,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mac 빌드 필요"
+          }
+        }
+      }
+    },
+    "Optic ID로 열기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open with Optic ID"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optic ID로 열기"
+          }
+        }
+      }
+    },
+    "Optic ID로 열어 주세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Optic ID to open"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optic ID로 열어 주세요"
           }
         }
       }
@@ -1981,6 +2093,38 @@
         }
       }
     },
+    "Touch ID로 열기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open with Touch ID"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch ID로 열기"
+          }
+        }
+      }
+    },
+    "Touch ID로 열어 주세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Touch ID to open"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch ID로 열어 주세요"
+          }
+        }
+      }
+    },
     "chart.cheers": {
       "localizations": {
         "en": {
@@ -2009,6 +2153,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "잠"
+          }
+        }
+      }
+    },
+    "symbol.bicycle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bicycle"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자전거"
           }
         }
       }
@@ -2073,6 +2233,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "운동"
+          }
+        }
+      }
+    },
+    "symbol.gift": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gift"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선물"
           }
         }
       }
@@ -2221,6 +2397,22 @@
         }
       }
     },
+    "symbol.people": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사람들"
+          }
+        }
+      }
+    },
     "symbol.phone": {
       "localizations": {
         "en": {
@@ -2233,6 +2425,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "연락"
+          }
+        }
+      }
+    },
+    "symbol.run": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "달리기"
+          }
+        }
+      }
+    },
+    "symbol.sparkles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparkles"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "반짝임"
           }
         }
       }
@@ -2269,6 +2493,22 @@
         }
       }
     },
+    "symbol.talk": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대화"
+          }
+        }
+      }
+    },
     "symbol.tea": {
       "localizations": {
         "en": {
@@ -2285,6 +2525,22 @@
         }
       }
     },
+    "symbol.thumbsup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thumbs up"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "엄지 척"
+          }
+        }
+      }
+    },
     "symbol.walk": {
       "localizations": {
         "en": {
@@ -2297,6 +2553,166 @@
           "stringUnit": {
             "state": "translated",
             "value": "걷기"
+          }
+        }
+      }
+    },
+    "symbol.work": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Work"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일"
+          }
+        }
+      }
+    },
+    "symbol.yoga": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yoga"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요가"
+          }
+        }
+      }
+    },
+    "tint.apricot": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apricot"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "살구"
+          }
+        }
+      }
+    },
+    "tint.butter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Butter"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "버터"
+          }
+        }
+      }
+    },
+    "tint.lavender": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lavender"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "라벤더"
+          }
+        }
+      }
+    },
+    "tint.mint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mint"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "민트"
+          }
+        }
+      }
+    },
+    "tint.orchid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orchid"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오키드"
+          }
+        }
+      }
+    },
+    "tint.rose": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rose"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로즈"
+          }
+        }
+      }
+    },
+    "tint.sage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sage"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세이지"
+          }
+        }
+      }
+    },
+    "tint.sky": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sky"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하늘"
           }
         }
       }
@@ -2845,6 +3261,22 @@
         }
       }
     },
+    "기록을 남길 때 이 카테고리를 고를 수 있어요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can pick this category when you add an entry."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기록을 남길 때 이 카테고리를 고를 수 있어요."
+          }
+        }
+      }
+    },
     "기록을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.": {
       "localizations": {
         "en": {
@@ -3043,6 +3475,22 @@
         }
       }
     },
+    "기본 카테고리": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default Categories"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본 카테고리"
+          }
+        }
+      }
+    },
     "길게 눌러 수정·삭제": {
       "localizations": {
         "en": {
@@ -3199,6 +3647,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "나만의 빠른 뿌듯 칩을 만들어요"
+          }
+        }
+      }
+    },
+    "나만의 카테고리": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Categories"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나만의 카테고리"
+          }
+        }
+      }
+    },
+    "나만의 카테고리 %lld개": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Categories (%lld)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나만의 카테고리 %lld개"
+          }
+        }
+      }
+    },
+    "나만의 카테고리는 %lld개까지 보이게 둘 수 있어요. 안 쓰는 카테고리를 숨겨 주세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can show up to %#@arg1@. Please hide one you don’t use."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg custom category"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg custom categories"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나만의 카테고리는 %lld개까지 보이게 둘 수 있어요. 안 쓰는 카테고리를 숨겨 주세요."
           }
         }
       }
@@ -3965,6 +4483,38 @@
         }
       }
     },
+    "목록에 있는 색을 골라 주세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please choose a color from the list."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록에 있는 색을 골라 주세요."
+          }
+        }
+      }
+    },
+    "목록에 있는 아이콘을 골라 주세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please choose an icon from the list."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록에 있는 아이콘을 골라 주세요."
+          }
+        }
+      }
+    },
     "목소리를 알아듣지 못했어요. 다시 말하거나 글로 써 주세요.": {
       "localizations": {
         "en": {
@@ -4329,6 +4879,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "벚꽃"
+          }
+        }
+      }
+    },
+    "보안": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Security"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보안"
           }
         }
       }
@@ -4895,6 +5461,22 @@
         }
       }
     },
+    "뿌듯을 열려면 확인해 주세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm to open ThreeCheers"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "뿌듯을 열려면 확인해 주세요"
+          }
+        }
+      }
+    },
     "뿌듯함이 잘 안 떠오를 땐": {
       "localizations": {
         "en": {
@@ -5007,6 +5589,22 @@
         }
       }
     },
+    "새 카테고리": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Category"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 카테고리"
+          }
+        }
+      }
+    },
     "새로 배움": {
       "localizations": {
         "en": {
@@ -5035,6 +5633,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "새벽"
+          }
+        }
+      }
+    },
+    "색": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "색"
           }
         }
       }
@@ -5115,6 +5729,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "설정"
+          }
+        }
+      }
+    },
+    "설정 > 보안 > 앱 잠금에서 끌 수 있어요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can turn this off in Settings > Security > App Lock."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 > 보안 > 앱 잠금에서 끌 수 있어요"
           }
         }
       }
@@ -5247,6 +5877,22 @@
         }
       }
     },
+    "숨겨도 예전 기록의 이름은 그대로 남아요. 새 기록에서만 안 보여요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past entries keep this name even when it’s hidden. It just won’t appear for new entries."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "숨겨도 예전 기록의 이름은 그대로 남아요. 새 기록에서만 안 보여요."
+          }
+        }
+      }
+    },
     "숨기기": {
       "localizations": {
         "en": {
@@ -5275,6 +5921,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "숨긴 칩"
+          }
+        }
+      }
+    },
+    "숨긴 카테고리": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden Categories"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "숨긴 카테고리"
           }
         }
       }
@@ -5355,6 +6017,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "아네모네"
+          }
+        }
+      }
+    },
+    "아이콘": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icon"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이콘"
+          }
+        }
+      }
+    },
+    "아이폰 암호로 열기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open with Passcode"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이폰 암호로 열기"
+          }
+        }
+      }
+    },
+    "아이폰 암호로 열어 주세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use your iPhone passcode to open"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이폰 암호로 열어 주세요"
+          }
+        }
+      }
+    },
+    "아이폰에 암호가 설정되어 있지 않아 앱 잠금을 쓸 수 없어요. 아이폰 설정에서 암호를 먼저 켜 주세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App lock needs an iPhone passcode. Please set a passcode in iPhone Settings first."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이폰에 암호가 설정되어 있지 않아 앱 잠금을 쓸 수 없어요. 아이폰 설정에서 암호를 먼저 켜 주세요."
           }
         }
       }
@@ -5567,6 +6293,38 @@
         }
       }
     },
+    "앱 잠금": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Lock"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 잠금"
+          }
+        }
+      }
+    },
+    "앱 잠금을 켜려면 Face ID로 확인해 주세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm with Face ID to turn on app lock"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 잠금을 켜려면 Face ID로 확인해 주세요"
+          }
+        }
+      }
+    },
     "앱 정보": {
       "localizations": {
         "en": {
@@ -5611,6 +6369,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "앱 화면과 위젯에 바로 적용돼요. 앱 이름과 권한 안내는 아이폰의 언어 설정을 따라요."
+          }
+        }
+      }
+    },
+    "앱을 열 때 Face ID로 잠금을 풀어요. 아이폰 암호로도 열 수 있어요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock the app with Face ID when you open it. You can also use your iPhone passcode."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱을 열 때 Face ID로 잠금을 풀어요. 아이폰 암호로도 열 수 있어요."
           }
         }
       }
@@ -5707,6 +6481,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "연핑크"
+          }
+        }
+      }
+    },
+    "예: 운동": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Workout"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예: 운동"
           }
         }
       }
@@ -6671,6 +7461,22 @@
         }
       }
     },
+    "이 빌드에서는 Face ID를 쓸 수 없어요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID isn’t available in this build."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 빌드에서는 Face ID를 쓸 수 없어요."
+          }
+        }
+      }
+    },
     "이 뿌듯을 고쳐 볼까요?": {
       "localizations": {
         "en": {
@@ -6719,6 +7525,22 @@
         }
       }
     },
+    "이 카테고리 숨기기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide This Category"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 카테고리 숨기기"
+          }
+        }
+      }
+    },
     "이날은 기록이 없어요": {
       "localizations": {
         "en": {
@@ -6763,6 +7585,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "이달의 정원"
+          }
+        }
+      }
+    },
+    "이름": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름"
           }
         }
       }
@@ -7093,6 +7931,22 @@
         }
       }
     },
+    "잠겨 있어요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠겨 있어요"
+          }
+        }
+      }
+    },
     "잠금 화면": {
       "localizations": {
         "en": {
@@ -7413,6 +8267,44 @@
         }
       }
     },
+    "지우거나 숨겨도 예전 기록의 이름은 그대로 남아요. 이름은 %lld자까지, 같은 이름은 하나만 만들 수 있어요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past entries keep their category name even if you hide it. Names can be up to %#@arg1@, and each name can be used only once."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg character"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg characters"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지우거나 숨겨도 예전 기록의 이름은 그대로 남아요. 이름은 %lld자까지, 같은 이름은 하나만 만들 수 있어요."
+          }
+        }
+      }
+    },
     "첫 뿌듯을 남겨 볼까요?": {
       "localizations": {
         "en": {
@@ -7729,6 +8621,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "카테고리"
+          }
+        }
+      }
+    },
+    "카테고리 수정": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Category"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카테고리 수정"
+          }
+        }
+      }
+    },
+    "카테고리 이름": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category name"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카테고리 이름"
+          }
+        }
+      }
+    },
+    "카테고리 이름은 공백 포함 %lld자까지 쓸 수 있어요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category names can be up to %#@arg1@, including spaces."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg character"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg characters"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카테고리 이름은 공백 포함 %lld자까지 쓸 수 있어요."
+          }
+        }
+      }
+    },
+    "카테고리 이름을 적어 주세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please enter a category name."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카테고리 이름을 적어 주세요."
+          }
+        }
+      }
+    },
+    "카테고리를 찾지 못했어요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t find that category."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카테고리를 찾지 못했어요."
           }
         }
       }
@@ -8161,6 +9155,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "확인"
+          }
+        }
+      }
+    },
+    "확인하지 못했어요. 다시 시도해 주세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t verify. Please try again."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인하지 못했어요. 다시 시도해 주세요."
           }
         }
       }
