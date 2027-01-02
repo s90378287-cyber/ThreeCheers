@@ -73,6 +73,16 @@ enum LaunchOptions {
         #endif
     }
 
+    /// 앱 잠금 화면을 띄운 채로 시작한다 (캡처·UI 테스트용, 자동으로 열지 않는다) 예) -appLockPreview YES
+    /// 설정의 '앱 잠금' 값은 바꾸지 않는다.
+    static var showsAppLockPreview: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "appLockPreview")
+        #else
+        return false
+        #endif
+    }
+
     /// 홈이 처음 뜰 때 글 작성 시트를 바로 연다 (캡처용) 예) -openComposer YES
     static var opensComposer: Bool {
         #if DEBUG

@@ -11,6 +11,22 @@ struct SettingsView: View {
     /// 기록 알림 설정 (기기에 저장되는 실제 예약)
     private var reminder: ReminderSettings { ReminderSettings.shared }
 
+    /// 앱 잠금 (Face ID · 아이폰 암호)
+    private var appLock: AppLockManager { AppLockManager.shared }
+
+    private var appLockBinding: Binding<Bool> {
+        Binding(
+            get: { appLock.isEnabled },
+            set: { turnOn in
+                if turnOn {
+                    Task { await appLock.enable() }
+                } else {
+                    appLock.disable()
+                }
+            }
+        )
+    }
+
     private var appVersion: String {
         let info = Bundle.main.infoDictionary
         let version = info?["CFBundleShortVersionString"] as? String ?? "-"
@@ -118,6 +134,28 @@ struct SettingsView: View {
                     Text("알림")
                 } footer: {
                     Text("매일 \(reminder.timeText)에 오늘의 뿌듯을 10초만 되짚어 보는 알림을 보내 드려요. 알림은 이 기기에서만 울려요.")
+                }
+
+                Section {
+                    // 켜는 것은 Face ID(또는 아이폰 암호) 확인이 끝난 뒤에만 켜진다
+                    Toggle(isOn: appLockBinding) {
+                        Label("앱 잠금", systemImage: "lock")
+                            .foregroundStyle(TCColor.ink)
+                    }
+                    .tint(TCColor.accent)
+                    .disabled(appLock.isAuthenticating)
+                    .accessibilityIdentifier("settings.appLockToggle")
+
+                    if let message = appLock.message, !appLock.isLocked {
+                        Text(verbatim: message)
+                            .font(TCFont.caption)
+                            .foregroundStyle(TCColor.secondaryStrong)
+                            .accessibilityIdentifier("settings.appLockMessage")
+                    }
+                } header: {
+                    Text("보안")
+                } footer: {
+                    Text("앱을 열 때 Face ID로 잠금을 풀어요. 아이폰 암호로도 열 수 있어요.")
                 }
 
                 Section("기능") {

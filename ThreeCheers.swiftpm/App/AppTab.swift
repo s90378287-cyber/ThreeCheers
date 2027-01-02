@@ -83,7 +83,24 @@ final class AppRouter {
     private(set) var composerRequests = LaunchOptions.opensComposer ? 1 : 0
     @ObservationIgnored private var handledComposerRequests = 0
 
-    func requestComposer() { composerRequests += 1 }
+    /// 앱이 잠겨 있을 때 받은 '바로 쓰기' 부탁 (잠금을 연 뒤에 `releaseHeldRequests()` 로 넘긴다)
+    @ObservationIgnored private var heldComposerRequests = 0
+
+    func requestComposer() {
+        // 잠금 화면 뒤에서 작성 시트가 먼저 열리지 않게, 잠겨 있으면 보관했다가 연 뒤에 처리한다
+        if AppLockManager.shared.isLocked {
+            heldComposerRequests += 1
+            return
+        }
+        composerRequests += 1
+    }
+
+    /// 잠금을 연 뒤 부른다: 보관한 '바로 쓰기' 부탁을 홈에 넘긴다
+    func releaseHeldRequests() {
+        guard heldComposerRequests > 0 else { return }
+        heldComposerRequests = 0
+        composerRequests += 1
+    }
 
     /// 아직 처리하지 않은 '바로 쓰기' 부탁이 있는지 (처리하지는 않는다)
     var hasPendingComposerRequest: Bool { handledComposerRequests < composerRequests }

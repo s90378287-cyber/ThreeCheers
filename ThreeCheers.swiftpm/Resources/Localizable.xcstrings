@@ -1965,6 +1965,38 @@
         }
       }
     },
+    "Face ID로 열기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open with Face ID"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID로 열기"
+          }
+        }
+      }
+    },
+    "Face ID로 열어 주세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Face ID to open"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID로 열어 주세요"
+          }
+        }
+      }
+    },
     "Mac 빌드 필요": {
       "localizations": {
         "en": {
@@ -1977,6 +2009,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mac 빌드 필요"
+          }
+        }
+      }
+    },
+    "Optic ID로 열기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open with Optic ID"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optic ID로 열기"
+          }
+        }
+      }
+    },
+    "Optic ID로 열어 주세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Optic ID to open"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optic ID로 열어 주세요"
           }
         }
       }
@@ -2025,6 +2089,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "TODAY"
+          }
+        }
+      }
+    },
+    "Touch ID로 열기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open with Touch ID"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch ID로 열기"
+          }
+        }
+      }
+    },
+    "Touch ID로 열어 주세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Touch ID to open"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touch ID로 열어 주세요"
           }
         }
       }
@@ -4787,6 +4883,22 @@
         }
       }
     },
+    "보안": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Security"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보안"
+          }
+        }
+      }
+    },
     "보이는 칩 %lld개": {
       "localizations": {
         "en": {
@@ -5349,6 +5461,22 @@
         }
       }
     },
+    "뿌듯을 열려면 확인해 주세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm to open ThreeCheers"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "뿌듯을 열려면 확인해 주세요"
+          }
+        }
+      }
+    },
     "뿌듯함이 잘 안 떠오를 땐": {
       "localizations": {
         "en": {
@@ -5601,6 +5729,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "설정"
+          }
+        }
+      }
+    },
+    "설정 > 보안 > 앱 잠금에서 끌 수 있어요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can turn this off in Settings > Security > App Lock."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 > 보안 > 앱 잠금에서 끌 수 있어요"
           }
         }
       }
@@ -5893,6 +6037,54 @@
         }
       }
     },
+    "아이폰 암호로 열기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open with Passcode"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이폰 암호로 열기"
+          }
+        }
+      }
+    },
+    "아이폰 암호로 열어 주세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use your iPhone passcode to open"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이폰 암호로 열어 주세요"
+          }
+        }
+      }
+    },
+    "아이폰에 암호가 설정되어 있지 않아 앱 잠금을 쓸 수 없어요. 아이폰 설정에서 암호를 먼저 켜 주세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App lock needs an iPhone passcode. Please set a passcode in iPhone Settings first."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이폰에 암호가 설정되어 있지 않아 앱 잠금을 쓸 수 없어요. 아이폰 설정에서 암호를 먼저 켜 주세요."
+          }
+        }
+      }
+    },
     "아직 꽃다발을 만들 만큼 꽃이 자라지 않았어요. 한 송이부터 심어 볼까요?": {
       "localizations": {
         "en": {
@@ -6101,6 +6293,38 @@
         }
       }
     },
+    "앱 잠금": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Lock"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 잠금"
+          }
+        }
+      }
+    },
+    "앱 잠금을 켜려면 Face ID로 확인해 주세요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm with Face ID to turn on app lock"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 잠금을 켜려면 Face ID로 확인해 주세요"
+          }
+        }
+      }
+    },
     "앱 정보": {
       "localizations": {
         "en": {
@@ -6145,6 +6369,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "앱 화면과 위젯에 바로 적용돼요. 앱 이름과 권한 안내는 아이폰의 언어 설정을 따라요."
+          }
+        }
+      }
+    },
+    "앱을 열 때 Face ID로 잠금을 풀어요. 아이폰 암호로도 열 수 있어요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock the app with Face ID when you open it. You can also use your iPhone passcode."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱을 열 때 Face ID로 잠금을 풀어요. 아이폰 암호로도 열 수 있어요."
           }
         }
       }
@@ -7221,6 +7461,22 @@
         }
       }
     },
+    "이 빌드에서는 Face ID를 쓸 수 없어요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID isn’t available in this build."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 빌드에서는 Face ID를 쓸 수 없어요."
+          }
+        }
+      }
+    },
     "이 뿌듯을 고쳐 볼까요?": {
       "localizations": {
         "en": {
@@ -7671,6 +7927,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "작은 크기"
+          }
+        }
+      }
+    },
+    "잠겨 있어요": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠겨 있어요"
           }
         }
       }
@@ -8883,6 +9155,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "확인"
+          }
+        }
+      }
+    },
+    "확인하지 못했어요. 다시 시도해 주세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t verify. Please try again."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인하지 못했어요. 다시 시도해 주세요."
           }
         }
       }

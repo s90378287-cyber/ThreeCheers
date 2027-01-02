@@ -45,6 +45,17 @@ struct ThreeCheersApp: App {
 
     private var mainView: some View {
         RootTabView()
+            // 잠겨 있으면 탭 화면을 접근성 트리에서도 가리고, 그 위를 덮는다 (잠금 화면은 LockWindowPresenter 가 맨 위 창에 띄운다)
+            .accessibilityHidden(AppLockManager.shared.isLocked)
+            .overlay {
+                if AppLockManager.shared.isLocked {
+                    if LockWindowPresenter.shared.isShowing {
+                        TCColor.background.ignoresSafeArea().accessibilityHidden(true)
+                    } else {
+                        LockScreenView()
+                    }
+                }
+            }
             // 코드에서 만든 글자(String(localized:bundle: .l10n, locale: L10n.locale))까지 새 언어로 다시 계산되게 화면을 새로 만든다
             // (앱 언어: 설정 > 언어 / Language → AppLanguageSettings)
             .id(AppLanguageSettings.shared.selected)
@@ -63,6 +74,22 @@ struct ThreeCheersApp: App {
                     store.refreshPastPraiseIfNewDay()
                     publishWidgetSnapshot()
                 }
+            }
+            // 앱 잠금: 백그라운드로 가면 잠그고(.inactive 에서는 잠그지 않음), 앞으로 나오면 한 번 자동으로 확인 창을 띄운다
+            .onChange(of: scenePhase, initial: true) { _, phase in
+                switch phase {
+                case .background:
+                    AppLockManager.shared.lockIfNeeded()
+                case .active:
+                    Task { await AppLockManager.shared.unlockAutomaticallyIfNeeded() }
+                default:
+                    break
+                }
+            }
+            .onChange(of: AppLockManager.shared.isLocked, initial: true) { _, locked in
+                LockWindowPresenter.shared.update(locked: locked)
+                // 잠겨 있는 동안 받은 위젯 '바로 쓰기'를 이제 연다
+                if !locked { AppRouter.shared.releaseHeldRequests() }
             }
             // 기록·테마가 바뀌면 홈 화면 위젯 요약을 새로 남긴다
             .onChange(of: store.entries, initial: true) { _, _ in publishWidgetSnapshot() }
