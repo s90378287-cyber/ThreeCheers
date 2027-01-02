@@ -13,6 +13,9 @@ struct PraiseEntry: Identifiable, Hashable, Codable {
     let id: UUID
     var content: String
     var category: PraiseCategory?
+    /// 나만의 카테고리 id ("c-xxxxxxxx", `CustomCategoryStore`). `category` 와 둘 중 하나만 값이 있다 — 둘 다 nil 이면 미분류.
+    /// (1.2 에서 추가한 옵셔널 값이라 예전 기록은 nil. 이 파일은 위젯도 컴파일하므로 앱 전용 타입을 쓰지 않는다.)
+    var customCategoryID: String?
     var source: EntrySource
     /// 음성 기록일 때 앱 문서 폴더 안의 오디오 파일 이름 (음성 기록 구현 후 사용)
     var audioFileName: String?
@@ -25,6 +28,7 @@ struct PraiseEntry: Identifiable, Hashable, Codable {
         id: UUID = UUID(),
         content: String,
         category: PraiseCategory? = nil,
+        customCategoryID: String? = nil,
         source: EntrySource = .text,
         audioFileName: String? = nil,
         transcript: String? = nil,
@@ -33,7 +37,9 @@ struct PraiseEntry: Identifiable, Hashable, Codable {
     ) {
         self.id = id
         self.content = content
+        // 둘 중 하나만: 기본 카테고리를 골랐으면 나만의 카테고리는 비운다
         self.category = category
+        self.customCategoryID = category == nil ? customCategoryID : nil
         self.source = source
         self.audioFileName = audioFileName
         self.transcript = transcript

@@ -59,6 +59,15 @@ enum TCColor {
         case nil: return inkDisabled                 // 미분류
         }
     }
+
+    /// 나만의 카테고리 색 8가지 (테마와 무관한 고정 팔레트, index 0..<8).
+    /// 0~5 는 기본 카테고리 색과 같다 (effort 0 · growth 1 · kindness 2 · courage 3 · rest 4 · selfCare 5).
+    /// 범위를 벗어난 값은 0..<8 로 돌려 쓴다.
+    static func categoryTint(_ index: Int) -> Color {
+        let hexes: [UInt32] = [0x9C8AD6, 0x8DBF9A, 0xEFA3A8, 0xF0A77E, 0x8FB6DD, 0xE8C468, 0x7FC4C9, 0xD89ACB]
+        let safe = ((index % hexes.count) + hexes.count) % hexes.count
+        return Color(hex: hexes[safe])
+    }
 }
 
 extension Color {

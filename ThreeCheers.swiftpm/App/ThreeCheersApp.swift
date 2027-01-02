@@ -79,6 +79,7 @@ struct ThreeCheersApp: App {
             }
             .environment(MonthFlowerSeedStore.shared)
             .environment(QuickChipStore.shared)
+            .environment(CustomCategoryStore.shared)
             .task {
                 // 켜 둔 '기록 알림'이 있으면 예약을 다시 맞춘다. (권한을 새로 묻지 않음)
                 await ReminderSettings.shared.activateOnLaunch()

@@ -17,12 +17,37 @@ struct PraiseStatistics {
         var id: Date { start }
     }
 
-    /// 카테고리별 개수. category 가 nil 이면 "미분류".
+    /// 카테고리별 개수. 기본 카테고리(`category`) · 나만의 카테고리(`customCategory`) · 둘 다 nil 이면 "미분류".
     struct CategoryCount: Identifiable, Equatable {
+        /// 기본은 rawValue, 나만의 카테고리는 "c-xxxxxxxx", 미분류는 "uncategorized"
+        let id: String
+        /// 기본 카테고리일 때만
         let category: PraiseCategory?
+        /// 나만의 카테고리일 때만 (숨긴 것도 포함 — 예전 기록은 그대로 센다)
+        let customCategory: CustomCategory?
         let count: Int
-        var id: String { category?.rawValue ?? "uncategorized" }
-        var label: String { category?.label ?? String(localized: "미분류", bundle: .l10n, locale: L10n.locale) }
+
+        init(category: PraiseCategory?, count: Int) {
+            self.id = category?.rawValue ?? "uncategorized"
+            self.category = category
+            self.customCategory = nil
+            self.count = count
+        }
+
+        init(customCategory: CustomCategory, count: Int) {
+            self.id = customCategory.id
+            self.category = nil
+            self.customCategory = customCategory
+            self.count = count
+        }
+
+        var label: String {
+            category?.label ?? customCategory?.title ?? String(localized: "미분류", bundle: .l10n, locale: L10n.locale)
+        }
+        /// 나만의 카테고리 색 자리 (`TCColor.categoryTint`). 기본·미분류는 nil.
+        var tintIndex: Int? { customCategory?.tintIndex }
+        var systemImage: String? { category?.systemImage ?? customCategory?.symbol }
+        var isUncategorized: Bool { category == nil && customCategory == nil }
     }
 
     /// 기록한 시간대
@@ -77,7 +102,7 @@ struct PraiseStatistics {
     let dayCounts: [Date: Int]
     /// 기간 처음부터 끝까지 빠짐없이 (기록이 없으면 0)
     let buckets: [Bucket]
-    /// 많은 순. 같으면 카테고리 순서
+    /// 많은 순. 같으면 기본 카테고리 순서 → 나만의 카테고리(만든 순서, 숨긴 것 포함) → 미분류. 0건은 넣지 않는다.
     let categories: [CategoryCount]
     /// index 0 = 일요일
     let weekdayCounts: [Int]
@@ -93,7 +118,8 @@ struct PraiseStatistics {
         interval: DateInterval,
         granularity: Granularity,
         calendar: Calendar,
-        now: Date = .now
+        now: Date = .now,
+        customCategories: [CustomCategory] = CustomCategoryStore.shared.categories
     ) {
         self.interval = interval
         self.granularity = granularity
@@ -129,7 +155,17 @@ struct PraiseStatistics {
             let count = inPeriod.filter { $0.category == category }.count
             return count > 0 ? CategoryCount(category: category, count: count) : nil
         }
-        let uncategorized = inPeriod.filter { $0.category == nil }.count
+        // 나만의 카테고리 (숨긴 것도 예전 기록은 센다)
+        let customCounts = Dictionary(grouping: inPeriod.filter { $0.category == nil }.compactMap(\.customCategoryID)) { $0 }
+            .mapValues(\.count)
+        var resolvedCustom = 0
+        for custom in customCategories {
+            guard let count = customCounts[custom.id], count > 0 else { continue }
+            categories.append(CategoryCount(customCategory: custom, count: count))
+            resolvedCustom += count
+        }
+        // 카테고리가 없거나, 나만의 카테고리 id 를 목록에서 찾지 못한 기록은 미분류
+        let uncategorized = inPeriod.filter { $0.category == nil }.count - resolvedCustom
         if uncategorized > 0 {
             categories.append(CategoryCount(category: nil, count: uncategorized))
         }
@@ -182,9 +218,9 @@ struct PraiseStatistics {
         }
     }
 
-    /// 가장 많이 남긴 카테고리 (미분류 제외)
+    /// 가장 많이 남긴 카테고리 (미분류 제외, 나만의 카테고리 포함)
     var topCategory: CategoryCount? {
-        categories.first { $0.category != nil }
+        categories.first { !$0.isUncategorized }
     }
 
     /// 가장 자주 기록한 요일 index (0 = 일요일). 같으면 앞쪽.

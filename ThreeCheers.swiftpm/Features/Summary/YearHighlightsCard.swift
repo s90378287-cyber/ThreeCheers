@@ -27,9 +27,10 @@ struct YearHighlightsCard: View {
             items.append(Highlight(id: "streak", systemImage: "flame", title: String(localized: "가장 길게 이어 간 기록", bundle: .l10n, locale: L10n.locale),
                                    value: String(localized: "\(statistics.longestStreak)일 연속", bundle: .l10n, locale: L10n.locale)))
         }
-        if let top = statistics.topCategory, let category = top.category {
-            items.append(Highlight(id: "category", systemImage: category.systemImage, title: String(localized: "가장 많이 남긴 뿌듯", bundle: .l10n, locale: L10n.locale),
-                                   value: String(localized: "\(category.label) · \(top.count)개", bundle: .l10n, locale: L10n.locale)))
+        if let top = statistics.topCategory, let symbol = top.systemImage {
+            // 기본 카테고리 또는 나만의 카테고리 (이름은 사용자가 쓴 그대로)
+            items.append(Highlight(id: "category", systemImage: symbol, title: String(localized: "가장 많이 남긴 뿌듯", bundle: .l10n, locale: L10n.locale),
+                                   value: String(localized: "\(top.label) · \(top.count)개", bundle: .l10n, locale: L10n.locale)))
         }
         if let weekday = statistics.topWeekdayIndex {
             items.append(Highlight(id: "weekday", systemImage: "calendar", title: String(localized: "자주 기록한 요일", bundle: .l10n, locale: L10n.locale),

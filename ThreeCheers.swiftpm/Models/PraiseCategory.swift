@@ -33,4 +33,16 @@ enum PraiseCategory: String, Codable, CaseIterable, Identifiable {
         case .selfCare: return "sparkles"
         }
     }
+
+    /// 카테고리 색 팔레트(`TCColor.categoryTint`)에서 이 카테고리가 쓰는 자리. 색 자체는 `TCColor.category(_:)` 와 같다.
+    var tintIndex: Int {
+        switch self {
+        case .effort: return 0
+        case .growth: return 1
+        case .kindness: return 2
+        case .courage: return 3
+        case .rest: return 4
+        case .selfCare: return 5
+        }
+    }
 }

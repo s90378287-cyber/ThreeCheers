@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Environment(PraiseStore.self) private var store
     @Environment(ThemeManager.self) private var theme
     @Environment(QuickChipStore.self) private var chipStore
+    @Environment(CustomCategoryStore.self) private var categoryStore
     /// 앱 언어 (App Group 에 저장 — 위젯도 같은 값을 읽는다). 바꾸면 ThreeCheersApp 이 화면·위젯·알림을 새로 그린다.
 
     /// 기록 알림 설정 (기기에 저장되는 실제 예약)
@@ -148,6 +149,19 @@ struct SettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("settings.quickChips")
+                    NavigationLink {
+                        CustomCategoryManageView()
+                    } label: {
+                        HStack {
+                            Label("나만의 카테고리", systemImage: "tag")
+                                .foregroundStyle(TCColor.ink)
+                            Spacer()
+                            Text("\(categoryStore.visibleCategories.count)개")
+                                .font(TCFont.caption)
+                                .foregroundStyle(TCColor.inkSecondary)
+                        }
+                    }
+                    .accessibilityIdentifier("settings.customCategories")
                 }
             }
             .scrollContentBackground(.hidden)
@@ -252,4 +266,5 @@ private struct ThemeSwatchButton: View {
         .environment(PraiseStore(repository: InMemoryPraiseRepository()))
         .environment(ThemeManager.shared)
         .environment(QuickChipStore.shared)
+        .environment(CustomCategoryStore.shared)
 }

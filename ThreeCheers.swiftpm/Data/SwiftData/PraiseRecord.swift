@@ -17,6 +17,9 @@ final class PraiseRecord {
     var id: UUID = UUID()
     var content: String = ""
     var categoryRawValue: String?
+    /// 1.2 나만의 카테고리 id. 옵셔널 새 속성이라 SwiftData 가벼운(lightweight) 마이그레이션으로 예전 기록은 nil 이 된다.
+    /// 기존 속성(`categoryRawValue` 등)의 이름·타입은 바꾸지 않는다.
+    var customCategoryRawValue: String?
     var sourceRawValue: String = "text"
     var audioFileName: String?
     var transcript: String?
@@ -27,6 +30,7 @@ final class PraiseRecord {
         self.id = entry.id
         self.content = entry.content
         self.categoryRawValue = entry.category?.rawValue
+        self.customCategoryRawValue = entry.customCategoryID
         self.sourceRawValue = entry.source.rawValue
         self.audioFileName = entry.audioFileName
         self.transcript = entry.transcript
@@ -38,6 +42,7 @@ final class PraiseRecord {
     func apply(_ entry: PraiseEntry) {
         content = entry.content
         categoryRawValue = entry.category?.rawValue
+        customCategoryRawValue = entry.customCategoryID
         sourceRawValue = entry.source.rawValue
         audioFileName = entry.audioFileName
         transcript = entry.transcript
@@ -49,6 +54,7 @@ final class PraiseRecord {
             id: id,
             content: content,
             category: categoryRawValue.flatMap { PraiseCategory(rawValue: $0) },
+            customCategoryID: customCategoryRawValue,
             source: EntrySource(rawValue: sourceRawValue) ?? .text,
             audioFileName: audioFileName,
             transcript: transcript,

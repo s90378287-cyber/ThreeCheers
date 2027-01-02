@@ -1741,6 +1741,38 @@
         }
       }
     },
+    "'%@' 카테고리가 이미 있어요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A “%@” category already exists."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "'%@' 카테고리가 이미 있어요."
+          }
+        }
+      }
+    },
+    "'%@' 카테고리는 숨겨 두었어요. 설정 > 나만의 카테고리에서 다시 보이게 할 수 있어요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” is a hidden category. You can show it again in Settings > My Categories."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "'%@' 카테고리는 숨겨 두었어요. 설정 > 나만의 카테고리에서 다시 보이게 할 수 있어요."
+          }
+        }
+      }
+    },
     "+ 쓰기 · 누르면 바로 쓰기": {
       "localizations": {
         "en": {
@@ -1769,6 +1801,22 @@
           "stringUnit": {
             "state": "translated",
             "value": ", 기본 칩"
+          }
+        }
+      }
+    },
+    ", 나만의 카테고리": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", my category"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ", 나만의 카테고리"
           }
         }
       }
@@ -2013,6 +2061,22 @@
         }
       }
     },
+    "symbol.bicycle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bicycle"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자전거"
+          }
+        }
+      }
+    },
     "symbol.book": {
       "localizations": {
         "en": {
@@ -2073,6 +2137,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "운동"
+          }
+        }
+      }
+    },
+    "symbol.gift": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gift"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선물"
           }
         }
       }
@@ -2221,6 +2301,22 @@
         }
       }
     },
+    "symbol.people": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사람들"
+          }
+        }
+      }
+    },
     "symbol.phone": {
       "localizations": {
         "en": {
@@ -2233,6 +2329,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "연락"
+          }
+        }
+      }
+    },
+    "symbol.run": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Running"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "달리기"
+          }
+        }
+      }
+    },
+    "symbol.sparkles": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparkles"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "반짝임"
           }
         }
       }
@@ -2269,6 +2397,22 @@
         }
       }
     },
+    "symbol.talk": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conversation"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대화"
+          }
+        }
+      }
+    },
     "symbol.tea": {
       "localizations": {
         "en": {
@@ -2285,6 +2429,22 @@
         }
       }
     },
+    "symbol.thumbsup": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thumbs up"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "엄지 척"
+          }
+        }
+      }
+    },
     "symbol.walk": {
       "localizations": {
         "en": {
@@ -2297,6 +2457,166 @@
           "stringUnit": {
             "state": "translated",
             "value": "걷기"
+          }
+        }
+      }
+    },
+    "symbol.work": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Work"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일"
+          }
+        }
+      }
+    },
+    "symbol.yoga": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yoga"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요가"
+          }
+        }
+      }
+    },
+    "tint.apricot": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apricot"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "살구"
+          }
+        }
+      }
+    },
+    "tint.butter": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Butter"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "버터"
+          }
+        }
+      }
+    },
+    "tint.lavender": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lavender"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "라벤더"
+          }
+        }
+      }
+    },
+    "tint.mint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mint"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "민트"
+          }
+        }
+      }
+    },
+    "tint.orchid": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orchid"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오키드"
+          }
+        }
+      }
+    },
+    "tint.rose": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rose"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로즈"
+          }
+        }
+      }
+    },
+    "tint.sage": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sage"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "세이지"
+          }
+        }
+      }
+    },
+    "tint.sky": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sky"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하늘"
           }
         }
       }
@@ -2845,6 +3165,22 @@
         }
       }
     },
+    "기록을 남길 때 이 카테고리를 고를 수 있어요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can pick this category when you add an entry."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기록을 남길 때 이 카테고리를 고를 수 있어요."
+          }
+        }
+      }
+    },
     "기록을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.": {
       "localizations": {
         "en": {
@@ -3043,6 +3379,22 @@
         }
       }
     },
+    "기본 카테고리": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Default Categories"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본 카테고리"
+          }
+        }
+      }
+    },
     "길게 눌러 수정·삭제": {
       "localizations": {
         "en": {
@@ -3199,6 +3551,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "나만의 빠른 뿌듯 칩을 만들어요"
+          }
+        }
+      }
+    },
+    "나만의 카테고리": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Categories"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나만의 카테고리"
+          }
+        }
+      }
+    },
+    "나만의 카테고리 %lld개": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My Categories (%lld)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나만의 카테고리 %lld개"
+          }
+        }
+      }
+    },
+    "나만의 카테고리는 %lld개까지 보이게 둘 수 있어요. 안 쓰는 카테고리를 숨겨 주세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can show up to %#@arg1@. Please hide one you don’t use."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg custom category"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg custom categories"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나만의 카테고리는 %lld개까지 보이게 둘 수 있어요. 안 쓰는 카테고리를 숨겨 주세요."
           }
         }
       }
@@ -3961,6 +4383,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "목련"
+          }
+        }
+      }
+    },
+    "목록에 있는 색을 골라 주세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please choose a color from the list."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록에 있는 색을 골라 주세요."
+          }
+        }
+      }
+    },
+    "목록에 있는 아이콘을 골라 주세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please choose an icon from the list."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록에 있는 아이콘을 골라 주세요."
           }
         }
       }
@@ -5007,6 +5461,22 @@
         }
       }
     },
+    "새 카테고리": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Category"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 카테고리"
+          }
+        }
+      }
+    },
     "새로 배움": {
       "localizations": {
         "en": {
@@ -5035,6 +5505,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "새벽"
+          }
+        }
+      }
+    },
+    "색": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "색"
           }
         }
       }
@@ -5247,6 +5733,22 @@
         }
       }
     },
+    "숨겨도 예전 기록의 이름은 그대로 남아요. 새 기록에서만 안 보여요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past entries keep this name even when it’s hidden. It just won’t appear for new entries."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "숨겨도 예전 기록의 이름은 그대로 남아요. 새 기록에서만 안 보여요."
+          }
+        }
+      }
+    },
     "숨기기": {
       "localizations": {
         "en": {
@@ -5275,6 +5777,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "숨긴 칩"
+          }
+        }
+      }
+    },
+    "숨긴 카테고리": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidden Categories"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "숨긴 카테고리"
           }
         }
       }
@@ -5355,6 +5873,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "아네모네"
+          }
+        }
+      }
+    },
+    "아이콘": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icon"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아이콘"
           }
         }
       }
@@ -5707,6 +6241,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "연핑크"
+          }
+        }
+      }
+    },
+    "예: 운동": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "e.g. Workout"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "예: 운동"
           }
         }
       }
@@ -6719,6 +7269,22 @@
         }
       }
     },
+    "이 카테고리 숨기기": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide This Category"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 카테고리 숨기기"
+          }
+        }
+      }
+    },
     "이날은 기록이 없어요": {
       "localizations": {
         "en": {
@@ -6763,6 +7329,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "이달의 정원"
+          }
+        }
+      }
+    },
+    "이름": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름"
           }
         }
       }
@@ -7413,6 +7995,44 @@
         }
       }
     },
+    "지우거나 숨겨도 예전 기록의 이름은 그대로 남아요. 이름은 %lld자까지, 같은 이름은 하나만 만들 수 있어요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Past entries keep their category name even if you hide it. Names can be up to %#@arg1@, and each name can be used only once."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg character"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg characters"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지우거나 숨겨도 예전 기록의 이름은 그대로 남아요. 이름은 %lld자까지, 같은 이름은 하나만 만들 수 있어요."
+          }
+        }
+      }
+    },
     "첫 뿌듯을 남겨 볼까요?": {
       "localizations": {
         "en": {
@@ -7729,6 +8349,108 @@
           "stringUnit": {
             "state": "translated",
             "value": "카테고리"
+          }
+        }
+      }
+    },
+    "카테고리 수정": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Category"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카테고리 수정"
+          }
+        }
+      }
+    },
+    "카테고리 이름": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category name"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카테고리 이름"
+          }
+        }
+      }
+    },
+    "카테고리 이름은 공백 포함 %lld자까지 쓸 수 있어요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category names can be up to %#@arg1@, including spaces."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg character"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg characters"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카테고리 이름은 공백 포함 %lld자까지 쓸 수 있어요."
+          }
+        }
+      }
+    },
+    "카테고리 이름을 적어 주세요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please enter a category name."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카테고리 이름을 적어 주세요."
+          }
+        }
+      }
+    },
+    "카테고리를 찾지 못했어요.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t find that category."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카테고리를 찾지 못했어요."
           }
         }
       }

@@ -43,8 +43,8 @@ struct PastPraiseCard: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: TCSpacing.xs) {
-                    if let category = entry.category {
-                        CategoryChip(category: category)
+                    if let item = entry.categoryItem {
+                        CategoryChip(item: item)
                     }
                     Text(TCDateFormat.fullDate(entry.createdAt))
                         .font(TCFont.caption)
